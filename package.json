@@ -1,0 +1,14 @@
+{
+  "name": "unit-1819-flagsmiths-bot",
+  "version": "1.0.0",
+  "description": "Discord bot and customizable web console for Norwich University Flagsmiths (Unit 1819)",
+  "main": "bot.js",
+  "scripts": {
+    "start": "node bot.js"
+  },
+  "dependencies": {
+    "discord.js": "^14.28.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  }
+}

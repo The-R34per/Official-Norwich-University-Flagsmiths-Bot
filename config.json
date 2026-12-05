@@ -1,0 +1,84 @@
+{
+  "prefix": "!",
+  "onlineStatus": "online",
+  "statusText": "CRAFT · BREAK · PWN // Norwich University Flagsmiths",
+  "statusType": "Competing",
+  "welcomeChannelId": "1578853877325889546",
+  "welcomeMessage": "Welcome to the **Official Norwich University Flagsmiths Discord**, {user}! Please make sure to verify your account with us before you start any competitions! If you need help, you can do `!help`!",
+  "autoRoleId": "1578637504934969437",
+  "leaveChannelId": "1578853877325889546",
+  "leaveMessage": "{username} has left the cyber fortress of NU Flagsmiths.",
+  "announceChannelId": "1578853965628440667",
+  "modLogChannelId": "1578853259823550584",
+  "enablePurgeCommand": true,
+  "settingsPane": {
+    "showNickname": true,
+    "showPresence": true,
+    "showVerification": true,
+    "showCtfd": true,
+    "showManualLinks": true,
+    "showWelcome": true,
+    "showAnnounce": true,
+    "showModeration": true,
+    "showCommands": true,
+    "showAdminUsers": true
+  },
+  "customCommands": [
+    {
+      "trigger": "flagformat",
+      "reply": "All flags follow the format `1819CTF{...}`.",
+      "dmOnly": false,
+      "requiredRoleId": "1578850063491403847",
+      "buttons": [],
+      "selectMenu": null
+    },
+    {
+      "trigger": "help",
+      "reply": "Welcome to the help menu!",
+      "dmOnly": false,
+      "requiredRoleId": "",
+      "buttons": [],
+      "selectMenu": null
+    },
+    {
+      "trigger": "link",
+      "reply": "Link your CTFd account! This allows you to be displayed on the leaderboard here in the Discord, and display your points next to your name!",
+      "dmOnly": false,
+      "requiredRoleId": "1578850063491403847",
+      "buttons": [
+        {
+          "id": "btn_1796506149524_j2gx",
+          "label": "Link CTFd Account",
+          "actionType": "ctfd_link",
+          "url": "",
+          "roleId": ""
+        }
+      ],
+      "selectMenu": null
+    }
+  ],
+  "verification": {
+    "enabled": true,
+    "channelId": "1578851572082024448",
+    "panelTitle": "Norwich University Flagsmiths // Verification",
+    "panelDescription": "Select how you would like to complete your operator captcha below to unlock the server.\n\n• **Verify in Channel (Private):** Opens a private pop-up only you can see.\n• **Verify via DM:** Sends a direct message code challenge.",
+    "verifiedRoleId": "1578850063491403847",
+    "secondaryRoleId": "",
+    "removeRoleId": "",
+    "captchaType": "code"
+  },
+  "ctfd": {
+    "enabled": true,
+    "baseUrl": "https://unit1819.ctfd.io",
+    "apiToken": "ctfd_1287370565970820a72a8b5dedf383c06496b34650014a4a316acac3246a17a8",
+    "mode": "users",
+    "syncIntervalMinutes": 5,
+    "nicknameFormat": "{name} [{points} pts]",
+    "syncNicknames": true,
+    "top10ChannelId": "1578884315914313858",
+    "top10MessageId": "1578894428251230229",
+    "top1RoleId": "1578884712846598316",
+    "top10RoleId": "1578850822534725722",
+    "requireUserTokenOnLink": false
+  }
+}

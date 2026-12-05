@@ -1,0 +1,30 @@
+[
+  {
+    "username": "admin",
+    "passwordHash": "2843189cad179b88310aeb22de3107b3:dbb2994d7536946cb4c9728b769b991a02b24dee3ed4d4d50450c3f6dcd71c959dd082b42d2f866ec72fb3c863ec6ba31b5006d1c99bac94fb3d93b4e040790d",
+    "isOwner": true,
+    "enabled": true,
+    "permissions": {
+      "presence": true,
+      "welcome": true,
+      "announce": true,
+      "commands": true,
+      "moderation": true,
+      "manageUsers": true
+    }
+  },
+  {
+    "username": "backupadmin",
+    "passwordHash": "cd8c63d30a453328c8d9986990f900df:b10826355ce8e493df34e72e1a965fb9cb9b236d4abc2c0e4b791ebaadf3194d28da75138de54df6abb3acdf6005994b0a5efc9b96cc22f42539ff08119ee62f",
+    "isOwner": false,
+    "enabled": true,
+    "permissions": {
+      "presence": true,
+      "welcome": true,
+      "announce": true,
+      "commands": true,
+      "moderation": true,
+      "manageUsers": true
+    }
+  }
+]
