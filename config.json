@@ -105,6 +105,253 @@
     "externalButtonLabel": "External Link to Tool",
     "publicBotUrl": "https://amd-reception-known-rest.trycloudflare.com"
   },
+  "autoReply": {
+    "enabled": true,
+    "rules": [
+      {
+        "id": "rule_1",
+        "enabled": false,
+        "label": "TEST",
+        "keywords": [
+          "HELLO"
+        ],
+        "matchMode": "any",
+        "replyText": "hello {user}",
+        "mentionUser": true,
+        "cooldownSeconds": 30
+      },
+      {
+        "id": "rule_verify",
+        "enabled": true,
+        "label": "Verification Help",
+        "keywords": [
+          "verify me",
+          "how do i verify"
+        ],
+        "matchMode": "any",
+        "replyText": "Hi {user} — go to <#1578851572082024448> and choose **Verify in Channel** (private) or **Verify via DM**. Finish the code challenge and your verified role unlocks the rest of the server. If it still fails, open `/ticket` → **Verification Help**.",
+        "mentionUser": false,
+        "cooldownSeconds": 60
+      },
+      {
+        "id": "rule_link_ctfd",
+        "enabled": true,
+        "label": "Link CTFd Account",
+        "keywords": [
+          "link my account",
+          "connect ctfd",
+          "not linked"
+        ],
+        "matchMode": "any",
+        "replyText": "Hi {user} — run `/link` and use the button to connect your CTFd account privately. Names and points sync about every 5 minutes after that. If linking errors, open `/ticket` → **General Support** with the exact message.",
+        "mentionUser": false,
+        "cooldownSeconds": 60
+      },
+      {
+        "id": "rule_tickets",
+        "enabled": true,
+        "label": "Tickets",
+        "keywords": [
+          "how do i open a ticket",
+          "how do i open a support ticket",
+          "how do i create ticket",
+          "how do i close ticket"
+        ],
+        "matchMode": "any",
+        "replyText": "Hi {user} — `/ticket` opens a private ticket (one open per person). Inside, `!ticket add @User` adds someone and `!ticket close` closes it. The transcript is saved and DM'd to the creator. You can also navigate to any support channel and open a ticket using the dropdown menu!",
+        "mentionUser": false,
+        "cooldownSeconds": 60
+      },
+      {
+        "id": "rule_flag_format",
+        "enabled": false,
+        "label": "Flag Format & Rejected Flags",
+        "keywords": [
+          "flag format",
+          "what is the flag",
+          "flag not accepted",
+          "flag rejected",
+          "wrong flag"
+        ],
+        "matchMode": "any",
+        "replyText": "Hi {user} — flags use the format `1819CTF{...}`. Copy the exact text, including braces and capitalization, with no extra spaces. If it still fails, open `/ticket` → **Challenge Help / Bug** with the challenge name and what you submitted.",
+        "mentionUser": false,
+        "cooldownSeconds": 60
+      },
+      {
+        "id": "rule_challenge_help",
+        "enabled": false,
+        "label": "Challenge Help",
+        "keywords": [
+          "stuck on",
+          "need a hint",
+          "challenge help",
+          "can't solve",
+          "cant solve",
+          "challenge broken",
+          "challenge bug"
+        ],
+        "matchMode": "any",
+        "replyText": "Hi {user} — open `/ticket` → **Challenge Help / Bug**, pick the module, and include the challenge name, what you tried, and the exact error or screenshot. That routes it to the right staff faster.",
+        "mentionUser": false,
+        "cooldownSeconds": 60
+      },
+      {
+        "id": "rule_sync_delay",
+        "enabled": true,
+        "label": "CTFd Sync Delay",
+        "keywords": [
+          "name not updating",
+          "nickname not updating",
+          "points not updating",
+          "sync delay",
+          "sync not working"
+        ],
+        "matchMode": "any",
+        "replyText": "Hi {user} — CTFd sync runs every 5 minutes. Wait one cycle and make sure `/customize` is set to opt in. If it's still wrong after 15 minutes, open `/ticket` → **General Support**.",
+        "mentionUser": false,
+        "cooldownSeconds": 60
+      },
+      {
+        "id": "rule_nickname_points",
+        "enabled": false,
+        "label": "Nickname & Points",
+        "keywords": [
+          "nickname",
+          "hide points",
+          "points showing",
+          "customize my name",
+          "change my name"
+        ],
+        "matchMode": "any",
+        "replyText": "Hi {user} — `/customize` lets you opt in or out of CTFd name sync, show or hide `[pts]`, keep your Discord name, or reset your nickname. Changes apply on the next 5-minute sync.",
+        "mentionUser": false,
+        "cooldownSeconds": 60
+      },
+      {
+        "id": "rule_commands",
+        "enabled": true,
+        "label": "Bot Commands",
+        "keywords": [
+          "bot commands",
+          "command list",
+          "what can the bot do",
+          "how do i use the bot",
+          "what is this bot",
+          "what is the Official NU Flagsmith's Bot"
+        ],
+        "matchMode": "any",
+        "replyText": "Hi {user} — `/help` lists everything. Most-used: `/link`, `/customize`, `/ticket`, `/top10`, `/ping`, and `/flagformat`. Staff also have `/linkuser`, `/unlinkuser`, and `/purge`.",
+        "mentionUser": false,
+        "cooldownSeconds": 60
+      },
+      {
+        "id": "rule_scoreboard",
+        "enabled": false,
+        "label": "Scoreboard",
+        "keywords": [
+          "leaderboard",
+          "scoreboard",
+          "top 10",
+          "top10",
+          "my rank",
+          "my points"
+        ],
+        "matchMode": "any",
+        "replyText": "Hi {user} — `/top10` shows the live CTFd Top 10. Your own points appear as `[N pts]` in your nickname after sync unless you hide them with `/customize`.",
+        "mentionUser": false,
+        "cooldownSeconds": 60
+      },
+      {
+        "id": "rule_tools",
+        "enabled": true,
+        "label": "Tool Repository",
+        "keywords": [
+          "how does the tool repository work",
+          "how do i submit tool",
+          "how do i add tool",
+          "how do i share a tool"
+        ],
+        "matchMode": "any",
+        "replyText": "Hi {user} — tools live in <#1579165488846737408> and on the CTFd **Tool Repository** page. To submit one, use the **Submit Tool** page; verified members can also post it to Discord.",
+        "mentionUser": false,
+        "cooldownSeconds": 60
+      },
+      {
+        "id": "rule_dm_privacy",
+        "enabled": true,
+        "label": "DM / Privacy Issues",
+        "keywords": [
+          "no dm",
+          "didn't get the code",
+          "didnt get the code",
+          "bot can't dm",
+          "bot cant dm",
+          "dms are off",
+          "privacy settings"
+        ],
+        "matchMode": "any",
+        "replyText": "Hi {user} — if the DM code never arrived, enable **Privacy & Safety → Direct Messages from server members**, or use **Verify in Channel** instead. Ticket transcripts also arrive by DM.",
+        "mentionUser": false,
+        "cooldownSeconds": 60
+      },
+      {
+        "id": "rule_bot_offline",
+        "enabled": true,
+        "label": "Bot Offline",
+        "keywords": [
+          "bot offline",
+          "bot down",
+          "bot not responding",
+          "bot broken"
+        ],
+        "matchMode": "any",
+        "replyText": "Hi {user} — the bot may be restarting or reconnecting. Give it a minute and try again. If it stays offline, open `/ticket` → **Other** and let staff know.",
+        "mentionUser": false,
+        "cooldownSeconds": 60
+      }
+    ],
+    "disabledChannelIds": [
+      "1285391100890054742",
+      "1579387644238897246",
+      "1579387644238897247",
+      "1578887216451686481",
+      "1572834270106484859",
+      "1578853036661415997",
+      "1579625000783061105",
+      "1572757576729362457",
+      "1578871218742894624",
+      "1572834392550674432",
+      "1578853259823550584",
+      "1578866276787290213",
+      "1578869857133527293",
+      "1572834362502684775",
+      "1572834058277359726",
+      "1578890669106274488",
+      "1578851572082024448",
+      "1578956990795747370",
+      "1578853965628440667",
+      "1578884315914313858",
+      "1578884402635608084",
+      "1578853752763318453",
+      "1578853259383414917",
+      "1578869789735002133",
+      "1578853649847685342",
+      "1578853877325889546",
+      "1578869671304626187",
+      "1578944992981024868",
+      "1572834462650335292",
+      "1579256848379285654",
+      "1578886360889303091",
+      "1572834104590729348",
+      "1578869744621064243",
+      "1578870165242781726",
+      "1572834321809670244",
+      "1572757622342426755"
+    ],
+    "cooldownSeconds": 30,
+    "ignoreStaff": false
+  },
   "customize": {
     "enabled": true,
     "panelTitle": "Operator Profile & Nickname Customization",

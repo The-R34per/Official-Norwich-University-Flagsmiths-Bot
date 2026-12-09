@@ -1,106 +1,210 @@
 [
   {
-    "id": "c0890cd683f3",
-    "timestamp": "2026-12-09T18:39:03.954Z",
-    "category": "MEMBER",
-    "actor": "criticalghostz1",
-    "summary": "Joined the server",
+    "id": "c75213d1db2e",
+    "timestamp": "2026-12-08T22:28:29.757Z",
+    "category": "DIAGNOSTIC",
+    "actor": "admin",
+    "summary": "Ran /testbot health check",
+    "details": "Discord: loaded_arrow_03 | Server: Norwich University Flagsmiths | 3 error(s), 1 warning(s)"
+  },
+  {
+    "id": "76eee1b0c6ad",
+    "timestamp": "2026-12-08T22:28:13.142Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 1 Tool Repository post(s) with CTFd",
     "details": ""
   },
   {
-    "id": "4625d68a7699",
-    "timestamp": "2026-12-09T18:39:03.934Z",
-    "category": "ROLE_ADD",
-    "actor": "criticalghostz1",
-    "summary": "Role added: @Member",
-    "details": ""
+    "id": "c85be625e35a",
+    "timestamp": "2026-12-08T22:24:20.514Z",
+    "category": "CONSOLE",
+    "actor": "admin",
+    "summary": "Saved dashboard settings for Norwich University Flagsmiths (1572757576104284252)",
+    "details": "Changed: autoMod.enabled"
   },
   {
-    "id": "aa5bcb99233e",
-    "timestamp": "2026-12-09T18:26:48.241Z",
-    "category": "ROLE_ADD",
-    "actor": "provost_49463",
-    "summary": "Role added: @C&AT Major",
-    "details": ""
+    "id": "e0da352fa64b",
+    "timestamp": "2026-12-08T22:24:20.366Z",
+    "category": "CONSOLE",
+    "actor": "admin",
+    "summary": "Saved dashboard settings for Norwich University Flagsmiths (1572757576104284252)",
+    "details": "Changed: autoMod.enabled"
   },
   {
-    "id": "8643a4ec1571",
-    "timestamp": "2026-12-09T18:26:33.837Z",
-    "category": "MEMBER",
-    "actor": "provost_49463",
-    "summary": "Joined the server",
-    "details": ""
-  },
-  {
-    "id": "3ecaae924091",
-    "timestamp": "2026-12-09T17:43:28.662Z",
+    "id": "9b636011f4c3",
+    "timestamp": "2026-12-08T22:23:57.198Z",
     "category": "VERIFY",
-    "actor": "hunter6fox1",
+    "actor": "chaz07086",
     "summary": "Passed captcha verification",
     "details": ""
   },
   {
-    "id": "34544320df8d",
-    "timestamp": "2026-12-09T17:43:28.534Z",
+    "id": "26a5865eeaa1",
+    "timestamp": "2026-12-08T22:23:57.143Z",
     "category": "ROLE_ADD",
-    "actor": "hunter6fox1",
+    "actor": "chaz07086",
     "summary": "Role added: @Verified",
     "details": ""
   },
   {
-    "id": "57e02565bfef",
-    "timestamp": "2026-12-09T16:52:44.652Z",
-    "category": "MEMBER",
-    "actor": "provost_49463",
-    "summary": "Joined the server",
-    "details": ""
+    "id": "1cba3d164dc6",
+    "timestamp": "2026-12-08T22:23:50.366Z",
+    "category": "CONSOLE",
+    "actor": "admin",
+    "summary": "Saved dashboard settings for Norwich University Flagsmiths (1572757576104284252)",
+    "details": "No settings changed"
   },
   {
-    "id": "bdacfe6a4d62",
-    "timestamp": "2026-12-09T16:52:44.645Z",
-    "category": "ROLE_ADD",
-    "actor": "provost_49463",
-    "summary": "Role added: @Member",
-    "details": ""
+    "id": "4facd097c288",
+    "timestamp": "2026-12-08T22:23:02.095Z",
+    "category": "AUTH",
+    "actor": "admin",
+    "summary": "Signed in to the console",
+    "details": "IP: ::ffff:127.0.0.1"
   },
   {
-    "id": "eef5a5181c42",
-    "timestamp": "2026-12-09T16:48:18.066Z",
-    "category": "MEMBER",
-    "actor": "provost_41496",
-    "summary": "Joined the server",
-    "details": ""
+    "id": "ec69ca3e6298",
+    "timestamp": "2026-12-08T22:22:56.647Z",
+    "category": "AUTH",
+    "actor": "admin",
+    "summary": "Failed console sign-in",
+    "details": "IP: ::ffff:127.0.0.1"
   },
   {
-    "id": "e7eb88c4b0c9",
-    "timestamp": "2026-12-09T16:48:18.030Z",
-    "category": "ROLE_ADD",
-    "actor": "provost_41496",
-    "summary": "Role added: @Member",
-    "details": ""
-  },
-  {
-    "id": "96c6807e3c07",
-    "timestamp": "2026-12-09T16:18:59.327Z",
-    "category": "PURGE",
-    "actor": "loaded_arrow_03",
-    "summary": "Purged 43 messages in #general-discussions",
-    "details": ""
-  },
-  {
-    "id": "fa44038055b9",
-    "timestamp": "2026-12-09T16:14:12.377Z",
-    "category": "NICKNAME",
-    "actor": "the_virusman",
-    "summary": "Nickname changed",
-    "details": "\"the_virusman\" -> \"Xavier Hilton\""
-  },
-  {
-    "id": "42206dec6490",
-    "timestamp": "2026-12-09T16:01:38.658Z",
+    "id": "92f24628f0be",
+    "timestamp": "2026-12-08T22:22:53.137Z",
     "category": "CTFD_TOOLS",
     "actor": "System",
-    "summary": "Created Discord forum post \"Sherlock\" from CTFd /tools",
+    "summary": "Synced 1 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "b36d4c52d340",
+    "timestamp": "2026-12-08T22:12:08.571Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 1 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "87aad7b1f344",
+    "timestamp": "2026-12-08T17:41:59.929Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 1 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "a76440d919ce",
+    "timestamp": "2026-12-08T17:37:00.554Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 1 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "ca687e12a6c6",
+    "timestamp": "2026-12-08T04:42:05.285Z",
+    "category": "USERS",
+    "actor": "admin",
+    "summary": "Deleted user \"cshea\"",
+    "details": ""
+  },
+  {
+    "id": "969eb889207e",
+    "timestamp": "2026-12-08T04:41:45.352Z",
+    "category": "USERS",
+    "actor": "admin",
+    "summary": "Updated user \"backupadmin\"",
+    "details": "password changed, mustChangePassword=false, owner"
+  },
+  {
+    "id": "6e1265d4cf89",
+    "timestamp": "2026-12-08T04:40:40.613Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 1 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "2367e460abbe",
+    "timestamp": "2026-12-08T04:28:10.556Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 1 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "ead463c9652f",
+    "timestamp": "2026-12-08T04:20:37.923Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 1 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "6bffadd1d082",
+    "timestamp": "2026-12-08T04:14:42.119Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 1 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "31e57d4c94d0",
+    "timestamp": "2026-12-08T04:08:47.370Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 1 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "a18d54c792db",
+    "timestamp": "2026-12-08T04:06:10.364Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 1 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "66230031e7e8",
+    "timestamp": "2026-12-08T03:56:35.946Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 1 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "614e2554256c",
+    "timestamp": "2026-12-08T03:52:06.279Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 1 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "f115cfc446f0",
+    "timestamp": "2026-12-08T03:50:54.097Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 1 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "11c135afefa8",
+    "timestamp": "2026-12-08T03:45:54.455Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 1 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "b220c45445da",
+    "timestamp": "2026-12-08T03:44:59.362Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 1 Tool Repository post(s) with CTFd",
     "details": ""
   },
   {
@@ -1973,30 +2077,6 @@
     "category": "TICKET",
     "actor": "loaded_arrow_03",
     "summary": "Closed #0010",
-    "details": ""
-  },
-  {
-    "id": "60bd626287c1",
-    "timestamp": "2026-12-06T01:48:08.047Z",
-    "category": "TICKET",
-    "actor": "loaded_arrow_03",
-    "summary": "Opened #0010 (General Support)",
-    "details": "Channel: #ticket-loadedarrow0-0010"
-  },
-  {
-    "id": "28249b4befb9",
-    "timestamp": "2026-12-06T01:48:05.284Z",
-    "category": "TICKET",
-    "actor": "loaded_arrow_03",
-    "summary": "Closed #0008",
-    "details": ""
-  },
-  {
-    "id": "281bd20ca226",
-    "timestamp": "2026-12-06T01:48:04.426Z",
-    "category": "TICKET",
-    "actor": "loaded_arrow_03",
-    "summary": "Closed #0009",
     "details": ""
   }
 ]

@@ -209,13 +209,15 @@
       sel.innerHTML = '<option value="">Select a category...</option>' +
         unique.map(c => `<option value="${String(c).replace(/"/g,'&quot;')}">${String(c).replace(/</g,'&lt;').replace(/>/g,'&gt;')}</option>`).join('') +
         '<option value="__custom__">Other (type custom)...</option>';
-      sel.addEventListener("change", () => {
-        const isCustom = sel.value === "__custom__";
-        custom.style.display = isCustom ? "block" : "none";
-        custom.required = isCustom;
-        if (!isCustom) custom.value = "";
-      });
-      // If no categories were synced, show custom input by default
+      if (!sel.dataset.bound) {
+        sel.dataset.bound = "1";
+        sel.addEventListener("change", () => {
+          const isCustom = sel.value === "__custom__";
+          custom.style.display = isCustom ? "block" : "none";
+          custom.required = isCustom;
+          if (!isCustom) custom.value = "";
+        });
+      }      // If no categories were synced, show custom input by default
       if (unique.length === 0) {
         sel.value = "__custom__";
         custom.style.display = "block";
@@ -292,6 +294,7 @@
         statusEl.className = "status-banner ok";
         statusEl.textContent = "Tool submitted! Synced to Discord #tool-repository and /tools.";
         formEl.reset();
+        initCategorySelect();
       } catch (err) {
         statusEl.className = "status-banner err";
         statusEl.textContent = err.message;

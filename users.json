@@ -15,8 +15,8 @@
   },
   {
     "username": "backupadmin",
-    "passwordHash": "1c6fa70c42b62af37cdbf044994828c0:9fce9055533038c31a1af5c30e89ad810994a249f464623100b5e9aa6ed13a8e51ce2707bc2fb35640a087294207bdcfd44a2bb416e3122f681af91e6d4916a6",
-    "isOwner": false,
+    "passwordHash": "10bbc5aba87115dc700b301510579f96:ce77b9da22fe71c80d8e359132c9cfa0015bc87ceed255744ac1ad46f37ea27f5f1a78c56ee6026dfa6e98f70120bde4f3de788d7d74a4a4d0f2f98f65669a95",
+    "isOwner": true,
     "enabled": true,
     "permissions": {
       "presence": true,
@@ -58,7 +58,8 @@
         "rules": true,
         "manageUsers": true
       }
-    }
+    },
+    "mustChangePassword": false
   },
   {
     "username": "cam",
@@ -93,66 +94,6 @@
         "manageUsers": false
       },
       "1572757576104284252": {
-        "presence": true,
-        "welcome": true,
-        "announce": true,
-        "commands": true,
-        "moderation": true,
-        "verification": true,
-        "ctfd": true,
-        "tools": true,
-        "tickets": true,
-        "rules": true,
-        "manageUsers": true
-      }
-    }
-  },
-  {
-    "username": "cshea",
-    "passwordHash": "ee267888830ef728b7c1d39f59370509:ae85df544368e978dd0ff4b0473b6ec7d2b5dd7e1f827324a5100a75942ffacea21a582c7629b56da6318383790d10a200b772a7b2f8d23dbd9756adc73872c8",
-    "isOwner": false,
-    "enabled": true,
-    "permissions": {
-      "presence": true,
-      "welcome": true,
-      "announce": true,
-      "commands": true,
-      "moderation": true,
-      "verification": true,
-      "ctfd": true,
-      "tools": true,
-      "tickets": true,
-      "rules": true,
-      "manageUsers": true
-    },
-    "serverPermissions": {
-      "1285382543847456848": {
-        "presence": true,
-        "welcome": true,
-        "announce": true,
-        "commands": true,
-        "moderation": true,
-        "verification": true,
-        "ctfd": true,
-        "tools": true,
-        "tickets": true,
-        "rules": true,
-        "manageUsers": true
-      },
-      "1572757576104284252": {
-        "presence": true,
-        "welcome": true,
-        "announce": true,
-        "commands": true,
-        "moderation": true,
-        "verification": true,
-        "ctfd": true,
-        "tools": true,
-        "tickets": true,
-        "rules": true,
-        "manageUsers": true
-      },
-      "1579387643387445380": {
         "presence": true,
         "welcome": true,
         "announce": true,

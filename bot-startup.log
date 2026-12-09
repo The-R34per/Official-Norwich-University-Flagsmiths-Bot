@@ -1,0 +1,7 @@
+
+> unit-1819-flagsmiths-bot@1.0.0 start
+> node bot.js
+
+[CONSOLE] Web console running at http://127.0.0.1:3080
+[BOT] Logged in as Official NU Flagsmith's Bot#9043
+[SLASH] Synced 10 ephemeral slash commands.

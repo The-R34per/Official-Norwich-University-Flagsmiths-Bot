@@ -146,6 +146,13 @@ const DEFAULT_CONFIG = {
     externalButtonLabel: "Link to Tool",
     publicBotUrl: ""
   },
+  autoReply: {
+    enabled: false,
+    rules: [], // [{ id, label, enabled, keywords, matchMode, replyText, mentionUser, cooldownSeconds }]
+    disabledChannelIds: [],
+    cooldownSeconds: 30,
+    ignoreStaff: false
+  },
   customize: {
     enabled: true,
     panelTitle: "Operator Profile & Nickname Customization",
@@ -341,6 +348,75 @@ function sanitizeCommand(raw = {}) {
   };
 }
 
+function sanitizeAutoReplyRule(raw = {}, index = 0, defaultCooldown = 30) {
+  const seen = new Set();
+  const keywords = (Array.isArray(raw.keywords) ? raw.keywords : [])
+    .map((k) => String(k || "").trim().slice(0, 80))
+    .filter(Boolean)
+    .filter((k) => {
+      const key = k.toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .slice(0, 25);
+  return {
+    id: String(raw.id || "").trim().slice(0, 48) || `rule_${index + 1}`,
+    enabled: raw.enabled !== false,
+    label: String(raw.label || "").trim().slice(0, 60) || `Rule ${index + 1}`,
+    keywords,
+    matchMode: raw.matchMode === "all" ? "all" : "any",
+    replyText: String(raw.replyText || "").slice(0, 1900),
+    mentionUser: typeof raw.mentionUser === "boolean" ? raw.mentionUser : true,
+    cooldownSeconds: Math.min(3600, Math.max(0, Number(raw.cooldownSeconds ?? defaultCooldown) || 0))
+  };
+}
+
+function sanitizeAutoReply(raw = {}, fallback = DEFAULT_CONFIG.autoReply) {
+  const base = fallback || DEFAULT_CONFIG.autoReply;
+  const globalCooldown = Math.min(3600, Math.max(0, Number(raw.cooldownSeconds ?? base.cooldownSeconds) || 0));
+
+  let rules = Array.isArray(raw.rules)
+    ? raw.rules.slice(0, 25).map((r, i) => sanitizeAutoReplyRule(r, i, globalCooldown))
+    : [];
+
+  // Upgrade a config saved by the original single-reply version.
+  if (!rules.length && Array.isArray(raw.keywords) && raw.keywords.length) {
+    rules = [
+      sanitizeAutoReplyRule(
+        {
+          label: "Auto-Help",
+          keywords: raw.keywords,
+          matchMode: raw.matchMode,
+          replyText: raw.replyText,
+          mentionUser: raw.mentionUser,
+          cooldownSeconds: raw.cooldownSeconds
+        },
+        0,
+        globalCooldown
+      )
+    ];
+  }
+
+  const usedIds = new Set();
+  rules = rules.map((r, i) => {
+    let id = r.id;
+    while (usedIds.has(id)) id = `${r.id}_${i + 1}`;
+    usedIds.add(id);
+    return { ...r, id };
+  });
+
+  return {
+    enabled: typeof raw.enabled === "boolean" ? raw.enabled : base.enabled,
+    rules,
+    disabledChannelIds: Array.isArray(raw.disabledChannelIds)
+      ? [...new Set(raw.disabledChannelIds.map((c) => String(c || "").trim()).filter(Boolean))]
+      : base.disabledChannelIds,
+    cooldownSeconds: globalCooldown,
+    ignoreStaff: typeof raw.ignoreStaff === "boolean" ? raw.ignoreStaff : base.ignoreStaff
+  };
+}
+
 function sanitizeRoleRule(raw = {}) {
   const validTriggers = [
     "ctfd_linked",
@@ -433,7 +509,7 @@ function sanitizeTicketPerms(list, fallback) {
 function loadUsers() {
   if (!fs.existsSync(USERS_PATH)) {
     const adminUser = (process.env.ADMIN_USER || "admin").trim().toLowerCase();
-    const adminPass = process.env.ADMIN_PASS || "Unit1819!ChangeMe";
+    const adminPass = process.env.ADMIN_PASS || "1*ChangeMe";
     const initial = [
       {
         username: adminUser,
@@ -477,6 +553,7 @@ function loadConfig() {
       siteSubmitRoleIds: Array.isArray(raw.toolSync?.siteSubmitRoleIds) ? raw.toolSync.siteSubmitRoleIds.map(String).filter(Boolean) : [],
       discordPostRoleIds: Array.isArray(raw.toolSync?.discordPostRoleIds) ? raw.toolSync.discordPostRoleIds.map(String).filter(Boolean) : []
     },
+    autoReply: sanitizeAutoReply(raw.autoReply || {}, DEFAULT_CONFIG.autoReply),
     customize: {
       ...DEFAULT_CONFIG.customize,
       ...(raw.customize || {})
@@ -529,6 +606,31 @@ if (!Array.isArray(auditLogs)) auditLogs = [];
 
 const sessions = new Map();
 const SESSION_TTL_MS = 1000 * 60 * 60 * 12;
+
+function normalizeUsername(raw) {
+  return String(raw || "").trim().toLowerCase();
+}
+
+function isValidUsername(username) {
+  return /^[a-z0-9._-]{3,24}$/.test(username);
+}
+
+function hasOtherEnabledOwner(target) {
+  return users.some((u) => u !== target && u.isOwner && u.enabled);
+}
+
+function updateSessionUsernames(oldName, newName) {
+  for (const session of sessions.values()) {
+    if (session.username === oldName) session.username = newName;
+  }
+}
+
+function revokeUserSessions(username, keepToken = null) {
+  for (const [token, session] of sessions) {
+    if (session.username === username && token !== keepToken) sessions.delete(token);
+  }
+}
+
 const activeCaptchas = new Map();
 const privateResponses = new Map();
 const spamTracker = new Map();
@@ -570,15 +672,43 @@ function addAuditLog(category, actor, summary, details = "") {
   const entry = {
     id: crypto.randomBytes(6).toString("hex"),
     timestamp: new Date().toISOString(),
-    category: String(category || "SYSTEM"),
-    actor: String(actor || "System"),
-    summary: String(summary || ""),
+    category: String(category || "SYSTEM").slice(0, 40),
+    actor: String(actor || "System").slice(0, 100),
+    summary: String(summary || "").slice(0, 300),
     details: String(details || "").slice(0, 500)
   };
   auditLogs.unshift(entry);
-  if (auditLogs.length > 250) auditLogs.length = 250;
+  if (auditLogs.length > 1000) auditLogs.length = 1000;
   writeJsonSafe(AUDIT_PATH, auditLogs);
   return entry;
+}
+
+function describeGuild(guildId) {
+  const id = String(guildId || "").trim();
+  if (!id) return "";
+  const guild = client.guilds.cache.get(id);
+  return guild ? `${guild.name} (${id})` : id;
+}
+
+// Lists changed config keys only (never values, so secrets like the CTFd token
+// are not copied into the audit log).
+function collectChangedConfigPaths(oldValue, newValue, prefix = "", out = []) {
+  if (out.length >= 40) return out;
+  const isPlainObject = (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v);
+  if (isPlainObject(oldValue) && isPlainObject(newValue)) {
+    const keys = new Set([...Object.keys(oldValue), ...Object.keys(newValue)]);
+    for (const key of keys) {
+      collectChangedConfigPaths(oldValue[key], newValue[key], prefix ? `${prefix}.${key}` : key, out);
+      if (out.length >= 40) break;
+    }
+    return out;
+  }
+  if (Array.isArray(oldValue) && Array.isArray(newValue)) {
+    if (JSON.stringify(oldValue) !== JSON.stringify(newValue)) out.push(prefix);
+    return out;
+  }
+  if (oldValue !== newValue) out.push(prefix);
+  return out;
 }
 
 async function sendModLog(guild, text, embed = null) {
@@ -639,11 +769,23 @@ function getAuthenticatedUser(req) {
   return user;
 }
 
-function requireAuth(req, res, next) {
+function requireSession(req, res, next) {
   const user = getAuthenticatedUser(req);
   if (!user) return res.status(401).json({ error: "Authentication required." });
   req.user = user;
   next();
+}
+
+function requireAuth(req, res, next) {
+  requireSession(req, res, () => {
+    if (req.user.mustChangePassword) {
+      return res.status(403).json({
+        error: "You must set a new password before continuing.",
+        code: "PASSWORD_CHANGE_REQUIRED"
+      });
+    }
+    next();
+  });
 }
 
 function requirePerm(perm) {
@@ -1363,12 +1505,19 @@ async function syncToolRepositoryToCtfd() {
           matchedTagIds = [forum.availableTags[0].id];
         }
 
+        // Keep the external link + submitter in the starter message so the
+        // Discord -> site step does not replace the tool URL with the thread URL.
+        const siteSubmittedBy = stripPointsFromName(String(st.submittedBy || ""));
+        const siteLink = String(st.url || "").trim();
+        const starterParts = [String(st.description || "Synced from CTFd Tool Repository.").trim()];
+        if (siteLink) starterParts.push(`Tool Link: ${siteLink}`);
+        if (siteSubmittedBy) starterParts.push(`Submitted by: ${siteSubmittedBy}`);
+        const starterContent = starterParts.join("\n\n").slice(0, 2000);
+
         const created = await forum.threads
           .create({
             name: cleanTitle.slice(0, 100),
-            message: {
-              content: String(st.description || "Synced from CTFd Tool Repository.").slice(0, 2000)
-            },
+            message: { content: starterContent },
             ...(matchedTagIds.length > 0 ? { appliedTags: matchedTagIds.slice(0, 5) } : {})
           })
           .catch((err) => {
@@ -1464,6 +1613,7 @@ async function syncToolRepositoryToCtfd() {
         const toolsCfgPayload = {
           botApiUrl: tsCfg.publicBotUrl || "",
           allowSiteSubmissions: tsCfg.allowSiteSubmissions !== false,
+          requireCtfdLogin: tsCfg.requireCtfdLogin !== false,
           addToolPageUrl: "/" + String(tsCfg.addToolPageRoute || "add-tool").replace(/^\/+/, ""),
           discordButtonLabel: tsCfg.discordButtonLabel || "Open Post in Discord",
           externalButtonLabel: tsCfg.externalButtonLabel || "Link to Tool",
@@ -1512,9 +1662,16 @@ async function syncToolRepositoryToCtfd() {
     if (tsCfg.allowSiteSubmissions !== false) {
       const addRoute = String(tsCfg.addToolPageRoute || "add-tool").trim().toLowerCase();
       const addTitle = String(tsCfg.addToolPageTitle || "Submit Tool").trim();
-      const existingAdd = pages.find(
-        (p) => String(p.route || "").toLowerCase() === addRoute
-      );
+      // NOTE: `pages` is local to ctfdFindPage(); fetch the list again here so the
+      // add-tool page lookup does not throw a ReferenceError and abort the sync.
+      const pagesPayload = await ctfdRequest("/api/v1/pages", "GET").catch(() => null);
+      const allPages = Array.isArray(pagesPayload?.data) ? pagesPayload.data : [];
+      const existingAdd =
+        allPages.find(
+          (p) =>
+            String(p.route || "").toLowerCase() === addRoute ||
+            String(p.title || "").toLowerCase() === addTitle.toLowerCase()
+        ) || null;
       const localAddPath = path.join(__dirname, "add-tool.html");
       const localSubmitPath = path.join(__dirname, "submit_tool.html");
       let addTemplate = DEFAULT_ADD_TOOL_HTML;
@@ -1845,10 +2002,12 @@ async function openCaptchaModal(interaction) {
   return interaction.showModal(modal);
 }
 
+const BUILT_IN_SLASH_NAMES = ["ping", "top10", "customize", "ticket", "linkuser", "unlinkuser", "purge", "testbot"];
+
 async function registerSlashCommands() {
   if (!client.user || !process.env.DISCORD_TOKEN) return;
 
-  const builtInNames = new Set(["ping", "top10", "customize", "ticket", "linkuser", "unlinkuser", "purge"]);
+  const builtInNames = new Set(BUILT_IN_SLASH_NAMES);
   const commands = [
     new SlashCommandBuilder().setName("ping").setDescription("Check Unit 1819 bot latency"),
     new SlashCommandBuilder().setName("top10").setDescription("View the live CTFd Top 10 scoreboard"),
@@ -1873,7 +2032,11 @@ async function registerSlashCommands() {
       .setDescription("Delete recent messages in this channel (Mod only)")
       .addIntegerOption((opt) =>
         opt.setName("count").setDescription("Number of messages (1-100)").setRequired(true).setMinValue(1).setMaxValue(100)
-      )
+      ),
+    new SlashCommandBuilder()
+      .setName("testbot")
+      .setDescription("Run a bot health check (console admin login required)")
+      .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
   ];
 
   for (const c of botConfig.customCommands || []) {
@@ -1896,6 +2059,478 @@ async function registerSlashCommands() {
     });
   }
   console.log(`[SLASH] Synced ${body.length} ephemeral slash commands.`);
+}
+
+function openTestBotAuthModal(interaction) {
+  const modal = new ModalBuilder()
+    .setCustomId("u1819_testbot_auth")
+    .setTitle("Bot Health Check Login");
+
+  const usernameInput = new TextInputBuilder()
+    .setCustomId("testbot_username")
+    .setLabel("Console admin username")
+    .setStyle(TextInputStyle.Short)
+    .setRequired(true)
+    .setMaxLength(24);
+
+  const passwordInput = new TextInputBuilder()
+    .setCustomId("testbot_password")
+    .setLabel("Console admin password")
+    .setStyle(TextInputStyle.Short)
+    .setRequired(true)
+    .setMaxLength(200);
+
+  modal.addComponents(
+    new ActionRowBuilder().addComponents(usernameInput),
+    new ActionRowBuilder().addComponents(passwordInput)
+  );
+  return interaction.showModal(modal);
+}
+
+function formatUptime(ms) {
+  const totalSeconds = Math.floor(Number(ms || 0) / 1000);
+  const days = Math.floor(totalSeconds / 86400);
+  const hours = Math.floor((totalSeconds % 86400) / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  const parts = [];
+  if (days) parts.push(`${days}d`);
+  if (hours) parts.push(`${hours}h`);
+  if (minutes) parts.push(`${minutes}m`);
+  parts.push(`${seconds}s`);
+  return parts.join(" ");
+}
+
+function formatCheckList(items, max = 10) {
+  if (!items.length) return "None";
+  const shown = items.slice(0, max).map((item) => `• ${item}`).join("\n");
+  const suffix = items.length > max ? `\n…and ${items.length - max} more` : "";
+  return (shown + suffix).slice(0, 1020);
+}
+
+function buildHealthReportEmbed(report, consoleUsername, discordUser) {
+  const { errors, warnings, passed } = report;
+  const color = errors.length ? "#e04f5f" : warnings.length ? "#c9a24b" : "#38b778";
+  const status = errors.length ? "❌ Issues found" : warnings.length ? "⚠️ Mostly healthy" : "✅ All checks passed";
+
+  const embed = new EmbedBuilder()
+    .setTitle("UNIT 1819 // Bot Health Check")
+    .setDescription(
+      `${status}\nChecked by <@${discordUser.id}> (console: **${consoleUsername}**)\n` +
+      `✅ Passed: **${passed.length}** • ⚠️ Warnings: **${warnings.length}** • ❌ Errors: **${errors.length}**`
+    )
+    .setColor(color)
+    .setFooter({ text: "Unit 1819 Diagnostics" })
+    .setTimestamp(report.checkedAt || new Date());
+
+  if (errors.length) {
+    embed.addFields({ name: `Errors (${errors.length})`, value: formatCheckList(errors), inline: false });
+  }
+  if (warnings.length) {
+    embed.addFields({ name: `Warnings (${warnings.length})`, value: formatCheckList(warnings), inline: false });
+  }
+  embed.addFields({ name: `Passed checks (${passed.length})`, value: formatCheckList(passed, 8), inline: false });
+  return embed;
+}
+
+async function handleTestBotAuth(interaction) {
+  if (!interaction.guild || !interaction.memberPermissions?.has(PermissionFlagsBits.Administrator)) {
+    return interaction.reply({ content: "Only server administrators can use /testbot.", ephemeral: true });
+  }
+
+  const username = normalizeUsername(interaction.fields.getTextInputValue("testbot_username"));
+  const password = String(interaction.fields.getTextInputValue("testbot_password") || "");
+  const account = users.find((u) => u.username === username);
+  const isConsoleAdmin = Boolean(account && account.enabled);
+
+  if (!isConsoleAdmin || !verifyPassword(password, account.passwordHash)) {
+    addAuditLog(
+      "AUTH",
+      username || "unknown",
+      "Failed /testbot authentication",
+      `Discord: ${interaction.user.tag} | Server: ${interaction.guild.name}`
+    );
+    return interaction.reply({
+      content: "Invalid console admin credentials. The health check was not run.",
+      ephemeral: true
+    });
+  }
+
+  await interaction.deferReply({ ephemeral: true });
+  try {
+    const report = await runBotHealthCheck(interaction.guild);
+    addAuditLog(
+      "DIAGNOSTIC",
+      account.username,
+      "Ran /testbot health check",
+      `Discord: ${interaction.user.tag} | Server: ${interaction.guild.name} | ${report.errors.length} error(s), ${report.warnings.length} warning(s)`
+    );
+    return interaction.editReply({ embeds: [buildHealthReportEmbed(report, account.username, interaction.user)] });
+  } catch (e) {
+    console.error("[TESTBOT] Health check failed:", e);
+    addAuditLog(
+      "DIAGNOSTIC",
+      account.username,
+      "Ran /testbot health check",
+      `Failed: ${e.message} | Discord: ${interaction.user.tag} | Server: ${interaction.guild.name}`
+    );
+    return interaction.editReply(`Health check failed unexpectedly: ${e.message}`);
+  }
+}
+
+async function runBotHealthCheck(guild) {
+  const errors = [];
+  const warnings = [];
+  const passed = [];
+  const err = (msg) => errors.push(String(msg));
+  const warn = (msg) => warnings.push(String(msg));
+  const pass = (msg) => passed.push(String(msg));
+
+  const cfg = botConfig || {};
+  const v = cfg.verification || {};
+  const ctfd = cfg.ctfd || {};
+  const ts = cfg.toolSync || {};
+  const tk = cfg.tickets || {};
+  const am = cfg.autoMod || {};
+
+  if (!client.user) err("Discord client is not logged in.");
+  else pass(`Discord connected as ${client.user.tag}`);
+
+  const ping = Math.round(client.ws.ping);
+  if (ping > 500) warn(`Discord gateway latency is high (${ping}ms).`);
+  else pass(`Discord gateway latency is ${ping}ms.`);
+
+  pass(`Bot uptime: ${formatUptime(client.uptime || 0)}.`);
+  pass(`Connected servers: ${client.guilds.cache.size}.`);
+
+  if (!process.env.DISCORD_TOKEN) err("DISCORD_TOKEN is not set in .env.");
+  else pass("DISCORD_TOKEN is set.");
+
+  if (!guild) {
+    err("Health check must be run inside a server.");
+    return { errors, warnings, passed, checkedAt: new Date() };
+  }
+
+  const me = guild.members.me || (await guild.members.fetchMe().catch(() => null));
+  if (!me) {
+    err(`The bot is not a member of ${guild.name}.`);
+    return { errors, warnings, passed, checkedAt: new Date() };
+  }
+  pass(`Checking server: ${guild.name} (${guild.memberCount} members).`);
+
+  if (me.permissions.has(PermissionFlagsBits.Administrator)) {
+    pass("Bot has the Administrator permission.");
+  } else {
+    const needed = [
+      ["ViewChannel", "view channels"],
+      ["SendMessages", "send messages"],
+      ["EmbedLinks", "embed links"],
+      ["ReadMessageHistory", "read message history"],
+      ["ManageRoles", "manage roles"],
+      ["ManageChannels", "manage channels"],
+      ["ManageMessages", "manage messages"],
+      ["ManageNicknames", "manage nicknames"],
+      ["ModerateMembers", "timeout members"]
+    ];
+    for (const [flag, label] of needed) {
+      if (!me.permissions.has(PermissionFlagsBits[flag])) warn(`Bot is missing the "${label}" permission.`);
+    }
+  }
+
+  const channelById = (id) => (id ? guild.channels.cache.get(String(id)) || null : null);
+  const roleById = (id) => (id ? guild.roles.cache.get(String(id)) || null : null);
+
+  const checkChannel = (id, label, opts = {}) => {
+    const { required = false, kind = "text" } = opts;
+    if (!id) {
+      if (required) err(`${label} is not configured.`);
+      return null;
+    }
+    const ch = channelById(id);
+    if (!ch) {
+      (required ? err : warn)(`${label} channel is missing (ID ${id}).`);
+      return null;
+    }
+    if (kind === "text" && !ch.isTextBased()) warn(`${label} channel #${ch.name} is not a text channel.`);
+    if (kind === "forum" && ch.type !== ChannelType.GuildForum) warn(`${label} channel #${ch.name} is not a forum channel.`);
+    if (kind === "category" && ch.type !== ChannelType.GuildCategory) warn(`${label} #${ch.name} is not a category.`);
+    if (kind !== "category") {
+      const perms = me ? ch.permissionsFor(me) : null;
+      if (perms && (!perms.has(PermissionFlagsBits.ViewChannel) || !perms.has(PermissionFlagsBits.SendMessages))) {
+        warn(`Bot cannot view/send in ${label} channel #${ch.name}.`);
+      }
+    }
+    return ch;
+  };
+
+  const checkRole = (id, label, opts = {}) => {
+    const { required = false } = opts;
+    if (!id) {
+      if (required) err(`${label} role is not configured.`);
+      return null;
+    }
+    const role = roleById(id);
+    if (!role) {
+      (required ? err : warn)(`${label} role is missing (ID ${id}).`);
+      return null;
+    }
+    if (role.managed) warn(`${label} role "@${role.name}" is managed by an integration and cannot be assigned.`);
+    if (role.position >= me.roles.highest.position) warn(`${label} role "@${role.name}" is not below the bot's highest role.`);
+    return role;
+  };
+
+  // Presence / prefix
+  const validPriv = ["slash_hint", "dm_or_button", "button_only", "off"];
+  if (!String(cfg.prefix || "").trim()) warn("Command prefix is empty.");
+  if (!validPriv.includes(cfg.privatePrefixMode)) warn("Prefix command privacy mode is invalid.");
+  if (!["online", "idle", "dnd", "invisible"].includes(cfg.onlineStatus)) warn("Online status is invalid.");
+  if (!["Playing", "Watching", "Listening", "Competing"].includes(cfg.statusType)) warn("Activity type is invalid.");
+  pass("Presence and prefix settings checked.");
+
+  // Welcome / leave / auto-role
+  checkChannel(cfg.welcomeChannelId, "Welcome");
+  checkRole(cfg.autoRoleId, "Auto-role");
+  checkChannel(cfg.leaveChannelId, "Leave");
+  pass("Welcome, leave, and auto-role settings checked.");
+
+  // Verification
+  if (v.enabled) {
+    checkChannel(v.channelId, "Verification", { required: true });
+    checkRole(v.verifiedRoleId, "Verified", { required: true });
+    if (v.secondaryRoleId) checkRole(v.secondaryRoleId, "Secondary verified");
+    if (v.removeRoleId) checkRole(v.removeRoleId, "Remove-on-verify");
+    if (!["code", "math"].includes(v.captchaType)) warn("Verification captcha type is invalid.");
+    if (!String(v.panelTitle || "").trim()) warn("Verification panel title is empty.");
+    if (!String(v.panelDescription || "").trim()) warn("Verification panel description is empty.");
+    pass("Verification configuration checked.");
+  } else {
+    pass("Verification is disabled.");
+  }
+
+  // CTFd
+  if (ctfd.enabled) {
+    if (!String(ctfd.baseUrl || "").trim()) err("CTFd is enabled but its Base URL is missing.");
+    else if (!/^https?:\/\//i.test(String(ctfd.baseUrl))) err("CTFd Base URL is not a valid http(s) URL.");
+    if (!String(ctfd.apiToken || "").trim()) err("CTFd is enabled but its API token is missing.");
+    if (!["users", "teams"].includes(ctfd.mode)) warn("CTFd scoreboard mode is invalid.");
+    if (Number(ctfd.syncIntervalMinutes) < 1) warn("CTFd sync interval must be at least 1 minute.");
+    if (ctfd.syncNicknames) {
+      if (!String(ctfd.nicknameFormat || "").includes("{name}")) warn("CTFd nickname format is missing {name}.");
+      if (!String(ctfd.nicknameFormat || "").includes("{points}")) warn("CTFd nickname format is missing {points}.");
+    }
+    if (ctfd.top10ChannelId) checkChannel(ctfd.top10ChannelId, "CTFd Top 10");
+    if (ctfd.top1RoleId) checkRole(ctfd.top1RoleId, "CTFd Top 1");
+    if (ctfd.top10RoleId) checkRole(ctfd.top10RoleId, "CTFd Top 10");
+
+    if (ctfd.baseUrl && ctfd.apiToken) {
+      try {
+        await Promise.race([
+          ctfdFetch("/api/v1/scoreboard"),
+          new Promise((_, reject) => setTimeout(() => reject(new Error("timed out after 8s")), 8000))
+        ]);
+        pass("CTFd API responded successfully.");
+      } catch (e) {
+        warn(`CTFd API check failed: ${e.message}`);
+      }
+    }
+  } else {
+    pass("CTFd integration is disabled.");
+  }
+
+  // Tool sync
+  if (ts.enabled !== false) {
+    if (!ts.forumChannelId) warn("Tool sync is enabled but no forum channel is configured.");
+    checkChannel(ts.forumChannelId, "Tool repository forum", { kind: "forum" });
+    if (!String(ts.ctfdPageRoute || "").trim()) warn("Tools page route is empty.");
+    if (!String(ts.ctfdPageTitle || "").trim()) warn("Tools page title is empty.");
+    if (ts.allowSiteSubmissions !== false && !String(ts.publicBotUrl || "").trim()) {
+      warn("Site tool submissions are enabled but the Public Bot API URL is empty.");
+    }
+    for (const id of ts.siteSubmitRoleIds || []) checkRole(id, "Tool submit");
+    for (const id of ts.discordPostRoleIds || []) checkRole(id, "Tool Discord post");
+    if (!ctfd.enabled) warn("Tool sync is enabled but CTFd integration is disabled.");
+    pass("Tool sync configuration checked.");
+  } else {
+    pass("Tool sync is disabled.");
+  }
+
+  // Tickets
+  if (tk.enabled) {
+    checkChannel(tk.panelChannelId, "Ticket panel", { required: true });
+    if (!tk.categoryId) err("Ticket category is not configured.");
+    else checkChannel(tk.categoryId, "Ticket category", { kind: "category" });
+    if (tk.transcriptChannelId) checkChannel(tk.transcriptChannelId, "Ticket transcript");
+    for (const id of tk.supportRoleIds || []) checkRole(id, "Ticket support");
+    if (!(tk.supportRoleIds || []).length) warn("Tickets are enabled but no support roles are configured.");
+
+    if (!Array.isArray(tk.topics) || tk.topics.length === 0) {
+      err("Tickets are enabled but no topics are configured.");
+    } else {
+      const topicIds = new Set();
+      for (const [i, tp] of tk.topics.entries()) {
+        const label = String(tp.label || `Topic ${i + 1}`);
+        if (!tp.id) warn(`Ticket topic "${label}" has no ID.`);
+        else if (topicIds.has(tp.id)) warn(`Duplicate ticket topic ID "${tp.id}".`);
+        else topicIds.add(tp.id);
+        if (!String(tp.label || "").trim()) warn(`Ticket topic ${i + 1} has no label.`);
+        if (tp.defaultRoleId) checkRole(tp.defaultRoleId, `Ticket topic "${label}" default`);
+        for (const so of tp.subOptions || []) {
+          if (!so.id || !so.label) warn(`Ticket topic "${label}" has an incomplete sub-option.`);
+          if (so.pingRoleId) checkRole(so.pingRoleId, `Ticket sub-option "${so.label || so.id}" ping`);
+        }
+      }
+    }
+
+    if (!/\{(username|num|id|module|topic)\}/.test(String(tk.namingFormat || ""))) {
+      warn("Ticket naming format has no placeholders.");
+    }
+    if (Number(tk.maxOpenPerUser) < 1 || Number(tk.maxOpenPerUser) > 10) warn("Ticket max open per user should be 1-10.");
+    if (Number(tk.deleteDelaySeconds) < 1 || Number(tk.deleteDelaySeconds) > 60) warn("Ticket delete delay should be 1-60 seconds.");
+    if (!String(tk.panelTitle || "").trim()) warn("Ticket panel title is empty.");
+    if (!String(tk.panelDescription || "").trim()) warn("Ticket panel description is empty.");
+    pass("Ticket configuration checked.");
+  } else {
+    pass("Ticket system is disabled.");
+  }
+
+  // Auto-mod
+  if (am.enabled) {
+    checkChannel(am.logChannelId || cfg.modLogChannelId, "Mod/Audit log", { required: true });
+    if (!["delete", "delete_warn", "delete_timeout"].includes(am.action)) warn("Auto-mod action is invalid.");
+    if (Number(am.timeoutMinutes) < 1) warn("Auto-mod timeout must be at least 1 minute.");
+    if (Number(am.maxMentions) < 0) warn("Auto-mod max mentions is invalid.");
+    if (Number(am.spamMaxMessages) < 0 || Number(am.spamWindowSeconds) < 2) warn("Auto-mod spam thresholds are invalid.");
+    if (!Array.isArray(am.blockedWords)) warn("Auto-mod blocked words list is invalid.");
+    pass("Auto-mod configuration checked.");
+  } else {
+    pass("Auto-mod is disabled.");
+  }
+
+  // Custom commands
+  const builtIn = new Set(BUILT_IN_SLASH_NAMES);
+  const seenTriggers = new Set();
+  for (const [i, cmd] of (cfg.customCommands || []).entries()) {
+    const trigger = String(cmd.trigger || "").trim();
+    const label = trigger || `Command ${i + 1}`;
+    if (!trigger) warn(`Custom command ${i + 1} has no trigger.`);
+    else if (builtIn.has(trigger.toLowerCase())) warn(`Custom command "/${trigger}" conflicts with a built-in command.`);
+    else if (seenTriggers.has(trigger.toLowerCase())) warn(`Duplicate custom command "/${trigger}".`);
+    if (trigger) seenTriggers.add(trigger.toLowerCase());
+    if (!String(cmd.reply || "").trim()) warn(`Custom command "/${label}" has no reply text.`);
+    if (cmd.requiredRoleId) checkRole(cmd.requiredRoleId, `Custom command "/${label}" required`);
+    for (const btn of cmd.buttons || []) {
+      if (btn.actionType === "url" && !/^https?:\/\//i.test(String(btn.url || ""))) {
+        warn(`Button "${btn.label}" on /${label} has an invalid URL.`);
+      }
+      if (btn.actionType === "role" && !btn.roleId) warn(`Button "${btn.label}" on /${label} has no role selected.`);
+      if (btn.actionType === "role" && btn.roleId) checkRole(btn.roleId, `Button "${btn.label}" role`);
+    }
+    for (const opt of cmd.selectMenu?.options || []) {
+      if (opt.actionType === "role" && !opt.roleId) warn(`Dropdown option "${opt.label}" on /${label} has no role selected.`);
+      if (opt.actionType === "role" && opt.roleId) checkRole(opt.roleId, `Dropdown option "${opt.label}" role`);
+    }
+  }
+  pass(`Custom commands checked (${(cfg.customCommands || []).length}).`);
+
+  // Role rules
+  for (const [i, rule] of (cfg.roleRules || []).entries()) {
+    const label = String(rule.name || `Rule ${i + 1}`);
+    if (rule.enabled === false) continue;
+    if (!Array.isArray(rule.actions) || rule.actions.length === 0) warn(`Role rule "${label}" has no actions.`);
+    for (const action of rule.actions || []) {
+      if (!["add", "remove"].includes(action.action)) warn(`Role rule "${label}" has an invalid action.`);
+      if (!action.roleId) warn(`Role rule "${label}" has an action without a role.`);
+      else checkRole(action.roleId, `Role rule "${label}"`);
+    }
+    if (!["ctfd_linked", "ctfd_unlinked", "ctfd_max_points", "ctfd_points_gte", "verified", "member_join"].includes(rule.trigger)) {
+      warn(`Role rule "${label}" has an invalid trigger.`);
+    }
+  }
+  pass(`Role rules checked (${(cfg.roleRules || []).length}).`);
+
+  // Reaction panels
+  for (const [i, panel] of (cfg.reactionPanels || []).entries()) {
+    const label = String(panel.title || `Panel ${i + 1}`);
+    if (panel.channelId) checkChannel(panel.channelId, `Reaction panel "${label}"`);
+    if (!Array.isArray(panel.mappings) || panel.mappings.length === 0) warn(`Reaction panel "${label}" has no mappings.`);
+    for (const mapping of panel.mappings || []) {
+      if (!mapping.emoji) warn(`Reaction panel "${label}" has a mapping without an emoji.`);
+      if (!mapping.roleId) warn(`Reaction panel "${label}" has a mapping without a role.`);
+      else checkRole(mapping.roleId, `Reaction panel "${label}" role`);
+    }
+    if (!panel.messageId) warn(`Reaction panel "${label}" has not been deployed yet.`);
+  }
+  pass(`Reaction panels checked (${(cfg.reactionPanels || []).length}).`);
+
+  // Console accounts
+  const enabledOwners = users.filter((u) => u.isOwner && u.enabled);
+  if (enabledOwners.length === 0) err("No enabled console owner account exists.");
+  const usernames = new Set();
+  for (const u of users) {
+    if (!u.username) err("A console user has no username.");
+    else if (usernames.has(u.username)) warn(`Duplicate console username "${u.username}".`);
+    if (u.username) usernames.add(u.username);
+    if (!u.passwordHash) warn(`Console user "${u.username || "(unknown)"}" has no password hash.`);
+    if (!u.isOwner && u.permissions && typeof u.permissions === "object") {
+      for (const key of Object.keys(u.permissions)) {
+        if (!ALL_PERMISSIONS.includes(key)) warn(`Console user "${u.username}" has an unknown permission "${key}".`);
+      }
+    }
+  }
+  pass(`Console accounts checked (${users.length}).`);
+
+  // JSON files
+  const files = [
+    ["config.json", CONFIG_PATH],
+    ["users.json", USERS_PATH],
+    ["links.json", LINKS_PATH],
+    ["userPrefs.json", PREFS_PATH],
+    ["tickets.json", TICKETS_PATH],
+    ["auditLogs.json", AUDIT_PATH]
+  ];
+  for (const [name, file] of files) {
+    if (!fs.existsSync(file)) {
+      warn(`${name} is missing; the bot will recreate it with defaults.`);
+      continue;
+    }
+    try {
+      JSON.parse(fs.readFileSync(file, "utf8"));
+      pass(`${name} is valid JSON.`);
+    } catch (e) {
+      err(`${name} is not valid JSON: ${e.message}`);
+    }
+  }
+
+  // CTFd links
+  const linkEntries = Object.entries(ctfdLinks || {});
+  let badLinks = 0;
+  for (const [discordId, link] of linkEntries) {
+    if (!link || !link.ctfdName) {
+      warn(`CTFd link for Discord user ${discordId} is missing a CTFd username.`);
+      badLinks++;
+    }
+  }
+  pass(`CTFd links checked (${linkEntries.length}${badLinks ? `, ${badLinks} incomplete` : ""}).`);
+
+  // Registered slash commands
+  try {
+    const registered = await guild.commands.fetch();
+    const names = new Set(registered.map((c) => c.name));
+    for (const name of BUILT_IN_SLASH_NAMES) {
+      if (!names.has(name)) warn(`Slash command /${name} is not registered in this server.`);
+    }
+    const missingCustom = (cfg.customCommands || [])
+      .map((c) => String(c.trigger || "").toLowerCase().replace(/[^a-z0-9_-]/g, ""))
+      .filter((name) => name && !names.has(name));
+    if (missingCustom.length) {
+      warn(`Custom slash command(s) not registered: ${missingCustom.map((n) => `/${n}`).join(", ")}.`);
+    }
+    pass(`Registered slash commands checked (${registered.size}).`);
+  } catch (e) {
+    warn(`Could not verify registered slash commands: ${e.message}`);
+  }
+
+  return { errors, warnings, passed, checkedAt: new Date() };
 }
 
 async function sendPrivatePrefixResponse(message, payload, slashNameHint = "") {
@@ -2032,7 +2667,115 @@ async function checkAutoMod(message) {
   return true;
 }
 
-// --- Discord Event Handlers ---
+// --- Auto-Reply / Auto-Help ---
+const autoReplyCooldowns = new Map();
+const autoReplyNoticedMutes = new Set();
+let autoReplyWarnedEmpty = false;
+
+async function handleAutoReply(message) {
+  const cfg = botConfig.autoReply;
+  if (!cfg || !cfg.enabled) return false;
+  if (!message.guild || !message.member) return false;
+
+  const content = String(message.content || "").trim();
+  if (!content) return false;
+
+  // Don't hijack bot commands.
+  const prefix = botConfig.prefix || "!1819";
+  if (prefix && content.startsWith(prefix)) return false;
+
+  const muted = cfg.disabledChannelIds || [];
+  if (muted.includes(message.channelId) || muted.includes(message.channel?.parentId)) {
+    if (!autoReplyNoticedMutes.has(message.channelId)) {
+      autoReplyNoticedMutes.add(message.channelId);
+      console.log(
+        `[AUTOREPLY] #${message.channel?.name || message.channelId} is muted in the dashboard, so messages there are ignored.`
+      );
+    }
+    return false;
+  }
+
+  if (cfg.ignoreStaff) {
+    const p = message.member.permissions;
+    if (p.has(PermissionFlagsBits.ManageMessages) || p.has(PermissionFlagsBits.Administrator)) return false;
+  }
+
+  const rules = (cfg.rules || []).filter((r) => r && r.enabled !== false);
+  if (!rules.length) {
+    if (!autoReplyWarnedEmpty) {
+      autoReplyWarnedEmpty = true;
+      console.log("[AUTOREPLY] Enabled, but no enabled reply rules are configured.");
+    }
+    return false;
+  }
+
+  const lower = content.toLowerCase();
+  const now = Date.now();
+
+  for (const rule of rules) {
+    const keywords = (rule.keywords || []).filter(Boolean);
+    const template = String(rule.replyText || "").trim();
+    if (!keywords.length || !template) continue;
+
+    const matched = keywords.filter((k) => lower.includes(String(k).toLowerCase()));
+    if (!matched.length) continue;
+    if (rule.matchMode === "all" && matched.length < keywords.length) continue;
+
+    const cooldownMs =
+      Math.max(0, Number(rule.cooldownSeconds ?? cfg.cooldownSeconds) || 0) * 1000;
+    const cdKey = `${message.guild.id}:${message.channelId}:${message.author.id}:${rule.id}`;
+    if (cooldownMs > 0) {
+      const last = autoReplyCooldowns.get(cdKey) || 0;
+      if (now - last < cooldownMs) return false;
+    }
+
+    const text = applyMessageVars(template, {
+      user: message.author,
+      guild: message.guild,
+      extra: { keywords: matched.join(", ") }
+    }).slice(0, 2000);
+
+    const allowedMentions = {
+      repliedUser: Boolean(rule.mentionUser),
+      // `parse: []` would render {user} as plain text without notifying anyone.
+      parse: rule.mentionUser ? ["users"] : []
+    };
+
+    if (cooldownMs > 0) {
+      autoReplyCooldowns.set(cdKey, now);
+      if (autoReplyCooldowns.size > 5000) {
+        autoReplyCooldowns.forEach((ts, key) => {
+          if (now - ts > cooldownMs) autoReplyCooldowns.delete(key);
+        });
+      }
+    }
+
+    try {
+      await message.reply({ content: text, allowedMentions });
+      console.log(
+        `[AUTOREPLY] Replied with rule "${rule.label}" in #${message.channel?.name || message.channelId}.`
+      );
+    } catch (err) {
+      // Never fail silently again: this is exactly why "it didn't respond" was invisible.
+      console.error(
+        `[AUTOREPLY] Reply failed with rule "${rule.label}" in #${message.channel?.name || message.channelId}: ${err?.message || err}`
+      );
+      // A referenced reply can fail where a plain send succeeds (e.g. missing
+      // "Read Message History" while "Send Messages" is granted).
+      try {
+        await message.channel.send({ content: text, allowedMentions });
+        console.log(`[AUTOREPLY] Sent as a plain message instead (reply reference failed).`);
+      } catch (err2) {
+        console.error(
+          `[AUTOREPLY] Plain send also failed in #${message.channel?.name || message.channelId}: ${err2?.message || err2}`
+        );
+      }
+    }
+    return true;
+  }
+
+  return false;
+}
 client.once(Events.ClientReady, async (readyClient) => {
   console.log(`[BOT] Logged in as ${readyClient.user.tag}`);
   for (const guild of readyClient.guilds.cache.values()) {
@@ -2234,6 +2977,16 @@ client.on(Events.InteractionCreate, async (interaction) => {
         });
       }
 
+      if (name === "testbot") {
+        if (!interaction.guild) {
+          return interaction.reply({ content: "Run /testbot inside a server.", ephemeral: true });
+        }
+        if (!interaction.member.permissions.has(PermissionFlagsBits.Administrator)) {
+          return interaction.reply({ content: "Only server administrators can use /testbot.", ephemeral: true });
+        }
+        return openTestBotAuthModal(interaction);
+      }
+
       if (name === "customize") {
         return interaction.reply({
           ...buildCustomizePayload(interaction.user.id, interaction.user),
@@ -2402,6 +3155,10 @@ client.on(Events.InteractionCreate, async (interaction) => {
           "I couldn't DM you (your server DMs may be closed). Click **Verify in Channel (Private)** instead!"
         );
       }
+    }
+
+    if (interaction.isModalSubmit() && interaction.customId === "u1819_testbot_auth") {
+      return handleTestBotAuth(interaction);
     }
 
     if (interaction.isModalSubmit() && interaction.customId === "u1819_verify_modal") {
@@ -2771,6 +3528,8 @@ client.on(Events.MessageCreate, async (message) => {
   const removedByAutoMod = await checkAutoMod(message);
   if (removedByAutoMod) return;
 
+  await handleAutoReply(message);
+
   const prefix = botConfig.prefix || "!1819";
   if (!message.content.startsWith(prefix)) return;
 
@@ -2958,8 +3717,33 @@ app.post("/api/tools/sync-now", requireAuth, (req, res, next) => {
   return res.status(403).json({ error: "Missing permission: tools" });
 }, async (req, res) => {
   await syncToolRepositoryToCtfd();
+  const guildId = String(req.body?.guildId || req.query?.guildId || "").trim();
+  addAuditLog(
+    "CTFD_TOOLS",
+    req.user.username,
+    "Triggered a manual tools sync",
+    guildId ? `Server: ${describeGuild(guildId)}` : ""
+  );
   res.json({ ok: true });
 });
+
+const toolSubmitHits = new Map();
+function isToolSubmitRateLimited(key, max = 5, windowMs = 10 * 60 * 1000) {
+  const now = Date.now();
+  const hits = (toolSubmitHits.get(key) || []).filter((t) => now - t < windowMs);
+  if (hits.length >= max) {
+    toolSubmitHits.set(key, hits);
+    return true;
+  }
+  hits.push(now);
+  toolSubmitHits.set(key, hits);
+  if (toolSubmitHits.size > 2000) {
+    for (const [k, v] of toolSubmitHits) {
+      if (!v.some((t) => now - t < windowMs)) toolSubmitHits.delete(k);
+    }
+  }
+  return false;
+}
 
 app.post("/api/tools/submit", async (req, res) => {
   const tsCfg = botConfig.toolSync || DEFAULT_CONFIG.toolSync;
@@ -2974,11 +3758,28 @@ app.post("/api/tools/submit", async (req, res) => {
   const ctfdUserId = req.body?.ctfdUserId ? Number(req.body.ctfdUserId) : null;
   const ctfdUsername = String(req.body?.ctfdUsername || "").trim();
 
+  const ip =
+    String(req.headers["cf-connecting-ip"] || "").trim() ||
+    String(req.headers["x-forwarded-for"] || "").split(",").pop().trim() ||
+    String(req.socket?.remoteAddress || "").trim();
+  if (isToolSubmitRateLimited(`tool-submit:${ip || "unknown"}`)) {
+    return res.status(429).json({ error: "Too many tool submissions. Try again later." });
+  }
+
   if (tsCfg.requireCtfdLogin !== false && !ctfdUserId && !ctfdUsername) {
     return res.status(401).json({ error: "You must be signed into CTFd to submit a tool." });
   }
-  if (!title || !description || !toolUrl) {
+  if (!title || !description) {
     return res.status(400).json({ error: "Tool Name, Tool Description, and Link to Tool are required." });
+  }
+  let parsedToolUrl = null;
+  try {
+    parsedToolUrl = new URL(toolUrl);
+  } catch {
+    parsedToolUrl = null;
+  }
+  if (!parsedToolUrl || !["http:", "https:"].includes(parsedToolUrl.protocol)) {
+    return res.status(400).json({ error: "Link to Tool must be a valid http(s) URL." });
   }
 
   const targetChannelId = tsCfg.forumChannelId || TOOL_REPO_CHANNEL_ID;
@@ -3082,23 +3883,31 @@ app.get("/api/tools/list", requireAuth, (req, res, next) => {
         const threadMap = new Map();
         if (active?.threads) for (const [id, th] of active.threads) threadMap.set(id, th);
         if (archived?.threads) for (const [id, th] of archived.threads) threadMap.set(id, th);
-        for (const thread of threadMap.values()) {
-          const starter = await thread.fetchStarterMessage().catch(() => null);
-          const rawDesc = (starter?.content || "").trim();
-          const linkMatch = rawDesc.match(/^Tool Link:\s*(https?:\/\/\S+)/im);
-          const submittedByMatch = rawDesc.match(/^Submitted by:\s*(.+)$/im);
-          const cleanDescription = rawDesc.replace(/^Tool Link:\s*https?:\/\/\S+\s*/im, "").replace(/^Submitted by:\s*.+$/im, "").trim() || rawDesc;
-          const tagNames = (thread.appliedTags || []).map((tid) => target.forum.availableTags.find((t) => t.id === tid)?.name).filter(Boolean);
-          source.tools.push({
-            id: thread.id,
-            title: thread.name,
-            description: cleanDescription,
-            url: (linkMatch ? linkMatch[1].trim() : "") || thread.url || "",
-            categories: tagNames.length ? tagNames : ["Uncategorized"],
-            submittedBy: submittedByMatch ? stripPointsFromName(submittedByMatch[1]) : ""
-          });
-        }
-        source.tools.sort((a, b) => a.title.localeCompare(b.title));
+        // Resolve starter messages in parallel; sequential fetches made this endpoint
+        // very slow once the forum had more than a handful of posts.
+        const threads = [...threadMap.values()];
+        const toolEntries = await Promise.all(
+          threads.map(async (thread) => {
+            const starter = await thread.fetchStarterMessage().catch(() => null);
+            const rawDesc = (starter?.content || "").trim();
+            const linkMatch = rawDesc.match(/^Tool Link:\s*(https?:\/\/\S+)/im);
+            const submittedByMatch = rawDesc.match(/^Submitted by:\s*(.+)$/im);
+            const cleanDescription =
+              rawDesc.replace(/^Tool Link:\s*https?:\/\/\S+\s*/im, "").replace(/^Submitted by:\s*.+$/im, "").trim() || rawDesc;
+            const tagNames = (thread.appliedTags || [])
+              .map((tid) => target.forum.availableTags.find((t) => t.id === tid)?.name)
+              .filter(Boolean);
+            return {
+              id: thread.id,
+              title: thread.name,
+              description: cleanDescription,
+              url: (linkMatch ? linkMatch[1].trim() : "") || thread.url || "",
+              categories: tagNames.length ? tagNames : ["Uncategorized"],
+              submittedBy: submittedByMatch ? stripPointsFromName(submittedByMatch[1]) : ""
+            };
+          })
+        );
+        source.tools = toolEntries.sort((a, b) => a.title.localeCompare(b.title));
       } catch (e) {
         source.error = e.message;
       }
@@ -3165,9 +3974,16 @@ app.post("/api/tools/update", requireAuth, (req, res, next) => {
           let starterUpdated = false;
           let starterNote = "";
           if (starter && starter.author?.id === client.user?.id) {
-            const existingSubmittedBy = String(starter.content || "").match(/^Submitted by:\s*(.+)$/im)?.[1]?.trim() || "";
+            const starterRaw = String(starter.content || "");
+            const existingSubmittedBy = starterRaw.match(/^Submitted by:\s*(.+)$/im)?.[1]?.trim() || "";
+            const existingDesc =
+              starterRaw
+                .replace(/^Tool Link:\s*https?:\/\/\S+\s*/im, "")
+                .replace(/^Submitted by:\s*.+$/im, "")
+                .trim() || starterRaw.trim();
             const submittedLine = existingSubmittedBy ? `\n\nSubmitted by: ${existingSubmittedBy}` : "";
-            const bodyText = `${newDescription}\n\nTool Link: ${newUrl || originalUrl || match.url}${submittedLine}`;
+            const descToUse = newDescription || existingDesc || "No description provided.";
+            const bodyText = `${descToUse}\n\nTool Link: ${newUrl || originalUrl || match.url}${submittedLine}`;
             await starter.edit({ content: bodyText.slice(0, 2000) });
             starterUpdated = true;
           } else {
@@ -3271,7 +4087,9 @@ app.post("/api/tools/delete", async (req, res) => {
       return res.status(400).json({ error: "Select at least one place to remove the tool from." });
     }
 
-    // Allow either: authenticated bot-console user with tools/ctfd permission, OR CTFd admin
+    // Auth: authenticated dashboard user with tools/ctfd permission, OR a real CTFd
+    // admin API token verified via /api/v1/users/me. A client-supplied user ID alone
+    // is NOT proof of identity (IDs are predictable), so legacy ID-only auth is opt-in.
     let authorized = false;
     let actorName = ctfdUsername || "CTFd Admin";
     const cookies = parseCookies(req);
@@ -3288,7 +4106,21 @@ app.post("/api/tools/delete", async (req, res) => {
       }
     }
 
-    if (!authorized) {
+    const ctfdToken = String(body.ctfdToken || req.headers["x-ctfd-token"] || "").trim();
+    if (!authorized && ctfdToken) {
+      if (!botConfig.ctfd?.enabled || !botConfig.ctfd?.baseUrl) {
+        return res.status(400).json({ error: "CTFd is not configured on the bot." });
+      }
+      const mePayload = await ctfdFetch("/api/v1/users/me", ctfdToken).catch(() => null);
+      const me = mePayload?.data;
+      if (!me || !(me.type === "admin" || me.type === "staff")) {
+        return res.status(403).json({ error: "That CTFd API token does not belong to an admin account." });
+      }
+      authorized = true;
+      actorName = `${me.name || "CTFd Admin"} (CTFd token)`;
+    }
+
+    if (!authorized && tsCfg.allowLegacyAdminDelete === true) {
       if (!ctfdUserId && !ctfdUsername) {
         return res.status(401).json({ error: "CTFd login required." });
       }
@@ -3296,7 +4128,8 @@ app.post("/api/tools/delete", async (req, res) => {
         return res.status(400).json({ error: "CTFd is not configured on the bot." });
       }
 
-      // Verify admin via CTFd API
+      // Legacy (opt-in) admin check: verifies the claimed account is an admin, but
+      // cannot prove the caller owns that account. Keep disabled unless required.
       let isAdmin = false;
       if (ctfdUserId) {
         const payload = await ctfdRequest(`/api/v1/users/${ctfdUserId}`, "GET").catch(() => null);
@@ -3314,6 +4147,12 @@ app.post("/api/tools/delete", async (req, res) => {
       }
       authorized = true;
       actorName = ctfdUsername || "CTFd Admin";
+    }
+
+    if (!authorized) {
+      return res.status(401).json({
+        error: "CTFd admin authorization required. Use the bot dashboard, or enter your CTFd API token in the Remove dialog."
+      });
     }
 
     if (removeFromSite && (!botConfig.ctfd?.enabled || !botConfig.ctfd?.baseUrl || !botConfig.ctfd?.apiToken)) {
@@ -3412,6 +4251,12 @@ app.post("/api/login", (req, res) => {
   const user = users.find((u) => u.username === username);
 
   if (!user || !user.enabled || !verifyPassword(password, user.passwordHash)) {
+    addAuditLog(
+      "AUTH",
+      username || "unknown",
+      "Failed console sign-in",
+      `IP: ${req.ip || "unknown"}`
+    );
     return res.status(401).json({ error: "Invalid username or password, or account disabled." });
   }
 
@@ -3421,17 +4266,53 @@ app.post("/api/login", (req, res) => {
     expiresAt: Date.now() + SESSION_TTL_MS
   });
 
+  addAuditLog("AUTH", user.username, "Signed in to the console", `IP: ${req.ip || "unknown"}`);
+
   res.setHeader(
     "Set-Cookie",
     `u1819_sid=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${SESSION_TTL_MS / 1000}`
   );
-  res.json({ ok: true });
+  res.json({
+    ok: true,
+    username: user.username,
+    mustChangePassword: Boolean(user.mustChangePassword)
+  });
 });
 
 app.post("/api/logout", (req, res) => {
   const cookies = parseCookies(req);
-  if (cookies.u1819_sid) sessions.delete(cookies.u1819_sid);
+  if (cookies.u1819_sid) {
+    const session = sessions.get(cookies.u1819_sid);
+    sessions.delete(cookies.u1819_sid);
+    if (session?.username) {
+      addAuditLog("AUTH", session.username, "Signed out of the console");
+    }
+  }
   res.setHeader("Set-Cookie", "u1819_sid=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0");
+  res.json({ ok: true });
+});
+
+app.post("/api/me/password", requireSession, (req, res) => {
+  const currentPassword = String(req.body?.currentPassword || "");
+  const newPassword = String(req.body?.newPassword || "");
+
+  if (!verifyPassword(currentPassword, req.user.passwordHash)) {
+    return res.status(401).json({ error: "Current password is incorrect." });
+  }
+  if (newPassword.length < 6) {
+    return res.status(400).json({ error: "New password must be at least 6 characters." });
+  }
+  if (newPassword === currentPassword) {
+    return res.status(400).json({ error: "New password must be different from the current password." });
+  }
+
+  req.user.passwordHash = hashPassword(newPassword);
+  req.user.mustChangePassword = false;
+  writeJsonSafe(USERS_PATH, users);
+
+  // Keep this browser signed in, but sign out every other session for this account.
+  revokeUserSessions(req.user.username, parseCookies(req).u1819_sid);
+  addAuditLog("AUTH", req.user.username, "Changed own password");
   res.json({ ok: true });
 });
 
@@ -3441,16 +4322,41 @@ app.get("/api/state", requireAuth, async (req, res) => {
 
   const guilds = [];
   const memberDirectory = [];
+  const permsByGuild = new Map();
   for (const g of client.guilds.cache.values()) {
+    const guildPerms = getEffectivePermissions(req.user, g.id);
+    // Only expose servers this account can actually manage.
+    const hasAccess = req.user.isOwner || ALL_PERMISSIONS.some((p) => guildPerms[p]);
+    if (!hasAccess) continue;
+    permsByGuild.set(g.id, guildPerms);
+
     await g.members.fetch().catch(() => {});
     guilds.push({
       id: g.id,
       name: g.name,
       icon: g.iconURL({ size: 128 }),
       memberCount: g.memberCount,
-      channels: g.channels.cache
-        .filter((c) => c.isTextBased() && !c.isThread())
-        .map((c) => ({ id: c.id, name: c.name })),
+      channels: (() => {
+        const me = g.members.me;
+        return g.channels.cache
+          .filter((c) => c.isTextBased() && !c.isThread())
+          // Servers often keep bot-inaccessible channels under a "__hidden__" name
+          // or category; never offer them as auto-help targets.
+          .filter((c) => {
+            const category = c.parent?.name || "";
+            return c.name.toLowerCase() !== "__hidden__" && category.toLowerCase() !== "__hidden__";
+          })
+          .map((c) => ({
+            id: c.id,
+            name: c.name,
+            canPost: me
+              ? Boolean(c.permissionsFor(me)?.has(PermissionFlagsBits.ViewChannel | PermissionFlagsBits.SendMessages))
+              : true
+          }))
+          // Channels the bot cannot view/send in are useless for auto-help; do not
+          // ship them to the dashboard at all.
+          .filter((c) => c.canPost);
+      })(),
       forums: g.channels.cache
         .filter((c) => c.type === ChannelType.GuildForum)
         .map((c) => ({ id: c.id, name: c.name })),
@@ -3461,41 +4367,53 @@ app.get("/api/state", requireAuth, async (req, res) => {
         .filter((r) => !r.managed && r.name !== "@everyone")
         .map((r) => ({ id: r.id, name: r.name }))
     });
-    for (const m of g.members.cache.values()) {
-      if (m.user.bot) continue;
-      memberDirectory.push({
-        id: m.id,
-        tag: m.user.tag,
-        displayName: m.displayName,
-        nickname: m.nickname || "",
-        guildName: g.name,
-        isServerOwner: m.id === g.ownerId,
-        manageable: m.manageable
-      });
+
+    if (guildPerms.ctfd || guildPerms.manageUsers) {
+      for (const m of g.members.cache.values()) {
+        if (m.user.bot) continue;
+        memberDirectory.push({
+          id: m.id,
+          tag: m.user.tag,
+          displayName: m.displayName,
+          nickname: m.nickname || "",
+          guildName: g.name,
+          isServerOwner: m.id === g.ownerId,
+          manageable: m.manageable
+        });
+      }
     }
   }
+
+  const anyPerm = (perm) =>
+    req.user.isOwner || [...permsByGuild.values()].some((guildPerms) => guildPerms[perm]);
+
+  // Never ship the instance-wide CTFd API token to a user without CTFd access.
+  const clientConfig = structuredClone(botConfig);
+  if (!anyPerm("ctfd") && clientConfig.ctfd) clientConfig.ctfd.apiToken = "";
 
   res.json({
     me: {
       username: req.user.username,
       isOwner: Boolean(req.user.isOwner),
+      mustChangePassword: Boolean(req.user.mustChangePassword),
       permissions: perms,
       serverPermissions
     },
     botOnline: Boolean(client.user),
     botTag: client.user ? client.user.tag : "Connecting...",
-    config: botConfig,
+    config: clientConfig,
     linkedCount: Object.keys(ctfdLinks).length,
     openTicketsCount: Object.keys(ticketStore.open || {}).length,
-    ctfdLinks: perms.ctfd ? ctfdLinks : {},
-    members: perms.ctfd || perms.manageUsers ? memberDirectory : [],
+    ctfdLinks: anyPerm("ctfd") ? ctfdLinks : {},
+    members: memberDirectory,
     guilds,
-    auditLogs: perms.moderation ? auditLogs.slice(0, 100) : [],
-    users: perms.manageUsers
+    auditLogs: anyPerm("moderation") ? auditLogs.slice(0, 250) : [],
+    users: anyPerm("manageUsers")
       ? users.map((u) => ({
           username: u.username,
           isOwner: Boolean(u.isOwner),
           enabled: Boolean(u.enabled),
+          mustChangePassword: Boolean(u.mustChangePassword),
           permissions: u.isOwner ? fullPermissions(true) : sanitizePermissions(u.permissions),
           serverPermissions: u.isOwner ? {} : sanitizeServerPermissions(u.serverPermissions)
         }))
@@ -3509,7 +4427,7 @@ app.get("/api/audit-logs", requireAuth, requirePerm("moderation"), (req, res) =>
 
 app.delete("/api/audit-logs", requireAuth, requirePerm("moderation"), (req, res) => {
   auditLogs = [];
-  writeJsonSafe(AUDIT_PATH, auditLogs);
+  addAuditLog("AUDIT", req.user.username, "Cleared the audit log");
   res.json({ ok: true });
 });
 
@@ -3534,7 +4452,14 @@ app.post("/api/member-nickname", requireAuth, requirePerm("ctfd"), async (req, r
       });
     }
     try {
+      const previousNickname = member.nickname || "";
       await member.setNickname(nickname || null);
+      addAuditLog(
+        "MEMBER",
+        req.user.username,
+        `Changed nickname for ${member.user.tag}`,
+        `Server: ${guild.name} | ${previousNickname || "(none)"} -> ${nickname || "(reset)"}`
+      );
       return res.json({ ok: true, nickname });
     } catch (err) {
       return res.status(403).json({ error: err.message });
@@ -3548,6 +4473,7 @@ app.post("/api/config", requireAuth, async (req, res) => {
   const body = req.body || {};
   const guildId = String(body.guildId || "").trim();
   const perms = getEffectivePermissions(req.user, guildId);
+  const previousConfig = botConfig;
   const next = structuredClone(botConfig);
 
   if (body.settingsPane && typeof body.settingsPane === "object") {
@@ -3664,6 +4590,10 @@ app.post("/api/config", requireAuth, async (req, res) => {
     };
   }
 
+  if (perms.commands && body.autoReply) {
+    next.autoReply = sanitizeAutoReply(body.autoReply, next.autoReply || DEFAULT_CONFIG.autoReply);
+  }
+
   if (perms.ctfd && body.customize) {
     const cz = body.customize;
     next.customize = {
@@ -3719,6 +4649,17 @@ app.post("/api/config", requireAuth, async (req, res) => {
   applyPresence();
   scheduleCtfdSync();
   await registerSlashCommands().catch(() => {});
+
+  const changedPaths = collectChangedConfigPaths(previousConfig, botConfig);
+  addAuditLog(
+    "CONSOLE",
+    req.user.username,
+    `Saved dashboard settings${guildId ? ` for ${describeGuild(guildId)}` : ""}`,
+    changedPaths.length
+      ? `Changed: ${changedPaths.slice(0, 12).join(", ")}${changedPaths.length > 12 ? ` (+${changedPaths.length - 12} more)` : ""}`
+      : "No settings changed"
+  );
+
   res.json({ ok: true, config: botConfig });
 });
 
@@ -3752,6 +4693,12 @@ app.post("/api/deploy-reaction-panel", requireAuth, requirePerm("rules"), async 
     }
     panel.messageId = sent.id;
     writeJsonSafe(CONFIG_PATH, botConfig);
+    addAuditLog(
+      "DEPLOY",
+      req.user.username,
+      `Deployed reaction panel "${panel.title || panel.id}"`,
+      `Server: ${channel.guild?.name || "unknown"} | Channel: #${channel.name} | ${panel.mappings.length} mapping(s)`
+    );
     res.json({ ok: true, messageId: sent.id });
   } catch (err) {
     res.status(403).json({ error: `Discord rejected post (${err.message}). Check bot permissions.` });
@@ -3811,6 +4758,12 @@ app.post("/api/deploy-tickets", requireAuth, requirePerm("tickets"), async (req,
 
   try {
     await channel.send({ embeds: [embed], components });
+    addAuditLog(
+      "DEPLOY",
+      req.user.username,
+      "Deployed ticket panel",
+      `Server: ${channel.guild?.name || "unknown"} | Channel: #${channel.name} | Topics: ${selectedTopics.map((tp) => tp.label).join(", ")}`
+    );
     res.json({ ok: true });
   } catch (err) {
     res.status(403).json({ error: `Discord rejected post (${err.message}). Check bot channel permissions.` });
@@ -3825,6 +4778,15 @@ app.post("/api/ctfd/links", requireAuth, requirePerm("ctfd"), async (req, res) =
   }
   try {
     const result = await linkDiscordUserToCtfd(discordUserId, ctfdUsername);
+    addAuditLog(
+      "CTFD",
+      req.user.username,
+      `Linked Discord user ${result.link?.discordTag || discordUserId} to CTFd "${ctfdUsername}"`,
+      [
+        req.body?.guildId ? `Server: ${describeGuild(req.body.guildId)}` : "",
+        `Discord ID: ${discordUserId}`
+      ].filter(Boolean).join(" | ")
+    );
     res.json({ ok: true, link: result.link, syncResult: result.syncResult });
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -3836,12 +4798,19 @@ app.delete("/api/ctfd/links/:discordUserId", requireAuth, requirePerm("ctfd"), a
   if (!ctfdLinks[discordUserId]) {
     return res.status(404).json({ error: "Link not found." });
   }
+  const removedLink = ctfdLinks[discordUserId];
   delete ctfdLinks[discordUserId];
   writeJsonSafe(LINKS_PATH, ctfdLinks);
   for (const guild of client.guilds.cache.values()) {
     const member = await guild.members.fetch(discordUserId).catch(() => null);
     if (member) await evaluateRoleRules("ctfd_unlinked", guild, member);
   }
+  addAuditLog(
+    "CTFD",
+    req.user.username,
+    `Unlinked CTFd account for Discord user ${discordUserId}`,
+    removedLink?.ctfdName ? `CTFd user: ${removedLink.ctfdName}` : ""
+  );
   res.json({ ok: true });
 });
 
@@ -3874,6 +4843,12 @@ app.post("/api/deploy-verification", requireAuth, requirePerm("verification"), a
 
   try {
     await channel.send({ embeds: [embed], components: [row] });
+    addAuditLog(
+      "DEPLOY",
+      req.user.username,
+      "Deployed verification panel",
+      `Server: ${channel.guild?.name || "unknown"} | Channel: #${channel.name}`
+    );
     res.json({ ok: true });
   } catch (err) {
     res.status(403).json({ error: `Discord rejected post (${err.message}). Check bot channel permissions.` });
@@ -3907,6 +4882,12 @@ app.post("/api/deploy-ctfd-link", requireAuth, requirePerm("ctfd"), async (req, 
 
   try {
     await channel.send({ embeds: [embed], components: [row] });
+    addAuditLog(
+      "DEPLOY",
+      req.user.username,
+      "Deployed CTFd link panel",
+      `Server: ${channel.guild?.name || "unknown"} | Channel: #${channel.name}`
+    );
     res.json({ ok: true });
   } catch (err) {
     res.status(403).json({ error: `Discord rejected post (${err.message}). Check bot channel permissions.` });
@@ -3915,7 +4896,16 @@ app.post("/api/deploy-ctfd-link", requireAuth, requirePerm("ctfd"), async (req, 
 
 app.post("/api/ctfd/sync-now", requireAuth, requirePerm("ctfd"), async (req, res) => {
   const result = await runCtfdSync();
-  if (!result.ok) return res.status(400).json(result);
+  if (!result.ok) {
+    addAuditLog("CTFD", req.user.username, "Manual CTFd sync failed", result.error || "");
+    return res.status(400).json(result);
+  }
+  addAuditLog(
+    "CTFD",
+    req.user.username,
+    "Ran a manual CTFd sync",
+    `Top ${result.topCount || 0} | ${result.updatedNicknames || 0} nickname(s) updated`
+  );
   res.json(result);
 });
 
@@ -3946,6 +4936,12 @@ app.post("/api/announce", requireAuth, requirePerm("announce"), async (req, res)
     } else {
       await channel.send(text);
     }
+    addAuditLog(
+      "ANNOUNCE",
+      req.user.username,
+      `Sent an announcement${useEmbed ? " (embed)" : ""}`,
+      `Server: ${channel.guild?.name || "unknown"} | Channel: #${channel.name} | ${text.slice(0, 150)}`
+    );
     res.json({ ok: true });
   } catch (err) {
     res.status(403).json({ error: `Discord rejected post (${err.message}). Check bot channel permissions.` });
@@ -3954,9 +4950,12 @@ app.post("/api/announce", requireAuth, requirePerm("announce"), async (req, res)
 
 // --- Admin User Management ---
 app.post("/api/admin/users", requireAuth, requirePerm("manageUsers"), (req, res) => {
-  const username = String(req.body?.username || "").trim().toLowerCase();
+  const username = normalizeUsername(req.body?.username);
   const password = String(req.body?.password || "");
-  if (!/^[a-z0-9._-]{3,24}$/.test(username)) {
+  const wantsOwner = Boolean(req.body?.isOwner);
+  const mustChangePassword = Boolean(req.body?.mustChangePassword);
+
+  if (!isValidUsername(username)) {
     return res.status(400).json({ error: "Username must be 3-24 chars (a-z, 0-9, ., _, -)." });
   }
   if (password.length < 6) {
@@ -3965,37 +4964,98 @@ app.post("/api/admin/users", requireAuth, requirePerm("manageUsers"), (req, res)
   if (users.some((u) => u.username === username)) {
     return res.status(409).json({ error: "Username already exists." });
   }
+  if (wantsOwner && !req.user.isOwner) {
+    return res.status(403).json({ error: "Only the owner can create another owner." });
+  }
 
   users.push({
     username,
     passwordHash: hashPassword(password),
-    isOwner: false,
+    isOwner: wantsOwner,
     enabled: true,
-    permissions: sanitizePermissions(req.body?.permissions, false),
-    serverPermissions: sanitizeServerPermissions(req.body?.serverPermissions)
+    permissions: wantsOwner ? fullPermissions(true) : sanitizePermissions(req.body?.permissions, false),
+    serverPermissions: wantsOwner ? {} : sanitizeServerPermissions(req.body?.serverPermissions),
+    mustChangePassword
   });
   writeJsonSafe(USERS_PATH, users);
-  res.json({ ok: true });
+  addAuditLog(
+    "USERS",
+    req.user.username,
+    `Created ${wantsOwner ? "owner" : "admin"} user "${username}"`,
+    mustChangePassword ? "Password change required at next login" : ""
+  );
+  res.json({ ok: true, username });
 });
 
 app.put("/api/admin/users/:username", requireAuth, requirePerm("manageUsers"), (req, res) => {
-  const targetName = String(req.params.username || "").toLowerCase();
+  const targetName = normalizeUsername(req.params.username);
   const target = users.find((u) => u.username === targetName);
   if (!target) return res.status(404).json({ error: "User not found." });
 
-  if (target.isOwner && !req.user.isOwner) {
+  const viewerIsOwner = Boolean(req.user.isOwner);
+  const isSelf = req.user.username === target.username;
+
+  const previousEnabled = Boolean(target.enabled);
+  const previousIsOwner = Boolean(target.isOwner);
+  const previousPermissions = { ...(target.permissions || {}) };
+  const previousServerPermissions = JSON.parse(JSON.stringify(target.serverPermissions || {}));
+
+  if (target.isOwner && !viewerIsOwner) {
     return res.status(403).json({ error: "Only the owner can modify the owner account." });
   }
 
+  // Validate the proposed identity/role before changing anything.
+  const requestedUsername = normalizeUsername(req.body?.username);
+  const nextUsername = requestedUsername || target.username;
+  if (nextUsername !== target.username) {
+    if (!viewerIsOwner) {
+      return res.status(403).json({ error: "Only the owner can change usernames." });
+    }
+    if (!isValidUsername(nextUsername)) {
+      return res.status(400).json({ error: "Username must be 3-24 chars (a-z, 0-9, ., _, -)." });
+    }
+    if (users.some((u) => u !== target && u.username === nextUsername)) {
+      return res.status(409).json({ error: "Username already exists." });
+    }
+  }
+
+  const nextIsOwner = typeof req.body?.isOwner === "boolean" ? req.body.isOwner : Boolean(target.isOwner);
+  if (nextIsOwner !== Boolean(target.isOwner) && !viewerIsOwner) {
+    return res.status(403).json({ error: "Only the owner can change owner status." });
+  }
+
+  const nextEnabled = typeof req.body?.enabled === "boolean" ? req.body.enabled : Boolean(target.enabled);
+  if (nextEnabled !== Boolean(target.enabled) && target.isOwner && !viewerIsOwner) {
+    return res.status(403).json({ error: "Only the owner can enable or disable the owner account." });
+  }
+
+  if (target.isOwner && (!nextIsOwner || !nextEnabled) && !hasOtherEnabledOwner(target)) {
+    return res.status(400).json({ error: "At least one enabled owner must remain." });
+  }
+
+  if (isSelf && req.body?.mustChangePassword === true) {
+    return res.status(400).json({ error: "Use the Change Password form to update your own password." });
+  }
+
+  let passwordChanged = false;
   if (typeof req.body?.password === "string" && req.body.password.length > 0) {
     if (req.body.password.length < 6) {
       return res.status(400).json({ error: "New password must be at least 6 characters." });
     }
     target.passwordHash = hashPassword(req.body.password);
+    passwordChanged = true;
+  }
+
+  target.isOwner = nextIsOwner;
+  target.enabled = nextEnabled;
+
+  if (typeof req.body?.mustChangePassword === "boolean") {
+    target.mustChangePassword = req.body.mustChangePassword;
+  } else if (passwordChanged && isSelf) {
+    target.mustChangePassword = false;
   }
 
   if (!target.isOwner) {
-    if (typeof req.body?.enabled === "boolean") target.enabled = req.body.enabled;
     if (req.body?.permissions) {
       target.permissions = sanitizePermissions(req.body.permissions, false);
     }
@@ -4004,20 +5064,65 @@ app.put("/api/admin/users/:username", requireAuth, requirePerm("manageUsers"), (
     }
   }
 
+  const oldUsername = target.username;
+  if (nextUsername !== target.username) {
+    target.username = nextUsername;
+    updateSessionUsernames(oldUsername, nextUsername);
+  }
+
+  if (!target.enabled) {
+    revokeUserSessions(target.username);
+  } else if (passwordChanged || target.mustChangePassword === true) {
+    const keepToken = isSelf ? parseCookies(req).u1819_sid : null;
+    revokeUserSessions(target.username, keepToken);
+  }
+
   writeJsonSafe(USERS_PATH, users);
-  res.json({ ok: true });
+
+  const changedPermissionKeys = [];
+  if (!target.isOwner) {
+    for (const key of Object.keys(target.permissions || {})) {
+      if (Boolean(previousPermissions[key]) !== Boolean(target.permissions[key])) {
+        changedPermissionKeys.push(key);
+      }
+    }
+  }
+  const serverPermChanged =
+    !target.isOwner &&
+    req.body?.serverPermissions &&
+    typeof req.body.serverPermissions === "object" &&
+    JSON.stringify(previousServerPermissions) !== JSON.stringify(target.serverPermissions);
+
+  addAuditLog(
+    "USERS",
+    req.user.username,
+    `Updated user "${target.username}"`,
+    [
+      oldUsername !== target.username ? `username ${oldUsername} -> ${target.username}` : "",
+      passwordChanged ? "password changed" : "",
+      previousEnabled !== target.enabled ? `enabled ${previousEnabled} -> ${target.enabled}` : "",
+      previousIsOwner !== target.isOwner ? `role ${previousIsOwner ? "owner" : "admin"} -> ${target.isOwner ? "owner" : "admin"}` : "",
+      typeof req.body?.mustChangePassword === "boolean" ? `mustChangePassword=${target.mustChangePassword}` : "",
+      changedPermissionKeys.length ? `permissions changed: ${changedPermissionKeys.join(", ")}` : "",
+      serverPermChanged ? "server permissions changed" : ""
+    ].filter(Boolean).join(", ") || "No changes"
+  );
+  res.json({ ok: true, username: target.username });
 });
 
 app.delete("/api/admin/users/:username", requireAuth, requirePerm("manageUsers"), (req, res) => {
-  const targetName = String(req.params.username || "").toLowerCase();
+  const targetName = normalizeUsername(req.params.username);
   const idx = users.findIndex((u) => u.username === targetName);
   if (idx === -1) return res.status(404).json({ error: "User not found." });
   if (users[idx].isOwner) {
-    return res.status(403).json({ error: "Cannot delete the owner account." });
+    return res.status(403).json({ error: "Cannot delete the owner account. Demote it first." });
   }
 
+  const deletedName = users[idx].username;
   users.splice(idx, 1);
+  revokeUserSessions(deletedName);
   writeJsonSafe(USERS_PATH, users);
+  addAuditLog("USERS", req.user.username, `Deleted user "${deletedName}"`);
   res.json({ ok: true });
 });
 

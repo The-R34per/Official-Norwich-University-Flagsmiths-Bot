@@ -295,8 +295,12 @@
           <input type="text" id="newToolCategoryCustom" placeholder="Or type a custom category..." style="margin-top:0.6rem;display:none;" />
         </div>
         <div class="form-group">
-          <label for="newToolDesc">Description &amp; Link</label>
-          <textarea id="newToolDesc" placeholder="What does it do? Include GitHub / docs URL if helpful." required></textarea>
+          <label for="newToolUrl">Link to Tool</label>
+          <input type="url" id="newToolUrl" placeholder="https://github.com/... or docs URL" required />
+        </div>
+        <div class="form-group">
+          <label for="newToolDesc">Tool Description</label>
+          <textarea id="newToolDesc" placeholder="What does it do, and when should operators use it?" required></textarea>
         </div>
         <div style="display:flex;gap:0.75rem;">
           <button type="submit" class="btn btn-gold" style="flex:1;">Post to Discord &amp; Site</button>
@@ -319,6 +323,13 @@
         Choose where to remove <strong id="removeToolName" style="color:var(--text-main);"></strong>.
       </p>
       <div id="removeToolTargets" style="display:grid;gap:0.6rem;margin-bottom:1rem;"></div>
+      <div class="form-group" style="margin-bottom:1rem;">
+        <label for="ctfdApiToken">CTFd Admin API Token</label>
+        <input type="password" id="ctfdApiToken" placeholder="CTFd → Settings → Access Tokens" autocomplete="off" />
+        <p style="color:var(--text-dim);font-size:0.74rem;font-family:var(--font-mono);line-height:1.5;margin-top:0.35rem;">
+          Required for removals from this page. Stored only in this browser tab, and sent to the bot to verify you are a CTFd admin.
+        </p>
+      </div>
       <p style="color:var(--text-dim);font-size:0.76rem;font-family:var(--font-mono);line-height:1.5;margin-bottom:1rem;">
         Note: If you remove it from the site but keep it in Discord, the next sync may add it back to the site.
       </p>
@@ -350,7 +361,7 @@
 
   <script>
     let TOOLS = [];
-    let TOOLS_CFG = { botApiUrl: "", allowSiteSubmissions: true, availableCategories: [] };
+    let TOOLS_CFG = { botApiUrl: "", allowSiteSubmissions: true, requireCtfdLogin: true, availableCategories: [] };
     try {
       TOOLS = JSON.parse(document.getElementById("toolsData").textContent.trim() || "[]");
     } catch { TOOLS = []; }
@@ -406,6 +417,10 @@
     function openRemoveToolModal(title, url) {
       PENDING_REMOVE_TOOL = { title, url };
       document.getElementById("removeToolName").textContent = title;
+      const tokenEl = document.getElementById("ctfdApiToken");
+      if (tokenEl) {
+        try { tokenEl.value = sessionStorage.getItem("u1819_ctfd_token") || ""; } catch { tokenEl.value = ""; }
+      }
       const targets = getRemoveTargets();
       document.getElementById("removeToolTargets").innerHTML = targets.map((t, i) => `
         <label class="check-item" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border-subtle);border-radius:8px;background:var(--bg-elevated);cursor:pointer;">
@@ -467,6 +482,13 @@
         return;
       }
 
+      const ctfdToken = String(document.getElementById("ctfdApiToken")?.value || "").trim();
+      if (!ctfdToken) {
+        statusEl.className = "status-msg err";
+        statusEl.textContent = "Enter your CTFd API token (CTFd → Settings → Access Tokens) to remove tools.";
+        return;
+      }
+
       statusEl.className = "status-msg";
       statusEl.textContent = "Removing...";
 
@@ -477,6 +499,7 @@
           body: JSON.stringify({
             title,
             url,
+            ctfdToken,
             ctfdUserId: CURRENT_CTFD_USER?.id || null,
             ctfdUsername: CURRENT_CTFD_USER?.name || "",
             removeFromSite,
@@ -486,6 +509,8 @@
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Delete failed");
+
+        try { sessionStorage.setItem("u1819_ctfd_token", ctfdToken); } catch {}
 
         // Remove from local UI if removed from site or if discord sources were removed and sync will follow
         if (removeFromSite || data.discord?.some((d) => d.deleted)) {
@@ -619,7 +644,7 @@
             <a href="${escapeHtml(t.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-gold" style="flex:1;">
               ${/^https?:\/\/(discord\.com|discordapp\.com)\/channels\//i.test(t.url || "") ? escapeHtml(TOOLS_CFG.discordButtonLabel || "Open Post in Discord") : escapeHtml(TOOLS_CFG.externalButtonLabel || "Link to Tool")} &rarr;
             </a>
-            <button type="button" class="btn btn-outline" style="border-color:rgba(224,79,95,0.55);color:#f3b7c1;" onclick="deleteTool(decodeURIComponent('${encodeURIComponent(t.title)}'), decodeURIComponent('${encodeURIComponent(t.url || '')}'))">Remove</button>
+            ${IS_CTFD_ADMIN ? `<button type="button" class="btn btn-outline" style="border-color:rgba(224,79,95,0.55);color:#f3b7c1;" onclick="deleteTool(decodeURIComponent('${encodeURIComponent(t.title)}'), decodeURIComponent('${encodeURIComponent(t.url || '')}'))">Remove</button>` : ""}
           </div>
         </article>
       `;
@@ -652,7 +677,8 @@
     const modal = document.getElementById("addToolModal");
     const statusEl = document.getElementById("addToolStatus");
     const closeModal = () => modal.classList.remove("open");
-    addBtn.addEventListener("click", () => {
+    addBtn.addEventListener("click", (e) => {
+      e.preventDefault();
       statusEl.textContent = "";
       statusEl.className = "status-msg";
       modal.classList.add("open");
@@ -667,6 +693,19 @@
       const catSelVal = document.getElementById("newToolCategory").value.trim();
       const category = catSelVal === "__custom__" ? (document.getElementById("newToolCategoryCustom")?.value || "").trim() : catSelVal;
       const description = document.getElementById("newToolDesc").value.trim();
+      const toolUrl = document.getElementById("newToolUrl").value.trim();
+
+      if (!toolUrl) {
+        statusEl.className = "status-msg err";
+        statusEl.textContent = "A Link to Tool is required (http/https URL).";
+        return;
+      }
+
+      if (TOOLS_CFG.requireCtfdLogin !== false && !CURRENT_CTFD_USER) {
+        statusEl.className = "status-msg err";
+        statusEl.innerHTML = 'Please sign in to CTFd first, then reopen this form. <a href="/login?next=/tools" style="color:var(--gold-bright);text-decoration:underline;">Go to login &rarr;</a>';
+        return;
+      }
 
       const apiBase = String(TOOLS_CFG.botApiUrl || "").trim().replace(/\/+$/, "");
       if (!apiBase) {
@@ -682,7 +721,14 @@
         const res = await fetch(`${apiBase}/api/tools/submit`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ title, category, description })
+          body: JSON.stringify({
+            title,
+            category,
+            description,
+            toolUrl,
+            ctfdUserId: CURRENT_CTFD_USER?.id || null,
+            ctfdUsername: CURRENT_CTFD_USER?.name || ""
+          })
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Submission failed");
@@ -691,13 +737,16 @@
           title,
           description,
           categories: [category],
-          url: data.url || "#"
+          url: data.url || toolUrl,
+          submittedBy: CURRENT_CTFD_USER?.name || ""
         });
         renderTabs();
         renderTools();
         statusEl.className = "status-msg ok";
         statusEl.textContent = "Tool posted to Discord #tool-repository and synced to /tools!";
         document.getElementById("addToolForm").reset();
+        const custom = document.getElementById("newToolCategoryCustom");
+        if (custom) { custom.style.display = "none"; custom.required = false; custom.value = ""; }
         setTimeout(closeModal, 1200);
       } catch (err) {
         statusEl.className = "status-msg err";
