@@ -1,0 +1,2002 @@
+[
+  {
+    "id": "c0890cd683f3",
+    "timestamp": "2026-12-09T18:39:03.954Z",
+    "category": "MEMBER",
+    "actor": "criticalghostz1",
+    "summary": "Joined the server",
+    "details": ""
+  },
+  {
+    "id": "4625d68a7699",
+    "timestamp": "2026-12-09T18:39:03.934Z",
+    "category": "ROLE_ADD",
+    "actor": "criticalghostz1",
+    "summary": "Role added: @Member",
+    "details": ""
+  },
+  {
+    "id": "aa5bcb99233e",
+    "timestamp": "2026-12-09T18:26:48.241Z",
+    "category": "ROLE_ADD",
+    "actor": "provost_49463",
+    "summary": "Role added: @C&AT Major",
+    "details": ""
+  },
+  {
+    "id": "8643a4ec1571",
+    "timestamp": "2026-12-09T18:26:33.837Z",
+    "category": "MEMBER",
+    "actor": "provost_49463",
+    "summary": "Joined the server",
+    "details": ""
+  },
+  {
+    "id": "3ecaae924091",
+    "timestamp": "2026-12-09T17:43:28.662Z",
+    "category": "VERIFY",
+    "actor": "hunter6fox1",
+    "summary": "Passed captcha verification",
+    "details": ""
+  },
+  {
+    "id": "34544320df8d",
+    "timestamp": "2026-12-09T17:43:28.534Z",
+    "category": "ROLE_ADD",
+    "actor": "hunter6fox1",
+    "summary": "Role added: @Verified",
+    "details": ""
+  },
+  {
+    "id": "57e02565bfef",
+    "timestamp": "2026-12-09T16:52:44.652Z",
+    "category": "MEMBER",
+    "actor": "provost_49463",
+    "summary": "Joined the server",
+    "details": ""
+  },
+  {
+    "id": "bdacfe6a4d62",
+    "timestamp": "2026-12-09T16:52:44.645Z",
+    "category": "ROLE_ADD",
+    "actor": "provost_49463",
+    "summary": "Role added: @Member",
+    "details": ""
+  },
+  {
+    "id": "eef5a5181c42",
+    "timestamp": "2026-12-09T16:48:18.066Z",
+    "category": "MEMBER",
+    "actor": "provost_41496",
+    "summary": "Joined the server",
+    "details": ""
+  },
+  {
+    "id": "e7eb88c4b0c9",
+    "timestamp": "2026-12-09T16:48:18.030Z",
+    "category": "ROLE_ADD",
+    "actor": "provost_41496",
+    "summary": "Role added: @Member",
+    "details": ""
+  },
+  {
+    "id": "96c6807e3c07",
+    "timestamp": "2026-12-09T16:18:59.327Z",
+    "category": "PURGE",
+    "actor": "loaded_arrow_03",
+    "summary": "Purged 43 messages in #general-discussions",
+    "details": ""
+  },
+  {
+    "id": "fa44038055b9",
+    "timestamp": "2026-12-09T16:14:12.377Z",
+    "category": "NICKNAME",
+    "actor": "the_virusman",
+    "summary": "Nickname changed",
+    "details": "\"the_virusman\" -> \"Xavier Hilton\""
+  },
+  {
+    "id": "42206dec6490",
+    "timestamp": "2026-12-09T16:01:38.658Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Created Discord forum post \"Sherlock\" from CTFd /tools",
+    "details": ""
+  },
+  {
+    "id": "598d68599f89",
+    "timestamp": "2026-12-07T22:34:07.307Z",
+    "category": "MSG_DELETE",
+    "actor": "loaded_arrow_03",
+    "summary": "Message deleted in #need-to-do-pre-release",
+    "details": "fix discord links on register page (CTFd)"
+  },
+  {
+    "id": "438887dee7f4",
+    "timestamp": "2026-12-07T22:27:49.170Z",
+    "category": "MSG_DELETE",
+    "actor": "loaded_arrow_03",
+    "summary": "Message deleted in #need-to-do-pre-release",
+    "details": "make a channel with CTFd site linked, only visible verified people"
+  },
+  {
+    "id": "c5b38fb64662",
+    "timestamp": "2026-12-07T22:21:20.799Z",
+    "category": "NICKNAME",
+    "actor": "sheap87",
+    "summary": "Nickname changed",
+    "details": "\"sheap87\" -> \"Shea [0 pts]\""
+  },
+  {
+    "id": "363c8b776da0",
+    "timestamp": "2026-12-07T22:21:20.050Z",
+    "category": "CTFD",
+    "actor": "sheap87",
+    "summary": "Linked to CTFd user \"Shea\"",
+    "details": ""
+  },
+  {
+    "id": "cd2b5658ea84",
+    "timestamp": "2026-12-07T22:19:45.330Z",
+    "category": "ROLE_ADD",
+    "actor": "sheap87",
+    "summary": "Role added: @CTFd Un-Linked",
+    "details": ""
+  },
+  {
+    "id": "3fb4e13815fd",
+    "timestamp": "2026-12-07T22:19:41.641Z",
+    "category": "ROLE_ADD",
+    "actor": "sheap87",
+    "summary": "Role added: @Flagsmith Developer",
+    "details": ""
+  },
+  {
+    "id": "36590cd4d1c0",
+    "timestamp": "2026-12-07T22:19:31.782Z",
+    "category": "MSG_DELETE",
+    "actor": "conflictoval",
+    "summary": "Message deleted in #ctf-staff-chat",
+    "details": "[Uncached message]"
+  },
+  {
+    "id": "4d65510b7afb",
+    "timestamp": "2026-12-07T22:18:49.338Z",
+    "category": "VERIFY",
+    "actor": "sheap87",
+    "summary": "Passed captcha verification",
+    "details": ""
+  },
+  {
+    "id": "82b59eedcc95",
+    "timestamp": "2026-12-07T22:18:49.253Z",
+    "category": "ROLE_ADD",
+    "actor": "sheap87",
+    "summary": "Role added: @Verified",
+    "details": ""
+  },
+  {
+    "id": "3362a156581b",
+    "timestamp": "2026-12-07T22:17:57.197Z",
+    "category": "MEMBER",
+    "actor": "sheap87",
+    "summary": "Joined the server",
+    "details": ""
+  },
+  {
+    "id": "12c12a1e84d3",
+    "timestamp": "2026-12-07T22:17:57.191Z",
+    "category": "ROLE_ADD",
+    "actor": "sheap87",
+    "summary": "Role added: @Member",
+    "details": ""
+  },
+  {
+    "id": "80c9d6c8dc7a",
+    "timestamp": "2026-12-07T07:19:59.448Z",
+    "category": "MSG_EDIT",
+    "actor": "loaded_arrow_03",
+    "summary": "Edited message in #need-to-do-pre-release",
+    "details": "Before: to do:\n\n\n\n- host the bot externally (email sent out, one time payment also in mind)\n - worse case is -> After: to do:\n\n\n\n- host the bot externally (email sent out, one time payment also in mind)\n  - worse case i"
+  },
+  {
+    "id": "e73233e3e40b",
+    "timestamp": "2026-12-07T07:19:47.261Z",
+    "category": "MSG_EDIT",
+    "actor": "loaded_arrow_03",
+    "summary": "Edited message in #need-to-do-pre-release",
+    "details": "Before: to do:\n\n\n\n- host the bot externally (not on my laptop)\n\n\n- verify bot syncs tools from unit 1819 ser -> After: to do:\n\n\n\n- host the bot externally (email sent out, one time payment also in mind)\n - worse case is"
+  },
+  {
+    "id": "bcd13453e7b7",
+    "timestamp": "2026-12-07T07:18:47.888Z",
+    "category": "MSG_EDIT",
+    "actor": "loaded_arrow_03",
+    "summary": "Edited message in #need-to-do-pre-release",
+    "details": "Before: to do:\n\n\n\n- host the bot externally (not on my laptop)\n\n\n- verify bot syncs tools from unit 1819 ser -> After: to do:\n\n\n\n- host the bot externally (not on my laptop)\n\n\n- verify bot syncs tools from unit 1819 ser"
+  },
+  {
+    "id": "26911d3f8d20",
+    "timestamp": "2026-12-07T07:18:25.536Z",
+    "category": "MSG_EDIT",
+    "actor": "loaded_arrow_03",
+    "summary": "Edited message in #need-to-do-pre-release",
+    "details": "Before: [uncached] -> After: to do:\n\n\n\n- host the bot externally (not on my laptop)\n\n\n- verify bot syncs tools from unit 1819 ser"
+  },
+  {
+    "id": "9b354e663faa",
+    "timestamp": "2026-12-07T07:16:52.054Z",
+    "category": "MSG_DELETE",
+    "actor": "Unknown User",
+    "summary": "Message deleted in #schedule-and-opportunities",
+    "details": "[Uncached message]"
+  },
+  {
+    "id": "aa8ac28eac59",
+    "timestamp": "2026-12-07T07:10:03.966Z",
+    "category": "CTFD_TOOLS",
+    "actor": "cshea",
+    "summary": "Removed tool \"test no post DEF WORK\" (site=true, discord=Norwich University Flagsmiths)",
+    "details": ""
+  },
+  {
+    "id": "fd5c7e62ecd6",
+    "timestamp": "2026-12-07T07:09:46.859Z",
+    "category": "CTFD_TOOLS",
+    "actor": "cshea",
+    "summary": "Removed tool \"testing submission\" (site=true, discord=Norwich University Flagsmiths)",
+    "details": ""
+  },
+  {
+    "id": "59c825cbbc05",
+    "timestamp": "2026-12-07T07:09:37.437Z",
+    "category": "CTFD_TOOLS",
+    "actor": "cshea",
+    "summary": "Removed tool \"Wireshark (Network Packet Analyzer)\" (site=true, discord=Norwich University Flagsmiths)",
+    "details": ""
+  },
+  {
+    "id": "a7988b989a3d",
+    "timestamp": "2026-12-07T07:09:27.799Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Created Discord forum post \"testing submission\" from CTFd /tools",
+    "details": ""
+  },
+  {
+    "id": "ab6e6012075a",
+    "timestamp": "2026-12-07T07:09:27.465Z",
+    "category": "CTFD_TOOLS",
+    "actor": "cshea",
+    "summary": "Removed tool \"testing submission\" (site=true, discord=Norwich University Flagsmiths)",
+    "details": ""
+  },
+  {
+    "id": "72d8394ab146",
+    "timestamp": "2026-12-07T07:09:20.739Z",
+    "category": "CTFD_TOOLS",
+    "actor": "cshea",
+    "summary": "Removed tool \"test add\" (site=true, discord=Norwich University Flagsmiths)",
+    "details": ""
+  },
+  {
+    "id": "3e2791e5842e",
+    "timestamp": "2026-12-07T07:09:11.037Z",
+    "category": "CTFD_TOOLS",
+    "actor": "cshea",
+    "summary": "Removed tool \"test removed page\" (site=true, discord=Norwich University Flagsmiths)",
+    "details": ""
+  },
+  {
+    "id": "3dca7c923d31",
+    "timestamp": "2026-12-07T07:09:02.534Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Created Discord forum post \"test add\" from CTFd /tools",
+    "details": ""
+  },
+  {
+    "id": "ee81e77d2cec",
+    "timestamp": "2026-12-07T07:09:02.298Z",
+    "category": "CTFD_TOOLS",
+    "actor": "cshea",
+    "summary": "Removed tool \"test add\" (site=true, discord=Norwich University Flagsmiths)",
+    "details": ""
+  },
+  {
+    "id": "ec4dec213b20",
+    "timestamp": "2026-12-07T07:08:50.250Z",
+    "category": "CTFD_TOOLS",
+    "actor": "cshea",
+    "summary": "Removed tool \"Sherlock edit1\" (site=true, discord=Norwich University Flagsmiths)",
+    "details": ""
+  },
+  {
+    "id": "22e69da5ecc0",
+    "timestamp": "2026-12-07T07:08:38.482Z",
+    "category": "CTFD_TOOLS",
+    "actor": "cshea",
+    "summary": "Removed tool \"Sherlock (OSINT Username Recon)\" (site=true, discord=Norwich University Flagsmiths)",
+    "details": ""
+  },
+  {
+    "id": "3d8dab12dc32",
+    "timestamp": "2026-12-07T07:08:18.982Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Created Discord forum post \"Sherlock edit1\" from CTFd /tools",
+    "details": ""
+  },
+  {
+    "id": "d10c9022510a",
+    "timestamp": "2026-12-07T07:08:18.810Z",
+    "category": "CTFD_TOOLS",
+    "actor": "cshea",
+    "summary": "Removed tool \"Sherlock edit1\" (site=true, discord=Norwich University Flagsmiths)",
+    "details": ""
+  },
+  {
+    "id": "024b94c9d784",
+    "timestamp": "2026-12-07T07:08:11.010Z",
+    "category": "CTFD_TOOLS",
+    "actor": "cshea",
+    "summary": "Removed tool \"pwntools (CTF Exploitation Framework)\" (site=true, discord=Norwich University Flagsmiths)",
+    "details": ""
+  },
+  {
+    "id": "bcca8a21f1ad",
+    "timestamp": "2026-12-07T07:04:45.762Z",
+    "category": "MSG_DELETE",
+    "actor": "Unknown User",
+    "summary": "Message deleted in #competition-rules",
+    "details": "[Uncached message]"
+  },
+  {
+    "id": "1edfdcde3da3",
+    "timestamp": "2026-12-07T07:03:32.288Z",
+    "category": "MSG_DELETE",
+    "actor": "Unknown User",
+    "summary": "Message deleted in #faq",
+    "details": "[Uncached message]"
+  },
+  {
+    "id": "5344ccf712cc",
+    "timestamp": "2026-12-07T06:55:55.885Z",
+    "category": "MSG_DELETE",
+    "actor": "Unknown User",
+    "summary": "Message deleted in #rules",
+    "details": "[Uncached message]"
+  },
+  {
+    "id": "f8d3b74aae58",
+    "timestamp": "2026-12-07T06:43:14.941Z",
+    "category": "NICKNAME",
+    "actor": "loaded_arrow_03",
+    "summary": "Nickname changed",
+    "details": "\"Collin Shea\" -> \"Loaded_Arrow [0 pts]\""
+  },
+  {
+    "id": "5681c16b9be4",
+    "timestamp": "2026-12-07T06:36:48.434Z",
+    "category": "MSG_EDIT",
+    "actor": "loaded_arrow_03",
+    "summary": "Edited message in #need-to-do-pre-release",
+    "details": "Before: [uncached] -> After: to do:\n\n\n\n- host the bot externally (not on my laptop)\n- send out all rules, FAQ, etc. (by bot)\n\n- v"
+  },
+  {
+    "id": "fa25a8475eba",
+    "timestamp": "2026-12-07T06:22:10.296Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Created Discord forum post \"Wireshark (Network Packet Analyzer)\" from CTFd /tools",
+    "details": ""
+  },
+  {
+    "id": "980abcadbdea",
+    "timestamp": "2026-12-07T06:22:10.091Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Created Discord forum post \"pwntools (CTF Exploitation Framework)\" from CTFd /tools",
+    "details": ""
+  },
+  {
+    "id": "c7685127d9fb",
+    "timestamp": "2026-12-07T06:22:09.437Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Created Discord forum post \"Sherlock (OSINT Username Recon)\" from CTFd /tools",
+    "details": ""
+  },
+  {
+    "id": "a84cf1c80a48",
+    "timestamp": "2026-12-07T06:15:31.050Z",
+    "category": "CTFD_TOOLS",
+    "actor": "admin",
+    "summary": "Updated tool \"test no post WORKING\"",
+    "details": ""
+  },
+  {
+    "id": "2c2c38f81041",
+    "timestamp": "2026-12-07T06:11:42.333Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 5 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "8219fa27d4ee",
+    "timestamp": "2026-12-07T06:08:04.941Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 5 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "61bcb2acdb2d",
+    "timestamp": "2026-12-07T06:03:04.951Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 5 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "98f49990b705",
+    "timestamp": "2026-12-07T05:59:33.544Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 5 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "66aa0265fdd3",
+    "timestamp": "2026-12-07T05:59:33.011Z",
+    "category": "CTFD_TOOLS",
+    "actor": "admin",
+    "summary": "Updated tool \"test no post\"",
+    "details": ""
+  },
+  {
+    "id": "b372df57d3a4",
+    "timestamp": "2026-12-07T05:58:20.951Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 5 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "de335ebb458e",
+    "timestamp": "2026-12-07T05:58:07.177Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 5 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "453967ae44e0",
+    "timestamp": "2026-12-07T05:54:31.549Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 5 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "273589dfe2ff",
+    "timestamp": "2026-12-07T05:52:48.177Z",
+    "category": "CTFD_TOOLS",
+    "actor": "CShea",
+    "summary": "Removed tool \"Sherlock edit1\" (site=true, discord=none)",
+    "details": ""
+  },
+  {
+    "id": "cee359136023",
+    "timestamp": "2026-12-07T05:51:53.503Z",
+    "category": "CTFD_TOOLS",
+    "actor": "admin",
+    "summary": "Updated tool \"Sherlock edit1\"",
+    "details": ""
+  },
+  {
+    "id": "4640f03ffd7f",
+    "timestamp": "2026-12-07T05:51:19.455Z",
+    "category": "CTFD_TOOLS",
+    "actor": "admin",
+    "summary": "Updated tool \"Sherlock edit1\"",
+    "details": ""
+  },
+  {
+    "id": "f0b01208992c",
+    "timestamp": "2026-12-07T05:50:44.635Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 5 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "c7cc5e220dfa",
+    "timestamp": "2026-12-07T05:50:44.212Z",
+    "category": "CTFD_TOOLS",
+    "actor": "admin",
+    "summary": "Updated tool \"Sherlock\"",
+    "details": ""
+  },
+  {
+    "id": "561c0cd6a837",
+    "timestamp": "2026-12-07T05:49:31.140Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 5 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "9d865d0f9e93",
+    "timestamp": "2026-12-07T05:47:41.880Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 5 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "682220a1ddf5",
+    "timestamp": "2026-12-07T05:45:15.910Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 5 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "654d48d5d479",
+    "timestamp": "2026-12-07T05:45:14.758Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 5 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "b2f88f5ce4ba",
+    "timestamp": "2026-12-07T05:45:13.655Z",
+    "category": "CTFD_TOOLS",
+    "actor": "CShea",
+    "summary": "Removed tool \"test\" (site=false, discord=Norwich University Flagsmiths)",
+    "details": ""
+  },
+  {
+    "id": "95e7ad17870e",
+    "timestamp": "2026-12-07T05:45:03.363Z",
+    "category": "CTFD_TOOLS",
+    "actor": "CShea",
+    "summary": "Removed tool \"testing submission\" (site=true, discord=none)",
+    "details": ""
+  },
+  {
+    "id": "123bc8f386b7",
+    "timestamp": "2026-12-07T05:44:32.665Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 6 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "7dc4b19a9c0f",
+    "timestamp": "2026-12-07T05:44:27.959Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 6 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "3630561912f2",
+    "timestamp": "2026-12-07T05:44:02.549Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 6 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "736fa393266e",
+    "timestamp": "2026-12-07T05:43:11.519Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 6 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "687d8f7cbda2",
+    "timestamp": "2026-12-07T05:43:01.505Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 6 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "0be25dabdfd7",
+    "timestamp": "2026-12-07T05:39:02.121Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 6 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "89ed95dc7b0d",
+    "timestamp": "2026-12-07T05:34:35.095Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 6 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "4a4a514b4598",
+    "timestamp": "2026-12-07T05:34:02.855Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 6 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "57d37e5aa9fb",
+    "timestamp": "2026-12-07T05:33:08.241Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 6 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "0a150dd00fa5",
+    "timestamp": "2026-12-07T05:26:20.374Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 6 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "ee3942b8a47e",
+    "timestamp": "2026-12-07T05:21:20.440Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 6 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "0ccb65c3d93f",
+    "timestamp": "2026-12-07T05:19:36.505Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 6 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "bcc2e5193296",
+    "timestamp": "2026-12-07T05:19:34.927Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 6 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "0fb1a47f33f1",
+    "timestamp": "2026-12-07T05:19:34.232Z",
+    "category": "CTFD_TOOLS",
+    "actor": "CShea",
+    "summary": "Removed tool \"test bot\" from site/forum",
+    "details": ""
+  },
+  {
+    "id": "e9aa3b2d4183",
+    "timestamp": "2026-12-07T05:19:23.052Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 7 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "3bb72da5d793",
+    "timestamp": "2026-12-07T05:16:21.992Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 7 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "007a3fd5041a",
+    "timestamp": "2026-12-07T05:12:40.323Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 7 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "5af3d6484ffe",
+    "timestamp": "2026-12-07T05:07:40.596Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 7 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "be498ce26415",
+    "timestamp": "2026-12-07T05:02:41.729Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 7 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "6bc6587ebd68",
+    "timestamp": "2026-12-07T05:02:12.752Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 7 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "cc09039bbb71",
+    "timestamp": "2026-12-07T05:01:27.233Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 7 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "eff64ff60e70",
+    "timestamp": "2026-12-07T04:56:32.528Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 7 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "410bb203071d",
+    "timestamp": "2026-12-07T04:41:48.964Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 7 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "d4babbe2cc85",
+    "timestamp": "2026-12-07T04:10:52.636Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 7 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "1a4530d3710b",
+    "timestamp": "2026-12-07T01:38:52.510Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 7 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "673741c7032d",
+    "timestamp": "2026-12-07T00:35:52.698Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 7 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "edc9be339450",
+    "timestamp": "2026-12-07T00:30:52.207Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 7 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "285396378432",
+    "timestamp": "2026-12-07T00:14:50.434Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 7 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "3b8a40cc2bfa",
+    "timestamp": "2026-12-06T23:36:50.742Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 7 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "73043d3a9ac0",
+    "timestamp": "2026-12-06T23:36:48.188Z",
+    "category": "CTFD_TOOLS",
+    "actor": "CShea",
+    "summary": "Submitted tool \"test removed page\" from /add-tool",
+    "details": ""
+  },
+  {
+    "id": "981aaddc6570",
+    "timestamp": "2026-12-06T23:35:15.919Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 6 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "795b02828fa7",
+    "timestamp": "2026-12-06T23:33:09.326Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 6 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "b2a441c60b33",
+    "timestamp": "2026-12-06T23:28:09.355Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 6 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "e64c2bf1d67c",
+    "timestamp": "2026-12-06T23:23:09.539Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 6 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "b4c8e137665c",
+    "timestamp": "2026-12-06T23:21:52.814Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 6 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "6ac39e190d11",
+    "timestamp": "2026-12-06T23:18:09.319Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 6 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "817b4163a8d7",
+    "timestamp": "2026-12-06T23:13:12.255Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 6 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "23eb9c10dd4f",
+    "timestamp": "2026-12-06T23:11:47.862Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 6 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "e6ef9f3c6ddd",
+    "timestamp": "2026-12-06T23:07:23.639Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 6 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "557d59767a13",
+    "timestamp": "2026-12-06T23:06:51.012Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 5 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "86c6109e0f84",
+    "timestamp": "2026-12-06T23:06:21.693Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 5 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "77c6456864f0",
+    "timestamp": "2026-12-06T23:05:48.805Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 5 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "085b757e27e3",
+    "timestamp": "2026-12-06T23:00:49.118Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 5 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "b3116760ae36",
+    "timestamp": "2026-12-06T22:56:23.845Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 5 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "21408b00477f",
+    "timestamp": "2026-12-06T22:56:21.211Z",
+    "category": "CTFD_TOOLS",
+    "actor": "CShea",
+    "summary": "Submitted tool \"test add\" from /add-tool",
+    "details": ""
+  },
+  {
+    "id": "2d0b576c9177",
+    "timestamp": "2026-12-06T22:55:53.471Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "69ec2dfbc588",
+    "timestamp": "2026-12-06T22:55:50.820Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "017dca809639",
+    "timestamp": "2026-12-06T22:54:49.515Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "afca6dfb48f5",
+    "timestamp": "2026-12-06T22:52:57.132Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "496224989d4d",
+    "timestamp": "2026-12-06T22:50:45.865Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "f128b0be1795",
+    "timestamp": "2026-12-06T22:42:27.929Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "ece3c5b8a831",
+    "timestamp": "2026-12-06T22:37:28.935Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "16c92e9e9958",
+    "timestamp": "2026-12-06T22:33:24.957Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "21836dd6c549",
+    "timestamp": "2026-12-06T22:31:37.315Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "dd415e7f0d4b",
+    "timestamp": "2026-12-06T22:26:38.501Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "62176fc93f82",
+    "timestamp": "2026-12-06T22:23:13.608Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "5743f0ca9011",
+    "timestamp": "2026-12-06T22:22:24.499Z",
+    "category": "TICKET",
+    "actor": "loaded_arrow_03",
+    "summary": "Closed #0014",
+    "details": ""
+  },
+  {
+    "id": "49dabe526bd6",
+    "timestamp": "2026-12-06T22:22:06.728Z",
+    "category": "TICKET",
+    "actor": "loaded_arrow_03",
+    "summary": "Opened #0014 (Challenge Help / Bug — OSINT)",
+    "details": "Channel: #osint-loadedarrow0-0014"
+  },
+  {
+    "id": "06b83116ba84",
+    "timestamp": "2026-12-06T22:22:01.181Z",
+    "category": "MSG_DELETE",
+    "actor": "Unknown User",
+    "summary": "Message deleted in #competition-support",
+    "details": "[Uncached message]"
+  },
+  {
+    "id": "f99bbc5a2c4a",
+    "timestamp": "2026-12-06T22:19:08.780Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "2f66680fe24a",
+    "timestamp": "2026-12-06T22:16:39.794Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "df824f25b350",
+    "timestamp": "2026-12-06T22:11:40.526Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "d3017ecb8bdf",
+    "timestamp": "2026-12-06T22:03:29.655Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "60057b829cc3",
+    "timestamp": "2026-12-06T21:58:29.733Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "a7f89b7760b6",
+    "timestamp": "2026-12-06T21:57:40.038Z",
+    "category": "ROLE_ADD",
+    "actor": "notpoto",
+    "summary": "Role added: @Verified",
+    "details": ""
+  },
+  {
+    "id": "ab05650fe9ad",
+    "timestamp": "2026-12-06T21:57:39.399Z",
+    "category": "ROLE_ADD",
+    "actor": "notpoto",
+    "summary": "Role added: @Member",
+    "details": ""
+  },
+  {
+    "id": "0ca125665f35",
+    "timestamp": "2026-12-06T21:57:38.719Z",
+    "category": "ROLE_ADD",
+    "actor": "notpoto",
+    "summary": "Role added: @CTFd Un-Linked",
+    "details": ""
+  },
+  {
+    "id": "af0aaed2862e",
+    "timestamp": "2026-12-06T21:57:35.042Z",
+    "category": "ROLE_ADD",
+    "actor": "notpoto",
+    "summary": "Role added: @Flagsmith Developer",
+    "details": ""
+  },
+  {
+    "id": "b1cbf43a6c42",
+    "timestamp": "2026-12-06T21:57:29.401Z",
+    "category": "ROLE_ADD",
+    "actor": "callallghost",
+    "summary": "Role added: @Verified",
+    "details": ""
+  },
+  {
+    "id": "053183190bcc",
+    "timestamp": "2026-12-06T21:57:28.713Z",
+    "category": "ROLE_ADD",
+    "actor": "callallghost",
+    "summary": "Role added: @Member",
+    "details": ""
+  },
+  {
+    "id": "13710745533a",
+    "timestamp": "2026-12-06T21:57:28.113Z",
+    "category": "ROLE_ADD",
+    "actor": "callallghost",
+    "summary": "Role added: @CTFd Un-Linked",
+    "details": ""
+  },
+  {
+    "id": "e65fa28ff031",
+    "timestamp": "2026-12-06T21:57:23.564Z",
+    "category": "ROLE_ADD",
+    "actor": "callallghost",
+    "summary": "Role added: @Flagsmith Developer",
+    "details": ""
+  },
+  {
+    "id": "a550044065f3",
+    "timestamp": "2026-12-06T21:57:13.537Z",
+    "category": "ROLE_ADD",
+    "actor": "gordonleaver",
+    "summary": "Role added: @Verified",
+    "details": ""
+  },
+  {
+    "id": "bab32a3fc85e",
+    "timestamp": "2026-12-06T21:57:12.305Z",
+    "category": "ROLE_REMOVE",
+    "actor": "gordonleaver",
+    "summary": "Role removed: @Verified",
+    "details": ""
+  },
+  {
+    "id": "ef06d5e77345",
+    "timestamp": "2026-12-06T21:57:12.304Z",
+    "category": "ROLE_ADD",
+    "actor": "gordonleaver",
+    "summary": "Role added: @Member",
+    "details": ""
+  },
+  {
+    "id": "1c94ac5bf44d",
+    "timestamp": "2026-12-06T21:57:12.143Z",
+    "category": "ROLE_ADD",
+    "actor": "gordonleaver",
+    "summary": "Role added: @Verified",
+    "details": ""
+  },
+  {
+    "id": "9bd7eb92b6a0",
+    "timestamp": "2026-12-06T21:57:10.668Z",
+    "category": "ROLE_ADD",
+    "actor": "gordonleaver",
+    "summary": "Role added: @CTFd Un-Linked",
+    "details": ""
+  },
+  {
+    "id": "14d14f823469",
+    "timestamp": "2026-12-06T21:57:02.531Z",
+    "category": "ROLE_ADD",
+    "actor": "gordonleaver",
+    "summary": "Role added: @Flagsmith Developer",
+    "details": ""
+  },
+  {
+    "id": "75de18ead46d",
+    "timestamp": "2026-12-06T21:53:29.812Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "dcc2cf97a843",
+    "timestamp": "2026-12-06T21:48:29.832Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "133bdb0fa46b",
+    "timestamp": "2026-12-06T21:43:29.988Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "1f97a04c5756",
+    "timestamp": "2026-12-06T21:38:29.807Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "71cc9feb35b3",
+    "timestamp": "2026-12-06T21:33:29.864Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "36e67f213aba",
+    "timestamp": "2026-12-06T21:28:29.691Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "c26bae22b072",
+    "timestamp": "2026-12-06T21:23:29.796Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "b4acd11bf87a",
+    "timestamp": "2026-12-06T21:18:29.666Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "c5d80d3e73bb",
+    "timestamp": "2026-12-06T21:13:29.793Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "35ec40858e7e",
+    "timestamp": "2026-12-06T21:08:29.633Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "27df083a3a15",
+    "timestamp": "2026-12-06T21:03:29.962Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "046c4627065c",
+    "timestamp": "2026-12-06T20:58:30.810Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "42e0278ecd85",
+    "timestamp": "2026-12-06T20:54:32.515Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "6b7ae19b2649",
+    "timestamp": "2026-12-06T20:03:30.002Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "46a8dcacd5ee",
+    "timestamp": "2026-12-06T19:41:52.567Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "944f22c4f981",
+    "timestamp": "2026-12-06T19:27:12.301Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "acfad99a91af",
+    "timestamp": "2026-12-06T19:22:13.639Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "c412ced2400d",
+    "timestamp": "2026-12-06T19:17:13.314Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "63c9f7ab5bc5",
+    "timestamp": "2026-12-06T19:12:14.092Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "9e2e94275bf8",
+    "timestamp": "2026-12-06T18:55:37.776Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "60399c2d6a8a",
+    "timestamp": "2026-12-06T18:39:40.266Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "6a73ff2b52a2",
+    "timestamp": "2026-12-06T18:34:40.450Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "79c7b88a6c50",
+    "timestamp": "2026-12-06T18:18:16.574Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "ec7c590e3d9a",
+    "timestamp": "2026-12-06T17:59:52.903Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 4 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "b92270cc1bd8",
+    "timestamp": "2026-12-06T17:56:45.432Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 3 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "6bc1f0ea5af3",
+    "timestamp": "2026-12-06T17:53:12.074Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 3 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "e03ad71a962d",
+    "timestamp": "2026-12-06T17:48:12.245Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 3 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "dd6f72fc6748",
+    "timestamp": "2026-12-06T17:43:12.207Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 3 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "86256774ae6f",
+    "timestamp": "2026-12-06T17:38:12.446Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 3 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "9f87231f586c",
+    "timestamp": "2026-12-06T17:35:34.857Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 3 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "439f2260741c",
+    "timestamp": "2026-12-06T17:34:59.384Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 2 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "bca1f87c2401",
+    "timestamp": "2026-12-06T17:33:12.233Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 1 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "40e5c8a60f78",
+    "timestamp": "2026-12-06T17:29:54.420Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 1 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "0c19c94dcd2f",
+    "timestamp": "2026-12-06T17:24:52.051Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 1 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "be94bbc31591",
+    "timestamp": "2026-12-06T17:20:48.477Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 1 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "afa06a05933e",
+    "timestamp": "2026-12-06T17:19:51.268Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 2 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "9121c21f2ce6",
+    "timestamp": "2026-12-06T17:14:53.492Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 2 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "ecf6e4325ab2",
+    "timestamp": "2026-12-06T17:10:57.152Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 2 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "c41625777798",
+    "timestamp": "2026-12-06T17:10:11.731Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 1 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "ce1cefd34a53",
+    "timestamp": "2026-12-06T17:10:07.523Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 1 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "c478b4e6c4d8",
+    "timestamp": "2026-12-06T17:09:52.529Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 1 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "dbd9fe597092",
+    "timestamp": "2026-12-06T17:07:17.533Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 1 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "b00d802ce2bd",
+    "timestamp": "2026-12-06T17:03:44.095Z",
+    "category": "ROLE_ADD",
+    "actor": "randalthymes",
+    "summary": "Role added: @CTFd Linked",
+    "details": ""
+  },
+  {
+    "id": "e418077c1f03",
+    "timestamp": "2026-12-06T17:02:40.334Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 1 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "72e36395dbcd",
+    "timestamp": "2026-12-06T17:02:34.812Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 1 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "69205a429118",
+    "timestamp": "2026-12-06T17:02:18.003Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 1 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "df362f575d5b",
+    "timestamp": "2026-12-06T17:00:20.828Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 1 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "85b3cdb6f178",
+    "timestamp": "2026-12-06T16:59:34.619Z",
+    "category": "CTFD_TOOLS",
+    "actor": "System",
+    "summary": "Synced 1 Tool Repository post(s) with CTFd",
+    "details": ""
+  },
+  {
+    "id": "5f7608b571ce",
+    "timestamp": "2026-12-06T03:59:36.840Z",
+    "category": "MSG_EDIT",
+    "actor": "loaded_arrow_03",
+    "summary": "Edited message in #need-to-do-pre-release",
+    "details": "Before: [uncached] -> After: to do:\n\n\n\n- host the bot externally (not on my laptop)\n- send out all rules, FAQ, etc. (by bot)\n\n- v"
+  },
+  {
+    "id": "acc4a824ea39",
+    "timestamp": "2026-12-06T03:40:55.639Z",
+    "category": "REACTION_ROLE",
+    "actor": "randalthymes",
+    "summary": "Added @Forensics Support via reaction (CTF Staff Reaction Roles)",
+    "details": ""
+  },
+  {
+    "id": "99995caba8a4",
+    "timestamp": "2026-12-06T03:40:55.629Z",
+    "category": "ROLE_ADD",
+    "actor": "randalthymes",
+    "summary": "Role added: @Forensics Support",
+    "details": ""
+  },
+  {
+    "id": "bd4f2be42019",
+    "timestamp": "2026-12-06T03:40:55.004Z",
+    "category": "REACTION_ROLE",
+    "actor": "randalthymes",
+    "summary": "Added @OSINT Support via reaction (CTF Staff Reaction Roles)",
+    "details": ""
+  },
+  {
+    "id": "40afd6deb1cd",
+    "timestamp": "2026-12-06T03:40:54.931Z",
+    "category": "ROLE_ADD",
+    "actor": "randalthymes",
+    "summary": "Role added: @OSINT Support",
+    "details": ""
+  },
+  {
+    "id": "2f1680c8a8ea",
+    "timestamp": "2026-12-06T03:40:53.837Z",
+    "category": "REACTION_ROLE",
+    "actor": "randalthymes",
+    "summary": "Added @Web Exploits Support via reaction (CTF Staff Reaction Roles)",
+    "details": ""
+  },
+  {
+    "id": "96e3ac8b2515",
+    "timestamp": "2026-12-06T03:40:53.827Z",
+    "category": "ROLE_ADD",
+    "actor": "randalthymes",
+    "summary": "Role added: @Web Exploits Support",
+    "details": ""
+  },
+  {
+    "id": "0fe98dc74734",
+    "timestamp": "2026-12-06T03:40:53.573Z",
+    "category": "REACTION_ROLE",
+    "actor": "randalthymes",
+    "summary": "Added @Reverse Engineering Support via reaction (CTF Staff Reaction Roles)",
+    "details": ""
+  },
+  {
+    "id": "7840f1b7a5fe",
+    "timestamp": "2026-12-06T03:40:53.547Z",
+    "category": "ROLE_ADD",
+    "actor": "randalthymes",
+    "summary": "Role added: @Reverse Engineering Support",
+    "details": ""
+  },
+  {
+    "id": "e05b8a52e7e9",
+    "timestamp": "2026-12-06T03:40:53.016Z",
+    "category": "REACTION_ROLE",
+    "actor": "randalthymes",
+    "summary": "Added @Cryptography Support via reaction (CTF Staff Reaction Roles)",
+    "details": ""
+  },
+  {
+    "id": "c75f61ec4d7e",
+    "timestamp": "2026-12-06T03:40:52.976Z",
+    "category": "ROLE_ADD",
+    "actor": "randalthymes",
+    "summary": "Role added: @Cryptography Support",
+    "details": ""
+  },
+  {
+    "id": "1c3922425b63",
+    "timestamp": "2026-12-06T03:40:52.636Z",
+    "category": "REACTION_ROLE",
+    "actor": "randalthymes",
+    "summary": "Added @Network Log Analyst Support via reaction (CTF Staff Reaction Roles)",
+    "details": ""
+  },
+  {
+    "id": "aec57a4cdb4a",
+    "timestamp": "2026-12-06T03:40:52.586Z",
+    "category": "ROLE_ADD",
+    "actor": "randalthymes",
+    "summary": "Role added: @Network Log Analyst Support",
+    "details": ""
+  },
+  {
+    "id": "3389e86c9d6f",
+    "timestamp": "2026-12-06T03:40:52.324Z",
+    "category": "REACTION_ROLE",
+    "actor": "randalthymes",
+    "summary": "Added @Computer Log Analyst Support via reaction (CTF Staff Reaction Roles)",
+    "details": ""
+  },
+  {
+    "id": "6a49ed946be1",
+    "timestamp": "2026-12-06T03:40:52.300Z",
+    "category": "ROLE_ADD",
+    "actor": "randalthymes",
+    "summary": "Role added: @Computer Log Analyst Support",
+    "details": ""
+  },
+  {
+    "id": "b711792d7a11",
+    "timestamp": "2026-12-06T03:40:48.862Z",
+    "category": "REACTION_ROLE",
+    "actor": "randalthymes",
+    "summary": "Added @ICS/OT Support via reaction (CTF Staff Reaction Roles)",
+    "details": ""
+  },
+  {
+    "id": "2ad141da47c5",
+    "timestamp": "2026-12-06T03:40:48.815Z",
+    "category": "ROLE_ADD",
+    "actor": "randalthymes",
+    "summary": "Role added: @ICS/OT Support",
+    "details": ""
+  },
+  {
+    "id": "913743e0275d",
+    "timestamp": "2026-12-06T03:39:10.255Z",
+    "category": "NICKNAME",
+    "actor": "randalthymes",
+    "summary": "Nickname changed",
+    "details": "\"alden [0 pts]\" -> \"randalthymes\""
+  },
+  {
+    "id": "64d8cc49722d",
+    "timestamp": "2026-12-06T02:42:09.363Z",
+    "category": "MSG_EDIT",
+    "actor": "loaded_arrow_03",
+    "summary": "Edited message in #need-to-do-pre-release",
+    "details": "Before: [uncached] -> After: to do:\n\n\n\n- host the bot externally (not on my laptop)\n- send out all rules, FAQ, etc. (by bot)\n\n\n\n\n"
+  },
+  {
+    "id": "1815834b0bfb",
+    "timestamp": "2026-12-06T02:41:25.363Z",
+    "category": "REACTION_ROLE",
+    "actor": "loaded_arrow_03",
+    "summary": "Added @Web Exploits Support via reaction (CTF Staff Reaction Roles)",
+    "details": ""
+  },
+  {
+    "id": "c8ee0bb6e9dd",
+    "timestamp": "2026-12-06T02:41:25.303Z",
+    "category": "ROLE_ADD",
+    "actor": "loaded_arrow_03",
+    "summary": "Role added: @Web Exploits Support",
+    "details": ""
+  },
+  {
+    "id": "94df3e9137fd",
+    "timestamp": "2026-12-06T02:41:22.745Z",
+    "category": "REACTION_ROLE",
+    "actor": "loaded_arrow_03",
+    "summary": "Added @Reverse Engineering Support via reaction (CTF Staff Reaction Roles)",
+    "details": ""
+  },
+  {
+    "id": "a9ed668859f5",
+    "timestamp": "2026-12-06T02:41:22.682Z",
+    "category": "ROLE_ADD",
+    "actor": "loaded_arrow_03",
+    "summary": "Role added: @Reverse Engineering Support",
+    "details": ""
+  },
+  {
+    "id": "5236f0e8d008",
+    "timestamp": "2026-12-06T02:41:20.654Z",
+    "category": "REACTION_ROLE",
+    "actor": "loaded_arrow_03",
+    "summary": "Added @Network Log Analyst Support via reaction (CTF Staff Reaction Roles)",
+    "details": ""
+  },
+  {
+    "id": "b46f50adfc70",
+    "timestamp": "2026-12-06T02:41:20.581Z",
+    "category": "ROLE_ADD",
+    "actor": "loaded_arrow_03",
+    "summary": "Role added: @Network Log Analyst Support",
+    "details": ""
+  },
+  {
+    "id": "6ccbe1843352",
+    "timestamp": "2026-12-06T02:41:19.757Z",
+    "category": "REACTION_ROLE",
+    "actor": "loaded_arrow_03",
+    "summary": "Added @Computer Log Analyst Support via reaction (CTF Staff Reaction Roles)",
+    "details": ""
+  },
+  {
+    "id": "15d39b9c4aa4",
+    "timestamp": "2026-12-06T02:41:19.688Z",
+    "category": "ROLE_ADD",
+    "actor": "loaded_arrow_03",
+    "summary": "Role added: @Computer Log Analyst Support",
+    "details": ""
+  },
+  {
+    "id": "6b078f3e951e",
+    "timestamp": "2026-12-06T02:41:02.432Z",
+    "category": "REACTION_ROLE",
+    "actor": "loaded_arrow_03",
+    "summary": "Added @Forensics Support via reaction (CTF Staff Reaction Roles)",
+    "details": ""
+  },
+  {
+    "id": "424a93d47390",
+    "timestamp": "2026-12-06T02:41:02.391Z",
+    "category": "ROLE_ADD",
+    "actor": "loaded_arrow_03",
+    "summary": "Role added: @Forensics Support",
+    "details": ""
+  },
+  {
+    "id": "c553308b90e6",
+    "timestamp": "2026-12-06T02:36:39.471Z",
+    "category": "ROLE_REMOVE",
+    "actor": "loaded_arrow_03",
+    "summary": "Role removed: @Forensics Support",
+    "details": ""
+  },
+  {
+    "id": "e533e4d7fba0",
+    "timestamp": "2026-12-06T02:36:38.421Z",
+    "category": "ROLE_REMOVE",
+    "actor": "loaded_arrow_03",
+    "summary": "Role removed: @Computer Log Analyst Support",
+    "details": ""
+  },
+  {
+    "id": "86188bc1c5ee",
+    "timestamp": "2026-12-06T02:36:38.124Z",
+    "category": "ROLE_REMOVE",
+    "actor": "loaded_arrow_03",
+    "summary": "Role removed: @Network Log Analyst Support",
+    "details": ""
+  },
+  {
+    "id": "27fe3b41116f",
+    "timestamp": "2026-12-06T02:36:37.597Z",
+    "category": "ROLE_REMOVE",
+    "actor": "loaded_arrow_03",
+    "summary": "Role removed: @Reverse Engineering Support",
+    "details": ""
+  },
+  {
+    "id": "3e8480b3c268",
+    "timestamp": "2026-12-06T02:11:11.012Z",
+    "category": "ROLE_ADD",
+    "actor": "loaded_arrow_03",
+    "summary": "Role added: @Forensics Support",
+    "details": ""
+  },
+  {
+    "id": "fca365fc5de6",
+    "timestamp": "2026-12-06T02:11:08.418Z",
+    "category": "ROLE_ADD",
+    "actor": "loaded_arrow_03",
+    "summary": "Role added: @Computer Log Analyst Support",
+    "details": ""
+  },
+  {
+    "id": "e29f7918b63a",
+    "timestamp": "2026-12-06T02:11:06.917Z",
+    "category": "ROLE_ADD",
+    "actor": "loaded_arrow_03",
+    "summary": "Role added: @Network Log Analyst Support",
+    "details": ""
+  },
+  {
+    "id": "e96249b4b496",
+    "timestamp": "2026-12-06T02:11:06.306Z",
+    "category": "ROLE_ADD",
+    "actor": "loaded_arrow_03",
+    "summary": "Role added: @Reverse Engineering Support",
+    "details": ""
+  },
+  {
+    "id": "0206a1fb2481",
+    "timestamp": "2026-12-06T02:09:44.743Z",
+    "category": "PURGE",
+    "actor": "loaded_arrow_03",
+    "summary": "Purged 2 messages in #competition-discussions",
+    "details": ""
+  },
+  {
+    "id": "52941c677e49",
+    "timestamp": "2026-12-06T02:09:31.333Z",
+    "category": "TICKET",
+    "actor": "loaded_arrow_03",
+    "summary": "Closed #0013",
+    "details": ""
+  },
+  {
+    "id": "17f0a29e82b6",
+    "timestamp": "2026-12-06T02:09:19.866Z",
+    "category": "TICKET",
+    "actor": "loaded_arrow_03",
+    "summary": "Opened #0013 (Challenge Help / Bug — OSINT)",
+    "details": "Channel: #osint-loadedarrow0-0013"
+  },
+  {
+    "id": "db1dca01d42e",
+    "timestamp": "2026-12-06T02:09:17.741Z",
+    "category": "TICKET",
+    "actor": "loaded_arrow_03",
+    "summary": "Closed #0012",
+    "details": ""
+  },
+  {
+    "id": "e91b1a6f4f39",
+    "timestamp": "2026-12-06T02:09:08.921Z",
+    "category": "MSG_DELETE",
+    "actor": "Unknown User",
+    "summary": "Message deleted in #competition-support",
+    "details": "[Uncached message]"
+  },
+  {
+    "id": "aa2af7ed4cb0",
+    "timestamp": "2026-12-06T02:09:04.739Z",
+    "category": "MSG_DELETE",
+    "actor": "Unknown User",
+    "summary": "Message deleted in #competition-support",
+    "details": "[Uncached message]"
+  },
+  {
+    "id": "85338ba156ac",
+    "timestamp": "2026-12-06T02:03:08.149Z",
+    "category": "TICKET",
+    "actor": "loaded_arrow_03",
+    "summary": "Opened #0012 (Challenge Help / Bug — Web Exploits)",
+    "details": "Channel: #id-loadedarrow0-0012"
+  },
+  {
+    "id": "7a446838c95a",
+    "timestamp": "2026-12-06T02:03:03.907Z",
+    "category": "TICKET",
+    "actor": "loaded_arrow_03",
+    "summary": "Closed #0011",
+    "details": ""
+  },
+  {
+    "id": "4e9170a3032e",
+    "timestamp": "2026-12-06T02:02:01.950Z",
+    "category": "TICKET",
+    "actor": "loaded_arrow_03",
+    "summary": "Opened #0011 (Challenge Help / Bug — Cryptography)",
+    "details": "Channel: #ctfd-loadedarrow0-0011"
+  },
+  {
+    "id": "952785011287",
+    "timestamp": "2026-12-06T02:01:53.234Z",
+    "category": "MSG_DELETE",
+    "actor": "Unknown User",
+    "summary": "Message deleted in #competition-support",
+    "details": "[Uncached message]"
+  },
+  {
+    "id": "660737925ab6",
+    "timestamp": "2026-12-06T01:53:07.374Z",
+    "category": "MSG_DELETE",
+    "actor": "Unknown User",
+    "summary": "Message deleted in #support",
+    "details": "[Uncached message]"
+  },
+  {
+    "id": "f22638358000",
+    "timestamp": "2026-12-06T01:49:42.884Z",
+    "category": "MSG_DELETE",
+    "actor": "Unknown User",
+    "summary": "Message deleted in #support",
+    "details": "[Uncached message]"
+  },
+  {
+    "id": "030ef1f1adaf",
+    "timestamp": "2026-12-06T01:48:15.112Z",
+    "category": "TICKET",
+    "actor": "loaded_arrow_03",
+    "summary": "Closed #0010",
+    "details": ""
+  },
+  {
+    "id": "60bd626287c1",
+    "timestamp": "2026-12-06T01:48:08.047Z",
+    "category": "TICKET",
+    "actor": "loaded_arrow_03",
+    "summary": "Opened #0010 (General Support)",
+    "details": "Channel: #ticket-loadedarrow0-0010"
+  },
+  {
+    "id": "28249b4befb9",
+    "timestamp": "2026-12-06T01:48:05.284Z",
+    "category": "TICKET",
+    "actor": "loaded_arrow_03",
+    "summary": "Closed #0008",
+    "details": ""
+  },
+  {
+    "id": "281bd20ca226",
+    "timestamp": "2026-12-06T01:48:04.426Z",
+    "category": "TICKET",
+    "actor": "loaded_arrow_03",
+    "summary": "Closed #0009",
+    "details": ""
+  }
+]

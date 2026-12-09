@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Submit Tool // Norwich University Flagsmiths</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-void: #08080a;
+      --bg-panel: #101014;
+      --bg-elevated: #16161c;
+      --bg-input: #0b0b0e;
+      --gold: #c9a24b;
+      --gold-bright: #e4c16f;
+      --gold-glow: rgba(201, 162, 75, 0.14);
+      --crimson: #7f1d2d;
+      --crimson-soft: rgba(127, 29, 45, 0.24);
+      --text-main: #f3efe6;
+      --text-muted: #a69f91;
+      --text-dim: #6f6a60;
+      --border-subtle: rgba(201, 162, 75, 0.18);
+      --border-strong: rgba(201, 162, 75, 0.42);
+      --success: #38b778;
+      --danger: #e04f5f;
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --font-display: 'Cinzel', Georgia, serif;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-void);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      min-height: 100vh;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(201, 162, 75, 0.08), transparent 55%),
+        radial-gradient(circle at 85% 20%, rgba(127, 29, 45, 0.08), transparent 45%),
+        linear-gradient(to right, rgba(201, 162, 75, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(201, 162, 75, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; }
+
+    body .navbar,
+    body nav.navbar,
+    body .navbar.bg-dark,
+    body .navbar-dark {
+      --bs-dark-rgb: 8, 8, 10;
+      --bs-navbar-color: #a69f91;
+      --bs-navbar-hover-color: #e4c16f;
+      --bs-navbar-active-color: #e4c16f;
+      background-color: #08080a !important;
+      background-image: none !important;
+      border-bottom: 1px solid rgba(201, 162, 75, 0.24) !important;
+    }
+    body .navbar .nav-link, body .navbar .navbar-brand, body .navbar .dropdown-toggle { color: #a69f91 !important; }
+    body .navbar .nav-link:hover, body .navbar .nav-link.active { color: #e4c16f !important; }
+
+    .container { max-width: 760px; margin: 2.5rem auto; padding: 0 1.5rem 3rem; }
+
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      font-family: var(--font-mono); font-size: 0.76rem; letter-spacing: 0.15em;
+      text-transform: uppercase; color: var(--gold); background: var(--gold-glow);
+      border: 1px solid var(--border-subtle); padding: 0.35rem 0.8rem;
+      border-radius: 999px; margin-bottom: 1rem;
+    }
+
+    .card {
+      background: var(--bg-panel); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg); padding: 1.8rem;
+    }
+
+    h1 {
+      font-family: var(--font-display); font-size: 1.85rem;
+      color: var(--text-main); margin-bottom: 0.45rem;
+    }
+    h1 span { color: var(--gold-bright); }
+    .muted { color: var(--text-muted); font-size: 0.92rem; margin-bottom: 1.35rem; }
+
+    .form-group { margin-bottom: 1.1rem; }
+    label {
+      display: block; font-family: var(--font-mono); font-size: 0.75rem;
+      text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 0.4rem;
+    }
+    input, select, textarea {
+      width: 100%; background: var(--bg-input); border: 1px solid var(--border-strong);
+      color: var(--text-main); padding: 0.7rem 0.85rem; border-radius: var(--radius-sm);
+      font-size: 0.92rem; outline: none;
+    }
+    input:focus, textarea:focus { border-color: var(--gold-bright); }
+    textarea { min-height: 120px; resize: vertical; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+      padding: 0.75rem 1.3rem; border-radius: var(--radius-sm); font-weight: 600;
+      font-size: 0.9rem; cursor: pointer; border: 1px solid transparent; transition: all 0.18s ease;
+    }
+    .btn-gold { background: linear-gradient(135deg, var(--gold-bright), var(--gold)); color: #0b0a07; }
+    .btn-gold:hover { filter: brightness(1.06); }
+    .btn-outline { background: var(--bg-panel); color: var(--text-main); border-color: var(--border-strong); }
+    .btn-outline:hover { border-color: var(--gold-bright); color: var(--gold-bright); }
+
+    .auth-box {
+      background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md); padding: 1.4rem; text-align: center;
+    }
+
+    .status-banner {
+      margin-top: 1rem; padding: 0.85rem 1rem; border-radius: var(--radius-sm);
+      font-family: var(--font-mono); font-size: 0.82rem; display: none;
+    }
+    .status-banner.ok { display: block; background: rgba(56, 183, 120, 0.12); border: 1px solid rgba(56, 183, 120, 0.45); color: var(--success); }
+    .status-banner.err { display: block; background: var(--crimson-soft); border: 1px solid rgba(168, 40, 62, 0.55); color: #f7c5ce; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="card">
+      <div class="eyebrow">UNIT 1819 &bull; TOOL REPOSITORY</div>
+      <h1>Submit a <span>New Tool</span></h1>
+      <p class="muted">
+        Add a utility, script, or framework to the Unit 1819 Tool Repository. Approved submissions sync to Discord <code>#tool-repository</code> and appear on <a href="/tools" style="color:var(--gold-bright);text-decoration:underline;">/tools</a>.
+      </p>
+
+      <div id="authRequiredBox" class="auth-box hidden">
+        <h2 style="font-family:var(--font-display);font-size:1.2rem;color:var(--gold-bright);margin-bottom:0.5rem;">
+          CTFd Login Required
+        </h2>
+        <p class="muted" style="margin-bottom:1rem;">
+          You must be signed into your CTFd account (and have the required Discord role if enabled) to submit a tool.
+        </p>
+        <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;">
+          <a href="/login?next=/add-tool" class="btn btn-gold">Login to CTFd &rarr;</a>
+          <a href="/tools" class="btn btn-outline">Back to Tools</a>
+        </div>
+      </div>
+
+      <form id="submitToolForm" class="hidden">
+        <div id="signedInBanner" style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-muted);margin-bottom:1rem;">
+          Signed in as: <strong id="ctfdUserLabel" style="color:var(--gold-bright);">...</strong>
+        </div>
+
+        <div class="form-group">
+          <label for="toolName">Tool Name *</label>
+          <input type="text" id="toolName" placeholder="e.g. Gobuster" maxlength="100" required />
+        </div>
+
+        <div class="form-group">
+          <label for="toolCategory">Category Tag *</label>
+          <select id="toolCategory" required>
+            <option value="">Select a category...</option>
+          </select>
+          <input type="text" id="toolCategoryCustom" placeholder="Or type a custom category..." style="margin-top:0.6rem;display:none;" />
+        </div>
+
+        <div class="form-group">
+          <label for="toolDesc">Tool Description *</label>
+          <textarea id="toolDesc" placeholder="Describe what the tool does and how operators use it." required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="toolLink">Link to Tool *</label>
+          <input type="url" id="toolLink" placeholder="https://github.com/... or https://discord.com/channels/..." required />
+        </div>
+
+        <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+          <button type="submit" class="btn btn-gold" style="flex:1;">Submit Tool</button>
+          <a href="/tools" class="btn btn-outline">Back to /tools</a>
+        </div>
+
+        <div id="submitStatus" class="status-banner" role="status"></div>
+      </form>
+    </div>
+  </main>
+
+  <!-- UNIT1819_ADD_TOOL_CONFIG_START -->
+  <script id="addToolConfig" type="application/json">
+{
+  "botApiUrl": "",
+  "requireCtfdLogin": true
+}
+  </script>
+  <!-- UNIT1819_ADD_TOOL_CONFIG_END -->
+
+  <script>
+    let CFG = { botApiUrl: "", requireCtfdLogin: true, availableCategories: [] };
+    try {
+      CFG = { ...CFG, ...JSON.parse(document.getElementById("addToolConfig").textContent.trim() || "{}") };
+    } catch {}
+
+    function initCategorySelect() {
+      const sel = document.getElementById("toolCategory");
+      const custom = document.getElementById("toolCategoryCustom");
+      const cats = Array.isArray(CFG.availableCategories) ? CFG.availableCategories.filter(Boolean) : [];
+      const unique = [...new Set(cats)].sort((a,b)=>a.localeCompare(b));
+      sel.innerHTML = '<option value="">Select a category...</option>' +
+        unique.map(c => `<option value="${String(c).replace(/"/g,'&quot;')}">${String(c).replace(/</g,'&lt;').replace(/>/g,'&gt;')}</option>`).join('') +
+        '<option value="__custom__">Other (type custom)...</option>';
+      sel.addEventListener("change", () => {
+        const isCustom = sel.value === "__custom__";
+        custom.style.display = isCustom ? "block" : "none";
+        custom.required = isCustom;
+        if (!isCustom) custom.value = "";
+      });
+      // If no categories were synced, show custom input by default
+      if (unique.length === 0) {
+        sel.value = "__custom__";
+        custom.style.display = "block";
+        custom.required = true;
+      }
+    }
+    initCategorySelect();
+
+    let currentUser = null;
+    const authBox = document.getElementById("authRequiredBox");
+    const formEl = document.getElementById("submitToolForm");
+    const statusEl = document.getElementById("submitStatus");
+
+    async function checkAuth() {
+      try {
+        const res = await fetch("/api/v1/users/me");
+        if (res.ok) {
+          const payload = await res.json();
+          if (payload?.data?.id) {
+            currentUser = payload.data;
+            document.getElementById("ctfdUserLabel").textContent = `${currentUser.name} (ID #${currentUser.id})`;
+            authBox.classList.add("hidden");
+            formEl.classList.remove("hidden");
+            return;
+          }
+        }
+      } catch {}
+
+      if (CFG.requireCtfdLogin !== false) {
+        authBox.classList.remove("hidden");
+        formEl.classList.add("hidden");
+      } else {
+        document.getElementById("ctfdUserLabel").textContent = "Guest";
+        authBox.classList.add("hidden");
+        formEl.classList.remove("hidden");
+      }
+    }
+
+    formEl.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const title = document.getElementById("toolName").value.trim();
+      const catSel = document.getElementById("toolCategory").value.trim();
+      const category = catSel === "__custom__" ? document.getElementById("toolCategoryCustom").value.trim() : catSel;
+      const description = document.getElementById("toolDesc").value.trim();
+      const toolUrl = document.getElementById("toolLink").value.trim();
+
+      const apiBase = String(CFG.botApiUrl || "").trim().replace(/\/+$/, "");
+      if (!apiBase) {
+        statusEl.className = "status-banner err";
+        statusEl.textContent = "Bot Public URL is not configured in the Bot Admin Panel (Tools Sync tab).";
+        return;
+      }
+
+      statusEl.className = "status-banner";
+      statusEl.style.display = "block";
+      statusEl.textContent = "Submitting tool...";
+
+      try {
+        const res = await fetch(`${apiBase}/api/tools/submit`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title,
+            category,
+            description,
+            toolUrl,
+            ctfdUserId: currentUser?.id || null,
+            ctfdUsername: currentUser?.name || ""
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Submission failed");
+
+        statusEl.className = "status-banner ok";
+        statusEl.textContent = "Tool submitted! Synced to Discord #tool-repository and /tools.";
+        formEl.reset();
+      } catch (err) {
+        statusEl.className = "status-banner err";
+        statusEl.textContent = err.message;
+      }
+    });
+
+    checkAuth();
+
+    // Auto-resize textareas
+    function autoResizeTextarea(el){ if(!el||el.tagName!=='TEXTAREA') return; el.style.height='auto'; el.style.height=Math.max(el.scrollHeight,60)+'px'; }
+    document.addEventListener('input',(e)=>{ if(e.target && e.target.tagName==='TEXTAREA') autoResizeTextarea(e.target); });
+    document.addEventListener('focusin',(e)=>{ if(e.target && e.target.tagName==='TEXTAREA') autoResizeTextarea(e.target); });
+  </script>
+</body>
+</html>

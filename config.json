@@ -1,15 +1,16 @@
 {
-  "prefix": "!",
+  "prefix": "/",
+  "privatePrefixMode": "slash_hint",
   "onlineStatus": "online",
   "statusText": "CRAFT · BREAK · PWN // Norwich University Flagsmiths",
   "statusType": "Competing",
   "welcomeChannelId": "1578853877325889546",
-  "welcomeMessage": "Welcome to the **Official Norwich University Flagsmiths Discord**, {user}! Please make sure to verify your account with us before you start any competitions! If you need help, you can do `!help`!",
+  "welcomeMessage": "Welcome to the **Official Norwich University Flagsmiths Discord**, {user}! Please make sure to verify your account with us before you start any competitions! If you need help, you can do `/help`!",
   "autoRoleId": "1578637504934969437",
   "leaveChannelId": "1578853877325889546",
   "leaveMessage": "{username} has left the cyber fortress of NU Flagsmiths.",
-  "announceChannelId": "1578853965628440667",
-  "modLogChannelId": "1578853259823550584",
+  "announceChannelId": "1578869857133527293",
+  "modLogChannelId": "",
   "enablePurgeCommand": true,
   "settingsPane": {
     "showNickname": true,
@@ -20,6 +21,9 @@
     "showWelcome": true,
     "showAnnounce": true,
     "showModeration": true,
+    "showAutoMod": true,
+    "showTickets": true,
+    "showRoleRules": true,
     "showCommands": true,
     "showAdminUsers": true
   },
@@ -34,7 +38,7 @@
     },
     {
       "trigger": "help",
-      "reply": "Welcome to the help menu!",
+      "reply": "# Welcome to the help menu! Use `/customize` to manage your nickname & points display, or `/ticket` to open a support ticket.\n\n**Commands:**\n- `/ping` (`!ping`) — Check if the bot is online and view its latency.\n- `/customize` (`!customize`) — Opt in/out of CTFd nickname syncing, hide/show `[pts]`, or reset your nickname.\n- `/ticket` (`!ticket`) — Open a private support ticket (prompts for topic/module if configured).\n- `!ticket add @User` — Add a member to the current ticket channel.\n- `!ticket close` — Close the current ticket, save its transcript, and DM it to the creator.\n- `/top10` (`!top10`) — View the live CTFd Top 10 scoreboard.\n- `/linkuser` (`!linkuser @User <ctfd_username>`) — *(Mod/Admin)* Link a Discord member to a CTFd account.\n- `/unlinkuser` (`!unlinkuser @User`) — *(Mod/Admin)* Unlink a Discord member's CTFd account.\n- `/purge` (`!purge <1-100>`) — *(Mod)* Bulk-delete up to 100 recent messages in the current channel.\n\nCustom Commands\n- `/flagformat` (`!flagformat`) — Show the `1819CTF{...}` flag format.\n- `/help` (`!help`) — Show the server help message.\n- `/link` (`!link`) — Show the button to privately link your own CTFd account.",
       "dmOnly": false,
       "requiredRoleId": "",
       "buttons": [],
@@ -75,10 +79,263 @@
     "syncIntervalMinutes": 5,
     "nicknameFormat": "{name} [{points} pts]",
     "syncNicknames": true,
-    "top10ChannelId": "1578884315914313858",
-    "top10MessageId": "1578894428251230229",
-    "top1RoleId": "1578884712846598316",
-    "top10RoleId": "1578850822534725722",
+    "top10ChannelId": "",
+    "top10MessageId": "",
+    "top1RoleId": "",
+    "top10RoleId": "",
     "requireUserTokenOnLink": false
+  },
+  "toolSync": {
+    "enabled": true,
+    "forumChannelId": "1579165488846737408",
+    "ctfdPageRoute": "tools",
+    "ctfdPageTitle": "Tool Repository",
+    "addToolPageRoute": "add-tool",
+    "addToolPageTitle": "Submit Tool",
+    "noPostKeyword": "#nopost",
+    "allowSiteSubmissions": true,
+    "requireCtfdLogin": true,
+    "siteSubmitRoleIds": [
+      "1578850063491403847"
+    ],
+    "discordPostRoleIds": [
+      "1578850063491403847"
+    ],
+    "discordButtonLabel": "Open Post in Discord",
+    "externalButtonLabel": "External Link to Tool",
+    "publicBotUrl": "https://amd-reception-known-rest.trycloudflare.com"
+  },
+  "customize": {
+    "enabled": true,
+    "panelTitle": "Operator Profile & Nickname Customization",
+    "panelDescription": "Control how Unit 1819 syncs your server nickname with CTFd.",
+    "allowOptOutSync": true,
+    "allowHidePoints": true,
+    "allowDiscordName": true,
+    "allowCustomName": true,
+    "allowResetNickname": true,
+    "optInLabel": "Opt In to Name Changes",
+    "optOutLabel": "Opt Out of Name Changes",
+    "showPtsLabel": "Show [pts] in Name",
+    "hidePtsLabel": "Hide [pts] from Name",
+    "resetLabel": "Reset My Nickname"
+  },
+  "tickets": {
+    "enabled": true,
+    "panelChannelId": "",
+    "categoryId": "",
+    "transcriptChannelId": "",
+    "supportRoleIds": [],
+    "panelTitle": "Norwich University Flagsmiths // Competition Help & Support",
+    "panelDescription": "Have a question about a module, or challenge? Find a bug? Open a ticket below to contact a creator!",
+    "welcomeMessage": "Welcome {user}. Our creators will be with you shortly.",
+    "namingFormat": "{module}-{username}-{num}",
+    "maxOpenPerUser": 1,
+    "autoDmTranscript": true,
+    "saveTranscriptToChannel": true,
+    "deleteDelaySeconds": 5,
+    "creatorPermissions": [
+      "ViewChannel",
+      "SendMessages",
+      "ReadMessageHistory",
+      "AttachFiles",
+      "EmbedLinks",
+      "AddReactions"
+    ],
+    "supportPermissions": [
+      "ViewChannel",
+      "SendMessages",
+      "ReadMessageHistory",
+      "AttachFiles",
+      "EmbedLinks",
+      "AddReactions",
+      "ManageMessages"
+    ],
+    "topics": [
+      {
+        "id": "general",
+        "label": "General Support",
+        "description": "General questions or server help",
+        "defaultRoleId": "",
+        "pingSupportTeam": true,
+        "subPrompt": "Select a specific module...",
+        "subOptions": []
+      },
+      {
+        "id": "verify",
+        "label": "Verification Help",
+        "description": "Issues completing operator verification",
+        "defaultRoleId": "",
+        "pingSupportTeam": true,
+        "subPrompt": "Select a specific issue...",
+        "subOptions": []
+      },
+      {
+        "id": "other",
+        "label": "Other",
+        "description": "Other questions or concerns",
+        "defaultRoleId": "",
+        "pingSupportTeam": true,
+        "subPrompt": "Select a specific module...",
+        "subOptions": []
+      },
+      {
+        "id": "ctfd",
+        "label": "Challenge Help / Bug",
+        "description": "Need help with a challenge / Found a bug",
+        "defaultRoleId": "",
+        "pingSupportTeam": false,
+        "subPrompt": "Please select the module.",
+        "subOptions": [
+          {
+            "id": "osint",
+            "label": "OSINT",
+            "description": "",
+            "pingRoleId": "1578636292541907034"
+          },
+          {
+            "id": "reverse",
+            "label": "Reverse Engineering",
+            "description": "",
+            "pingRoleId": "1578636326566101042"
+          },
+          {
+            "id": "network",
+            "label": "Network Log Analyst",
+            "description": "",
+            "pingRoleId": "1578636359038402701"
+          },
+          {
+            "id": "logs",
+            "label": "Computer Log Analyst",
+            "description": "",
+            "pingRoleId": "1578636622650679356"
+          },
+          {
+            "id": "web",
+            "label": "Web Exploits",
+            "description": "",
+            "pingRoleId": "1578637007209500672"
+          },
+          {
+            "id": "crypto",
+            "label": "Cryptography",
+            "description": "",
+            "pingRoleId": "1578637035667722354"
+          },
+          {
+            "id": "forensics",
+            "label": "Forensics",
+            "description": "",
+            "pingRoleId": "1578637063509643294"
+          },
+          {
+            "id": "database",
+            "label": "Database",
+            "description": "",
+            "pingRoleId": "1579257497104158802"
+          }
+        ]
+      }
+    ]
+  },
+  "reactionPanels": [
+    {
+      "id": "rp_a29jo8",
+      "title": "CTF Staff Reaction Roles",
+      "description": "Select all the support roles you wish to have below.\n\nEach role will be pinged for support. So if there is a user having trouble or has a bug with a OSINT challenge, the OSINT role will be pinged in the ticket.\n\nOnly select roles you are comfortable with doing support for.",
+      "channelId": "1578956990795747370",
+      "messageId": "1578963241340641573",
+      "mode": "toggle",
+      "mappings": [
+        {
+          "emoji": "🔎",
+          "roleId": "1578636292541907034",
+          "label": "OSINT"
+        },
+        {
+          "emoji": "🔬",
+          "roleId": "1578637063509643294",
+          "label": "Forensics"
+        },
+        {
+          "emoji": "🌏",
+          "roleId": "1578637007209500672",
+          "label": "Web Exploits"
+        },
+        {
+          "emoji": "🧬",
+          "roleId": "1578636326566101042",
+          "label": "Reverse Engineering"
+        },
+        {
+          "emoji": "🔐",
+          "roleId": "1578637035667722354",
+          "label": "Cryptography"
+        },
+        {
+          "emoji": "📡",
+          "roleId": "1578636359038402701",
+          "label": "Network Log Analyst"
+        },
+        {
+          "emoji": "📁",
+          "roleId": "1578636622650679356",
+          "label": "Computer Log Analyst"
+        },
+        {
+          "emoji": "🛡️",
+          "roleId": "1578962610282303692",
+          "label": "ICS/OT"
+        }
+      ]
+    }
+  ],
+  "roleRules": [
+    {
+      "id": "rule_ctfd_linked",
+      "name": "Grant/Remove Roles on CTFd Link",
+      "enabled": false,
+      "trigger": "ctfd_linked",
+      "threshold": 0,
+      "autoRevert": false,
+      "actions": [
+        {
+          "action": "add",
+          "roleId": ""
+        }
+      ]
+    },
+    {
+      "id": "rule_ctfd_max_points",
+      "name": "Grant Role on Max CTFd Points",
+      "enabled": false,
+      "trigger": "ctfd_max_points",
+      "threshold": 0,
+      "autoRevert": true,
+      "actions": [
+        {
+          "action": "add",
+          "roleId": ""
+        }
+      ]
+    }
+  ],
+  "autoMod": {
+    "enabled": true,
+    "logChannelId": "",
+    "exemptRoleIds": [],
+    "blockedWords": [],
+    "blockInvites": false,
+    "blockLinks": false,
+    "allowedDomains": [
+      "unit1819.ctfd.io",
+      "github.com"
+    ],
+    "maxMentions": 10,
+    "spamMaxMessages": 5,
+    "spamWindowSeconds": 2,
+    "action": "delete_warn",
+    "timeoutMinutes": 5
   }
 }

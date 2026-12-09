@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tool Repository // Norwich University Flagsmiths</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-void: #08080a;
+      --bg-panel: #101014;
+      --bg-elevated: #16161c;
+      --bg-input: #0b0b0e;
+      --gold: #c9a24b;
+      --gold-bright: #e4c16f;
+      --gold-glow: rgba(201, 162, 75, 0.14);
+      --crimson: #7f1d2d;
+      --crimson-bright: #a8283e;
+      --crimson-soft: rgba(127, 29, 45, 0.24);
+      --text-main: #f3efe6;
+      --text-muted: #a69f91;
+      --text-dim: #6f6a60;
+      --border-subtle: rgba(201, 162, 75, 0.18);
+      --border-strong: rgba(201, 162, 75, 0.42);
+      --success: #38b778;
+      --danger: #e04f5f;
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --font-display: 'Cinzel', Georgia, serif;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-void);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(201, 162, 75, 0.08), transparent 55%),
+        radial-gradient(circle at 85% 20%, rgba(127, 29, 45, 0.08), transparent 45%),
+        linear-gradient(to right, rgba(201, 162, 75, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(201, 162, 75, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Restyle CTFd's built-in top navbar to match Unit 1819 black & gold theme */
+    body .navbar,
+    body nav.navbar,
+    body .navbar.bg-dark,
+    body .navbar-dark {
+      --bs-dark-rgb: 8, 8, 10;
+      --bs-navbar-color: #a69f91;
+      --bs-navbar-hover-color: #e4c16f;
+      --bs-navbar-active-color: #e4c16f;
+      background-color: #08080a !important;
+      background-image: none !important;
+      border-bottom: 1px solid rgba(201, 162, 75, 0.24) !important;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6) !important;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+    }
+    body .navbar .nav-link,
+    body .navbar .navbar-brand,
+    body .navbar .dropdown-toggle {
+      color: #a69f91 !important;
+      font-size: 0.88rem !important;
+    }
+    body .navbar .nav-link:hover,
+    body .navbar .nav-link:focus,
+    body .navbar .nav-link.active {
+      color: #e4c16f !important;
+    }
+    body .navbar .dropdown-menu {
+      background-color: #101014 !important;
+      border: 1px solid rgba(201, 162, 75, 0.3) !important;
+    }
+    body .navbar .dropdown-item { color: #f3efe6 !important; }
+    body .navbar .dropdown-item:hover {
+      background-color: rgba(201, 162, 75, 0.14) !important;
+      color: #e4c16f !important;
+    }
+
+    .section { max-width: 1220px; margin: 0 auto; padding: 2.5rem 1.5rem; }
+
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      font-family: var(--font-mono); font-size: 0.76rem; letter-spacing: 0.15em;
+      text-transform: uppercase; color: var(--gold); background: var(--gold-glow);
+      border: 1px solid var(--border-subtle); padding: 0.35rem 0.8rem;
+      border-radius: 999px; margin-bottom: 1rem;
+    }
+
+    .page-head {
+      margin-bottom: 2rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .page-head h1 {
+      font-family: var(--font-display);
+      font-size: clamp(1.9rem, 3.6vw, 2.7rem);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--text-main);
+    }
+    .page-head h1 span { color: var(--gold-bright); }
+    .page-head p { color: var(--text-muted); max-width: 60ch; margin-top: 0.4rem; font-size: 0.96rem; }
+
+    .controls-bar {
+      display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem;
+    }
+    .filter-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+    .tab-btn {
+      background: var(--bg-panel); color: var(--text-muted);
+      border: 1px solid var(--border-subtle); padding: 0.45rem 0.9rem;
+      border-radius: var(--radius-sm); font-family: var(--font-mono);
+      font-size: 0.8rem; cursor: pointer; transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text-main); border-color: var(--border-strong); }
+    .tab-btn.active { background: var(--gold-glow); color: var(--gold-bright); border-color: var(--gold); font-weight: 600; }
+
+    .search-input {
+      background: var(--bg-input); border: 1px solid var(--border-subtle);
+      color: var(--text-main); padding: 0.55rem 0.85rem;
+      border-radius: var(--radius-sm); font-family: var(--font-mono);
+      font-size: 0.82rem; min-width: 260px; outline: none;
+    }
+    .search-input:focus { border-color: var(--gold); }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .tool-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.3rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .tool-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .tag-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.65rem; }
+    .cat-badge {
+      font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase;
+      letter-spacing: 0.08em; padding: 0.22rem 0.55rem; border-radius: 4px;
+      background: var(--crimson-soft); color: #f09aa8;
+      border: 1px solid rgba(168, 40, 62, 0.45);
+    }
+
+    .tool-title { font-size: 1.12rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.45rem; }
+    .tool-desc { font-size: 0.9rem; color: var(--text-muted); white-space: pre-wrap; word-break: break-word; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+      padding: 0.6rem 1.05rem; border-radius: var(--radius-sm); font-weight: 600;
+      font-size: 0.84rem; cursor: pointer; transition: all 0.18s ease;
+      border: 1px solid transparent;
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #0b0a07; box-shadow: 0 4px 16px rgba(201, 162, 75, 0.2);
+    }
+    .btn-gold:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn-outline { background: var(--bg-panel); color: var(--text-main); border-color: var(--border-strong); }
+    .btn-outline:hover { border-color: var(--gold-bright); color: var(--gold-bright); }
+
+    .mono { font-family: var(--font-mono); }
+
+    /* Add Tool Modal */
+    .u-modal-backdrop {
+      position: fixed; inset: 0; background: rgba(4, 4, 6, 0.8);
+      backdrop-filter: blur(6px); display: none; align-items: center;
+      justify-content: center; padding: 1rem; z-index: 60;
+    }
+    .u-modal-backdrop.open { display: flex; }
+    .u-modal {
+      width: 100%; max-width: 520px; background: var(--bg-panel);
+      border: 1px solid var(--border-strong); border-radius: var(--radius-lg);
+      padding: 1.5rem; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+    .u-modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+    .u-modal-head h2 { font-family: var(--font-display); font-size: 1.25rem; color: var(--gold-bright); }
+    .close-btn {
+      background: transparent; border: 1px solid var(--border-subtle); color: var(--text-muted);
+      width: 32px; height: 32px; border-radius: var(--radius-sm); cursor: pointer; font-size: 1.1rem;
+    }
+    .form-group { margin-bottom: 1rem; }
+    .form-group label {
+      display: block; font-family: var(--font-mono); font-size: 0.75rem;
+      text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 0.35rem;
+    }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; background: var(--bg-input); border: 1px solid var(--border-strong);
+      color: var(--text-main); padding: 0.65rem 0.85rem; border-radius: var(--radius-sm);
+      font-size: 0.9rem; outline: none;
+    }
+    .form-group textarea { min-height: 110px; resize: vertical; }
+    .status-msg { margin-top: 0.75rem; font-family: var(--font-mono); font-size: 0.8rem; }
+    .status-msg.ok { color: var(--success); }
+    .status-msg.err { color: var(--danger); }
+
+    footer {
+      max-width: 1220px; margin: 2rem auto 0; padding: 1.75rem 1.5rem 2.5rem;
+      border-top: 1px solid var(--border-subtle); display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; gap: 1rem;
+      font-size: 0.82rem; color: var(--text-dim);
+    }
+
+    @media (max-width: 780px) {
+      .search-input { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="section">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">UNIT 1819 &bull; ARSENAL &bull; DISCORD SYNCED</div>
+        <h1>Operator <span>Tool Repository</span></h1>
+        <p>
+          Field-tested utilities, scripts, and CTF frameworks curated by Norwich University Flagsmiths
+          operators in Discord <code>#tool-repository</code>.
+        </p>
+      </div>
+      <div style="display:flex;align-items:center;gap:0.85rem;flex-wrap:wrap;">
+        <span class="mono" id="toolCount" style="font-size:0.84rem;color:var(--text-muted);">Loading tools...</span>
+        <a href="/add-tool" id="openAddToolBtn" class="btn btn-gold">+ Add Tool</a>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <div class="filter-tabs" id="categoryTabs" role="tablist" aria-label="Tool categories"></div>
+      <input
+        type="search"
+        id="toolSearch"
+        class="search-input"
+        placeholder="Search tools, tags, or descriptions..."
+        aria-label="Search tools"
+      />
+    </div>
+
+    <div class="tools-grid" id="toolsGrid"></div>
+  </main>
+
+  <footer>
+    <div class="mono">NORWICH UNIVERSITY FLAGSMITHS &bull; UNIT 1819 &bull; EST. 2026</div>
+    <div>CRAFT &middot; BREAK &middot; PWN</div>
+  </footer>
+
+  <!-- Add Tool Modal -->
+  <div class="u-modal-backdrop" id="addToolModal" role="dialog" aria-modal="true">
+    <div class="u-modal">
+      <div class="u-modal-head">
+        <h2>Submit Tool to Repository</h2>
+        <button type="button" class="close-btn" id="closeAddModalBtn">&times;</button>
+      </div>
+      <form id="addToolForm">
+        <div class="form-group">
+          <label for="newToolTitle">Tool Name / Title</label>
+          <input type="text" id="newToolTitle" placeholder="e.g. Gobuster (Directory Busting)" maxlength="100" required />
+        </div>
+        <div class="form-group">
+          <label for="newToolCategory">Category Tag</label>
+          <select id="newToolCategory" required>
+            <option value="">Select a category...</option>
+          </select>
+          <input type="text" id="newToolCategoryCustom" placeholder="Or type a custom category..." style="margin-top:0.6rem;display:none;" />
+        </div>
+        <div class="form-group">
+          <label for="newToolDesc">Description &amp; Link</label>
+          <textarea id="newToolDesc" placeholder="What does it do? Include GitHub / docs URL if helpful." required></textarea>
+        </div>
+        <div style="display:flex;gap:0.75rem;">
+          <button type="submit" class="btn btn-gold" style="flex:1;">Post to Discord &amp; Site</button>
+          <button type="button" class="btn btn-outline" id="cancelAddModalBtn">Cancel</button>
+        </div>
+        <div class="status-msg" id="addToolStatus"></div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- Remove Tool Modal -->
+  <div class="u-modal-backdrop" id="removeToolModal" role="dialog" aria-modal="true">
+    <div class="u-modal">
+      <div class="u-modal-head">
+        <h2>Remove Tool</h2>
+        <button type="button" class="close-btn" id="closeRemoveModalBtn">&times;</button>
+      </div>
+      <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:0.9rem;">
+        Choose where to remove <strong id="removeToolName" style="color:var(--text-main);"></strong>.
+      </p>
+      <div id="removeToolTargets" style="display:grid;gap:0.6rem;margin-bottom:1rem;"></div>
+      <p style="color:var(--text-dim);font-size:0.76rem;font-family:var(--font-mono);line-height:1.5;margin-bottom:1rem;">
+        Note: If you remove it from the site but keep it in Discord, the next sync may add it back to the site.
+      </p>
+      <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+        <button type="button" class="btn btn-gold" id="confirmRemoveToolBtn" style="flex:1;background:linear-gradient(135deg,#e07a86,#c94b5a);color:#fff;">Remove Selected</button>
+        <button type="button" class="btn btn-outline" id="cancelRemoveToolBtn">Cancel</button>
+      </div>
+      <div class="status-msg" id="removeToolStatus"></div>
+    </div>
+  </div>
+  <!-- UNIT1819_TOOLS_CONFIG_START -->
+  <script id="toolsConfig" type="application/json">
+{
+  "botApiUrl": "",
+  "allowSiteSubmissions": true,
+  "addToolPageUrl": "/add-tool",
+  "discordButtonLabel": "Open Post in Discord",
+  "externalButtonLabel": "Link to Tool",
+  "availableCategories": ["OSINT", "Web", "Forensics", "Reverse Engineering", "Binary / Pwn", "Network Log Analyst", "Crypto"]
+}
+  </script>
+  <!-- UNIT1819_TOOLS_CONFIG_END -->
+
+  <!-- UNIT1819_TOOLS_DATA_START -->
+  <script id="toolsData" type="application/json">
+[]
+  </script>
+  <!-- UNIT1819_TOOLS_DATA_END -->
+
+  <script>
+    let TOOLS = [];
+    let TOOLS_CFG = { botApiUrl: "", allowSiteSubmissions: true, availableCategories: [] };
+    try {
+      TOOLS = JSON.parse(document.getElementById("toolsData").textContent.trim() || "[]");
+    } catch { TOOLS = []; }
+    try {
+      TOOLS_CFG = { ...TOOLS_CFG, ...JSON.parse(document.getElementById("toolsConfig").textContent.trim() || "{}") };
+    } catch {}
+
+    let activeCategory = "ALL";
+    let searchQuery = "";
+    let CURRENT_CTFD_USER = null;
+    let IS_CTFD_ADMIN = false;
+
+    async function checkCtfdAdmin() {
+      try {
+        const res = await fetch("/api/v1/users/me");
+        if (!res.ok) return;
+        const payload = await res.json();
+        if (payload?.data?.id) {
+          CURRENT_CTFD_USER = payload.data;
+          IS_CTFD_ADMIN = payload.data.type === "admin" || payload.data.type === "staff";
+          if (IS_CTFD_ADMIN) renderTools();
+        }
+      } catch {}
+    }
+
+    let PENDING_REMOVE_TOOL = null;
+
+    function getRemoveTargets() {
+      const targets = [
+        { id: "site", label: "CTFd site (/tools page)", kind: "site" }
+      ];
+      const discordTargets = Array.isArray(TOOLS_CFG.discordTargets) ? TOOLS_CFG.discordTargets : [];
+      if (discordTargets.length > 0) {
+        discordTargets.forEach((t) => {
+          targets.push({
+            id: `discord:${t.guildId}`,
+            label: `Discord: ${t.guildName} (#${t.channelName || "tool-repository"})`,
+            kind: "discord",
+            guildId: t.guildId
+          });
+        });
+      } else {
+        // Fallback when config was published before discordTargets support
+        targets.push({
+          id: "discord:all",
+          label: "Discord tool-repository (all configured servers)",
+          kind: "discord-all"
+        });
+      }
+      return targets;
+    }
+
+    function openRemoveToolModal(title, url) {
+      PENDING_REMOVE_TOOL = { title, url };
+      document.getElementById("removeToolName").textContent = title;
+      const targets = getRemoveTargets();
+      document.getElementById("removeToolTargets").innerHTML = targets.map((t, i) => `
+        <label class="check-item" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border-subtle);border-radius:8px;background:var(--bg-elevated);cursor:pointer;">
+          <input type="checkbox" class="remove-target-cb" data-target-id="${escapeHtml(t.id)}" data-kind="${escapeHtml(t.kind)}" data-guild-id="${escapeHtml(t.guildId || "")}" ${i === 0 ? "checked" : "checked"}>
+          <span style="color:var(--text-main);font-size:0.88rem;">${escapeHtml(t.label)}</span>
+        </label>
+      `).join("");
+      const statusEl = document.getElementById("removeToolStatus");
+      statusEl.textContent = "";
+      statusEl.className = "status-msg";
+      document.getElementById("removeToolModal").classList.add("open");
+    }
+
+    function closeRemoveToolModal() {
+      PENDING_REMOVE_TOOL = null;
+      document.getElementById("removeToolModal").classList.remove("open");
+    }
+
+    async function deleteTool(title, url) {
+      // Open selection modal (admins are verified server-side by bot)
+      openRemoveToolModal(title, url);
+    }
+
+    async function confirmRemoveTool() {
+      if (!PENDING_REMOVE_TOOL) return;
+      const { title, url } = PENDING_REMOVE_TOOL;
+      const statusEl = document.getElementById("removeToolStatus");
+      const checked = [...document.querySelectorAll(".remove-target-cb:checked")];
+      if (checked.length === 0) {
+        statusEl.className = "status-msg err";
+        statusEl.textContent = "Select at least one place to remove the tool from.";
+        return;
+      }
+
+      const removeFromSite = checked.some((cb) => cb.dataset.kind === "site");
+      const removeFromAllDiscord = checked.some((cb) => cb.dataset.kind === "discord-all");
+      const removeFromDiscordGuildIds = removeFromAllDiscord
+        ? [] // handled by flag
+        : checked.filter((cb) => cb.dataset.kind === "discord" && cb.dataset.guildId).map((cb) => cb.dataset.guildId);
+
+      // Try to resolve current CTFd user if not already loaded
+      if (!CURRENT_CTFD_USER) {
+        try {
+          const meRes = await fetch("/api/v1/users/me", { credentials: "same-origin" });
+          if (meRes.ok) {
+            const mePayload = await meRes.json();
+            if (mePayload?.data?.id) {
+              CURRENT_CTFD_USER = mePayload.data;
+              IS_CTFD_ADMIN = CURRENT_CTFD_USER.type === "admin" || CURRENT_CTFD_USER.type === "staff";
+            }
+          }
+        } catch {}
+      }
+
+      const apiBase = String(TOOLS_CFG.botApiUrl || "").trim().replace(/\/+$/, "");
+      if (!apiBase) {
+        statusEl.className = "status-msg err";
+        statusEl.textContent = "Bot Public URL is not configured in the Bot Admin Panel (Tools Sync tab).";
+        return;
+      }
+
+      statusEl.className = "status-msg";
+      statusEl.textContent = "Removing...";
+
+      try {
+        const res = await fetch(`${apiBase}/api/tools/delete`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title,
+            url,
+            ctfdUserId: CURRENT_CTFD_USER?.id || null,
+            ctfdUsername: CURRENT_CTFD_USER?.name || "",
+            removeFromSite,
+            removeFromDiscordGuildIds,
+            removeFromAllDiscord
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Delete failed");
+
+        // Remove from local UI if removed from site or if discord sources were removed and sync will follow
+        if (removeFromSite || data.discord?.some((d) => d.deleted)) {
+          TOOLS = TOOLS.filter(t => !(t.title === title && t.url === url));
+          renderTabs();
+          renderTools();
+        }
+
+        statusEl.className = "status-msg ok";
+        const discordNames = (data.discord || []).filter((d) => d.deleted).map((d) => d.guildName);
+        const parts = [];
+        if (data.site) parts.push("site");
+        if (discordNames.length) parts.push("Discord: " + discordNames.join(", "));
+        statusEl.textContent = parts.length ? `Removed from ${parts.join(" + ")}.` : "Removal request completed.";
+        setTimeout(closeRemoveToolModal, 900);
+      } catch (err) {
+        statusEl.className = "status-msg err";
+        statusEl.textContent = err.message || "Could not remove tool.";
+      }
+    }
+
+    const addBtn = document.getElementById("openAddToolBtn");
+    if (TOOLS_CFG.allowSiteSubmissions === false) {
+      addBtn.style.display = "none";
+    } else if (TOOLS_CFG.addToolPageUrl) {
+      addBtn.setAttribute("href", TOOLS_CFG.addToolPageUrl);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderTabs() {
+      const catSet = new Set();
+      TOOLS.forEach(t => (t.categories || ["Uncategorized"]).forEach(c => catSet.add(c)));
+      const cats = ["ALL", ...[...catSet].sort((a, b) => a.localeCompare(b))];
+
+      document.getElementById("categoryTabs").innerHTML = cats.map(c => `
+        <button type="button" class="tab-btn ${c === activeCategory ? "active" : ""}" onclick="setCategory('${escapeHtml(c)}')">
+          ${c === "ALL" ? "All" : escapeHtml(c)}
+        </button>
+      `).join("");
+
+      function dedupeCats(names) {
+        const out = [];
+        const norm = (s) => String(s||'').trim().replace(/\s+/g,' ');
+        const low = (s) => norm(s).toLowerCase();
+        const parts = (s) => low(s).split(/\s*\/\s*|\s*\|\s*/).map(x=>x.trim()).filter(Boolean);
+        for (const raw of (names||[])) {
+          const name = norm(raw);
+          if (!name) continue;
+          let dup = false;
+          for (let i=0;i<out.length;i++) {
+            const ex = out[i];
+            if (low(ex) === low(name)) { dup = true; break; }
+            const p = parts(name), ep = parts(ex);
+            const pSet = new Set(p), epSet = new Set(ep);
+            const pInE = p.length && p.every(x=>epSet.has(x));
+            const eInP = ep.length && ep.every(x=>pSet.has(x));
+            if (pInE || eInP) {
+              if ((p.length > ep.length) || (p.length===ep.length && name.length>ex.length)) out[i]=name;
+              dup = true; break;
+            }
+          }
+          if (!dup) out.push(name);
+        }
+        return out.sort((a,b)=>a.localeCompare(b));
+      }
+      const dlCats = dedupeCats([...(TOOLS_CFG.availableCategories || []), ...catSet]);
+      const catSel = document.getElementById("newToolCategory");
+      if (catSel && catSel.tagName === "SELECT") {
+        const prev = catSel.value;
+        catSel.innerHTML = '<option value="">Select a category...</option>' +
+          dlCats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('') +
+          '<option value="__custom__">Other (type custom)...</option>';
+        if ([...catSel.options].some(o => o.value === prev)) catSel.value = prev;
+        const custom = document.getElementById("newToolCategoryCustom");
+        if (custom && !catSel.dataset.bound) {
+          catSel.dataset.bound = "1";
+          catSel.addEventListener("change", () => {
+            const isCustom = catSel.value === "__custom__";
+            custom.style.display = isCustom ? "block" : "none";
+            custom.required = isCustom;
+            if (!isCustom) custom.value = "";
+          });
+        }
+      }
+    }
+
+    window.setCategory = function(cat) {
+      activeCategory = cat;
+      renderTabs();
+      renderTools();
+    };
+
+    function renderTools() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = TOOLS.filter(t => {
+        const cats = t.categories || ["Uncategorized"];
+        const matchCat = activeCategory === "ALL" || cats.includes(activeCategory);
+        const matchQ = !q ||
+          (t.title || "").toLowerCase().includes(q) ||
+          (t.description || "").toLowerCase().includes(q) ||
+          cats.some(c => c.toLowerCase().includes(q));
+        return matchCat && matchQ;
+      });
+
+      document.getElementById("toolCount").textContent = `Showing ${filtered.length} of ${TOOLS.length} tools`;
+
+      const grid = document.getElementById("toolsGrid");
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="tool-card" style="grid-column:1/-1;text-align:center;color:var(--text-muted);">No tools match your filter yet.</div>`;
+        return;
+      }
+
+      const renderCard = (t) => `
+        <article class="tool-card">
+          <div>
+            <div class="tag-row">
+              ${(t.categories || ["Uncategorized"]).map(c => `<span class="cat-badge">${escapeHtml(c)}</span>`).join("")}
+            </div>
+            <h2 class="tool-title">${escapeHtml(t.title)}</h2>
+            <p class="tool-desc">${escapeHtml(t.description)}</p>
+            ${t.submittedBy ? `<div style="margin-top:0.7rem;font-family:var(--font-mono);font-size:0.74rem;color:var(--text-dim);">Submitted by: <span style="color:var(--text-muted);">${escapeHtml(t.submittedBy)}</span></div>` : ""}
+          </div>
+          <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+            <a href="${escapeHtml(t.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-gold" style="flex:1;">
+              ${/^https?:\/\/(discord\.com|discordapp\.com)\/channels\//i.test(t.url || "") ? escapeHtml(TOOLS_CFG.discordButtonLabel || "Open Post in Discord") : escapeHtml(TOOLS_CFG.externalButtonLabel || "Link to Tool")} &rarr;
+            </a>
+            <button type="button" class="btn btn-outline" style="border-color:rgba(224,79,95,0.55);color:#f3b7c1;" onclick="deleteTool(decodeURIComponent('${encodeURIComponent(t.title)}'), decodeURIComponent('${encodeURIComponent(t.url || '')}'))">Remove</button>
+          </div>
+        </article>
+      `;
+
+      if (activeCategory !== "ALL") {
+        grid.innerHTML = filtered.map(renderCard).join("");
+        return;
+      }
+
+      const byCat = new Map();
+      filtered.forEach(t => {
+        const cats = (t.categories && t.categories.length) ? t.categories : ["Uncategorized"];
+        cats.forEach(c => {
+          if (!byCat.has(c)) byCat.set(c, []);
+          byCat.get(c).push(t);
+        });
+      });
+
+      const sortedCats = [...byCat.keys()].sort((a, b) => a.localeCompare(b));
+      grid.innerHTML = sortedCats.map(cat => `
+        <div style="grid-column:1/-1;margin-top:0.8rem;padding-bottom:0.45rem;border-bottom:1px solid var(--border-subtle);display:flex;justify-content:space-between;align-items:baseline;">
+          <h2 style="font-family:var(--font-display);font-size:1.3rem;color:var(--gold-bright);letter-spacing:0.05em;">${escapeHtml(cat)}</h2>
+          <span class="mono" style="font-size:0.78rem;color:var(--text-muted);">${byCat.get(cat).length} tool(s)</span>
+        </div>
+        ${byCat.get(cat).map(renderCard).join("")}
+      `).join("");
+    }
+
+    // Add Tool Modal logic
+    const modal = document.getElementById("addToolModal");
+    const statusEl = document.getElementById("addToolStatus");
+    const closeModal = () => modal.classList.remove("open");
+    addBtn.addEventListener("click", () => {
+      statusEl.textContent = "";
+      statusEl.className = "status-msg";
+      modal.classList.add("open");
+    });
+    document.getElementById("closeAddModalBtn").addEventListener("click", closeModal);
+    document.getElementById("cancelAddModalBtn").addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+
+    document.getElementById("addToolForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const title = document.getElementById("newToolTitle").value.trim();
+      const catSelVal = document.getElementById("newToolCategory").value.trim();
+      const category = catSelVal === "__custom__" ? (document.getElementById("newToolCategoryCustom")?.value || "").trim() : catSelVal;
+      const description = document.getElementById("newToolDesc").value.trim();
+
+      const apiBase = String(TOOLS_CFG.botApiUrl || "").trim().replace(/\/+$/, "");
+      if (!apiBase) {
+        statusEl.className = "status-msg err";
+        statusEl.textContent = "Bot Public URL is not set in the Bot Admin Panel (Tools Sync tab). Post this tool in Discord #tool-repository instead.";
+        return;
+      }
+
+      statusEl.className = "status-msg";
+      statusEl.textContent = "Submitting to Discord & CTFd...";
+
+      try {
+        const res = await fetch(`${apiBase}/api/tools/submit`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title, category, description })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Submission failed");
+
+        TOOLS.unshift({
+          title,
+          description,
+          categories: [category],
+          url: data.url || "#"
+        });
+        renderTabs();
+        renderTools();
+        statusEl.className = "status-msg ok";
+        statusEl.textContent = "Tool posted to Discord #tool-repository and synced to /tools!";
+        document.getElementById("addToolForm").reset();
+        setTimeout(closeModal, 1200);
+      } catch (err) {
+        statusEl.className = "status-msg err";
+        statusEl.textContent = `Could not reach bot API: ${err.message}`;
+      }
+    });
+
+    document.getElementById("toolSearch").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderTools();
+    });
+
+    // Remove Tool Modal wiring
+    const removeModal = document.getElementById("removeToolModal");
+    const closeRemoveModalBtn = document.getElementById("closeRemoveModalBtn");
+    const cancelRemoveToolBtn = document.getElementById("cancelRemoveToolBtn");
+    const confirmRemoveToolBtn = document.getElementById("confirmRemoveToolBtn");
+    if (closeRemoveModalBtn) closeRemoveModalBtn.addEventListener("click", closeRemoveToolModal);
+    if (cancelRemoveToolBtn) cancelRemoveToolBtn.addEventListener("click", closeRemoveToolModal);
+    if (confirmRemoveToolBtn) confirmRemoveToolBtn.addEventListener("click", confirmRemoveTool);
+    if (removeModal) removeModal.addEventListener("click", (e) => { if (e.target === removeModal) closeRemoveToolModal(); });
+
+    renderTabs();
+    renderTools();
+    checkCtfdAdmin();
+
+    // Auto-resize textareas
+    function autoResizeTextarea(el){ if(!el||el.tagName!=='TEXTAREA') return; el.style.height='auto'; el.style.height=Math.max(el.scrollHeight,60)+'px'; }
+    document.addEventListener('input',(e)=>{ if(e.target && e.target.tagName==='TEXTAREA') autoResizeTextarea(e.target); });
+    document.addEventListener('focusin',(e)=>{ if(e.target && e.target.tagName==='TEXTAREA') autoResizeTextarea(e.target); });
+  </script>
+</body>
+</html>

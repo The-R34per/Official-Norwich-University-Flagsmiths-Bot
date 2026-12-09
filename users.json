@@ -1,7 +1,7 @@
 [
   {
     "username": "admin",
-    "passwordHash": "2843189cad179b88310aeb22de3107b3:dbb2994d7536946cb4c9728b769b991a02b24dee3ed4d4d50450c3f6dcd71c959dd082b42d2f866ec72fb3c863ec6ba31b5006d1c99bac94fb3d93b4e040790d",
+    "passwordHash": "3de30d3523a98b9b9f2e9a6d749b98c1:dc362c04768b413bb2757e07b86475dc9731a1dd12e2c6cbb41c13e6055282eb3dcd508fd9bf566bd058ea120323aad08c88ce544957cdfca7cc11a5c50e8813",
     "isOwner": true,
     "enabled": true,
     "permissions": {
@@ -15,7 +15,7 @@
   },
   {
     "username": "backupadmin",
-    "passwordHash": "cd8c63d30a453328c8d9986990f900df:b10826355ce8e493df34e72e1a965fb9cb9b236d4abc2c0e4b791ebaadf3194d28da75138de54df6abb3acdf6005994b0a5efc9b96cc22f42539ff08119ee62f",
+    "passwordHash": "1c6fa70c42b62af37cdbf044994828c0:9fce9055533038c31a1af5c30e89ad810994a249f464623100b5e9aa6ed13a8e51ce2707bc2fb35640a087294207bdcfd44a2bb416e3122f681af91e6d4916a6",
     "isOwner": false,
     "enabled": true,
     "permissions": {
@@ -24,7 +24,147 @@
       "announce": true,
       "commands": true,
       "moderation": true,
+      "verification": true,
+      "ctfd": true,
+      "tools": true,
+      "tickets": true,
+      "rules": true,
       "manageUsers": true
+    },
+    "serverPermissions": {
+      "1285382543847456848": {
+        "presence": true,
+        "welcome": true,
+        "announce": true,
+        "commands": true,
+        "moderation": true,
+        "verification": true,
+        "ctfd": true,
+        "tools": true,
+        "tickets": true,
+        "rules": true,
+        "manageUsers": true
+      },
+      "1572757576104284252": {
+        "presence": true,
+        "welcome": true,
+        "announce": true,
+        "commands": true,
+        "moderation": true,
+        "verification": true,
+        "ctfd": true,
+        "tools": true,
+        "tickets": true,
+        "rules": true,
+        "manageUsers": true
+      }
+    }
+  },
+  {
+    "username": "cam",
+    "passwordHash": "e49fb76b8ab2332450427679e1ed168c:c3e00c94769e1f10af177b2ec485ec5ccf9d482298d968b36c94f05f0fbf4579ca4b4ce8df6311312f2ffd4f073865c0966d1c894c64dce53f4373dc5905ece7",
+    "isOwner": false,
+    "enabled": true,
+    "permissions": {
+      "presence": false,
+      "welcome": false,
+      "announce": false,
+      "commands": false,
+      "moderation": false,
+      "verification": false,
+      "ctfd": false,
+      "tools": false,
+      "tickets": false,
+      "rules": false,
+      "manageUsers": false
+    },
+    "serverPermissions": {
+      "1285382543847456848": {
+        "presence": false,
+        "welcome": false,
+        "announce": false,
+        "commands": false,
+        "moderation": false,
+        "verification": false,
+        "ctfd": false,
+        "tools": false,
+        "tickets": false,
+        "rules": false,
+        "manageUsers": false
+      },
+      "1572757576104284252": {
+        "presence": true,
+        "welcome": true,
+        "announce": true,
+        "commands": true,
+        "moderation": true,
+        "verification": true,
+        "ctfd": true,
+        "tools": true,
+        "tickets": true,
+        "rules": true,
+        "manageUsers": true
+      }
+    }
+  },
+  {
+    "username": "cshea",
+    "passwordHash": "ee267888830ef728b7c1d39f59370509:ae85df544368e978dd0ff4b0473b6ec7d2b5dd7e1f827324a5100a75942ffacea21a582c7629b56da6318383790d10a200b772a7b2f8d23dbd9756adc73872c8",
+    "isOwner": false,
+    "enabled": true,
+    "permissions": {
+      "presence": true,
+      "welcome": true,
+      "announce": true,
+      "commands": true,
+      "moderation": true,
+      "verification": true,
+      "ctfd": true,
+      "tools": true,
+      "tickets": true,
+      "rules": true,
+      "manageUsers": true
+    },
+    "serverPermissions": {
+      "1285382543847456848": {
+        "presence": true,
+        "welcome": true,
+        "announce": true,
+        "commands": true,
+        "moderation": true,
+        "verification": true,
+        "ctfd": true,
+        "tools": true,
+        "tickets": true,
+        "rules": true,
+        "manageUsers": true
+      },
+      "1572757576104284252": {
+        "presence": true,
+        "welcome": true,
+        "announce": true,
+        "commands": true,
+        "moderation": true,
+        "verification": true,
+        "ctfd": true,
+        "tools": true,
+        "tickets": true,
+        "rules": true,
+        "manageUsers": true
+      },
+      "1579387643387445380": {
+        "presence": true,
+        "welcome": true,
+        "announce": true,
+        "commands": true,
+        "moderation": true,
+        "verification": true,
+        "ctfd": true,
+        "tools": true,
+        "tickets": true,
+        "rules": true,
+        "manageUsers": true
+      }
     }
   }
 ]
