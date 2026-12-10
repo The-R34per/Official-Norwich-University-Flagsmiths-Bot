@@ -128,7 +128,11 @@ const DEFAULT_CONFIG = {
     top10MessageId: "",
     top1RoleId: "",
     top10RoleId: "",
-    requireUserTokenOnLink: false
+    requireUserTokenOnLink: false,
+    alumniRoleId: "",
+    alumniFieldName: "Academic Year",
+    alumniFieldValue: "Alumni",
+    removeAlumniRoleOnUnlink: true
   },
   toolSync: {
     enabled: true,
@@ -144,7 +148,9 @@ const DEFAULT_CONFIG = {
     discordPostRoleIds: [],
     discordButtonLabel: "Open Post in Discord",
     externalButtonLabel: "Link to Tool",
-    publicBotUrl: ""
+    publicBotUrl: "",
+    submitRateLimitMax: 30,
+    submitRateLimitWindowMinutes: 5
   },
   autoReply: {
     enabled: false,
@@ -1745,12 +1751,88 @@ async function resolveCtfdUserByName(ctfdUsername) {
     teamName = teamPayload?.data?.name || "";
   }
 
+  // Fetch the full user record (admin view) so custom fields like "Academic Year" are available.
+  let fullUser = matchedUser;
+  const fullPayload = await ctfdFetch(`/api/v1/users/${matchedUser.id}`).catch(() => null);
+  if (fullPayload?.data) fullUser = fullPayload.data;
+
   return {
     ctfdId: matchedUser.id,
     ctfdName: matchedUser.name,
     ctfdTeamId: matchedUser.team_id || null,
-    ctfdTeamName: teamName
+    ctfdTeamName: teamName,
+    ctfdFields: Array.isArray(fullUser.fields) ? fullUser.fields : [],
+    ctfdAffiliation: fullUser.affiliation || ""
   };
+}
+
+function extractCtfdField(user, fieldName) {
+  const target = String(fieldName || "").trim().toLowerCase();
+  const fields = Array.isArray(user?.fields) ? user.fields : [];
+  // exact match
+  if (target) {
+    for (const f of fields) {
+      const name = String(f?.name || f?.field || f?.fieldName || f?.label || "").trim().toLowerCase();
+      if (name === target) return f?.value;
+    }
+    // contains
+    for (const f of fields) {
+      const name = String(f?.name || f?.field || f?.fieldName || f?.label || "").trim().toLowerCase();
+      if (name.includes(target)) return f?.value;
+    }
+  }
+  // fallback: any field with academic/year/class in name
+  for (const f of fields) {
+    const name = String(f?.name || f?.field || f?.fieldName || f?.label || "").trim().toLowerCase();
+    if (/academic|year|class/.test(name)) return f?.value;
+  }
+  // direct properties
+  const directKeys = ["academic_year", "academicYear", "class_year", "classYear", "year", "academicYearField"];
+  for (const k of directKeys) {
+    if (user?.[k] != null && String(user[k]).trim() !== "") return user[k];
+  }
+  if (user?.affiliation) return user.affiliation;
+  return "";
+}
+
+function isAlumniValue(value, configuredValue) {
+  const v = String(value || "").trim().toLowerCase();
+  const c = String(configuredValue || "Alumni").trim().toLowerCase();
+  if (!v) return false;
+  if (v === c) return true;
+  if (c && v.includes(c)) return true;
+  if (v.includes("alumn")) return true;
+  return false;
+}
+
+async function refreshAlumniRole(discordUserId, guild) {
+  const cfg = botConfig.ctfd || {};
+  const alumniRoleId = String(cfg.alumniRoleId || "").trim();
+  if (!alumniRoleId) return;
+  const link = ctfdLinks[discordUserId];
+  if (!link) return;
+  const member = await guild.members.fetch(discordUserId).catch(() => null);
+  if (!member) return;
+  const role = guild.roles.cache.get(alumniRoleId);
+  if (!role) return;
+  const botMember = guild.members.me;
+  if (!botMember || botMember.roles.highest.comparePositionTo(role) <= 0) return;
+
+  let academicYear = link.academicYear || "";
+  const payload = await ctfdFetch(`/api/v1/users/${link.ctfdId}`).catch(() => null);
+  if (payload?.data) {
+    academicYear = extractCtfdField(payload.data, cfg.alumniFieldName || "Academic Year");
+  }
+  const isAlumni = isAlumniValue(academicYear, cfg.alumniFieldValue || "Alumni");
+
+  if (isAlumni) {
+    if (!member.roles.cache.has(alumniRoleId)) await member.roles.add(alumniRoleId).catch(() => {});
+  } else if (cfg.removeAlumniRoleOnUnlink !== false) {
+    if (member.roles.cache.has(alumniRoleId)) await member.roles.remove(alumniRoleId).catch(() => {});
+  }
+
+  ctfdLinks[discordUserId] = { ...ctfdLinks[discordUserId], academicYear, isAlumni };
+  writeJsonSafe(LINKS_PATH, ctfdLinks);
 }
 
 async function linkDiscordUserToCtfd(discordUserId, ctfdUsername, discordTagHint = "") {
@@ -1762,16 +1844,37 @@ async function linkDiscordUserToCtfd(discordUserId, ctfdUsername, discordTagHint
     discordTag = fetchedUser ? fetchedUser.tag : discordUserId;
   }
 
+  const cfg = botConfig.ctfd || {};
+  const alumniRoleId = String(cfg.alumniRoleId || "").trim();
+  const academicYear = alumniRoleId
+    ? extractCtfdField({ fields: resolved.ctfdFields, affiliation: resolved.ctfdAffiliation }, cfg.alumniFieldName || "Academic Year")
+    : "";
+  const isAlumni = alumniRoleId ? isAlumniValue(academicYear, cfg.alumniFieldValue || "Alumni") : false;
+
   ctfdLinks[discordUserId] = {
     ...resolved,
     discordTag,
+    academicYear,
+    isAlumni,
     linkedAt: new Date().toISOString()
   };
   writeJsonSafe(LINKS_PATH, ctfdLinks);
 
   for (const guild of client.guilds.cache.values()) {
     const member = await guild.members.fetch(discordUserId).catch(() => null);
-    if (member) await evaluateRoleRules("ctfd_linked", guild, member);
+    if (!member) continue;
+    if (alumniRoleId) {
+      const role = guild.roles.cache.get(alumniRoleId);
+      const botMember = guild.members.me;
+      if (role && botMember && botMember.roles.highest.comparePositionTo(role) > 0) {
+        if (isAlumni) {
+          await member.roles.add(alumniRoleId).catch(() => {});
+        } else if (cfg.removeAlumniRoleOnUnlink !== false) {
+          await member.roles.remove(alumniRoleId).catch(() => {});
+        }
+      }
+    }
+    await evaluateRoleRules("ctfd_linked", guild, member);
   }
 
   addAuditLog("CTFD", discordTag, `Linked to CTFd user "${resolved.ctfdName}"`);
@@ -1950,6 +2053,17 @@ async function runCtfdSync() {
     }
 
     await syncToolRepositoryToCtfd().catch(() => {});
+
+    // Refresh alumni roles for linked users based on CTFd "Academic Year" field.
+    const acfg = botConfig.ctfd || {};
+    if (acfg.alumniRoleId) {
+      for (const discordId of Object.keys(ctfdLinks)) {
+        for (const guild of client.guilds.cache.values()) {
+          await refreshAlumniRole(discordId, guild).catch(() => {});
+        }
+      }
+    }
+
     return { ok: true, topCount: top10.length, maxPoints, updatedNicknames, skippedOwners };
   } catch (err) {
     console.error("[CTFD] Sync error:", err.message);
@@ -3076,9 +3190,18 @@ client.on(Events.InteractionCreate, async (interaction) => {
         if (!ctfdLinks[targetUser.id]) {
           return interaction.reply({ content: `<@${targetUser.id}> does not have a linked CTFd account.`, ephemeral: true });
         }
+        const removedLink = ctfdLinks[targetUser.id];
         delete ctfdLinks[targetUser.id];
         writeJsonSafe(LINKS_PATH, ctfdLinks);
         const targetMember = await interaction.guild.members.fetch(targetUser.id).catch(() => null);
+        const cfg = botConfig.ctfd || {};
+        if (targetMember && cfg.removeAlumniRoleOnUnlink !== false && removedLink?.isAlumni && cfg.alumniRoleId) {
+          const role = interaction.guild.roles.cache.get(cfg.alumniRoleId);
+          const botMember = interaction.guild.members.me;
+          if (role && botMember && botMember.roles.highest.comparePositionTo(role) > 0 && targetMember.roles.cache.has(cfg.alumniRoleId)) {
+            await targetMember.roles.remove(cfg.alumniRoleId).catch(() => {});
+          }
+        }
         if (targetMember) await evaluateRoleRules("ctfd_unlinked", interaction.guild, targetMember);
         addAuditLog("CTFD", interaction.user.tag, `Unlinked CTFd account for ${targetUser.tag}`);
         return interaction.reply({ content: `Unlinked CTFd account for <@${targetUser.id}>.`, ephemeral: true });
@@ -3790,7 +3913,10 @@ client.on(Events.MessageCreate, async (message) => {
 const app = express();
 app.use(express.json());
 app.use((req, res, next) => {
-  res.setHeader("Access-Control-Allow-Origin", "*");
+  const origin = req.headers.origin;
+  if (origin) res.setHeader("Access-Control-Allow-Origin", origin);
+  else res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Credentials", "true");
   res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type,Authorization");
   if (req.method === "OPTIONS") return res.sendStatus(204);
@@ -3850,7 +3976,12 @@ app.post("/api/tools/submit", async (req, res) => {
     String(req.headers["cf-connecting-ip"] || "").trim() ||
     String(req.headers["x-forwarded-for"] || "").split(",").pop().trim() ||
     String(req.socket?.remoteAddress || "").trim();
-  if (isToolSubmitRateLimited(`tool-submit:${ip || "unknown"}`)) {
+  const rlCfg = botConfig.toolSync || {};
+  const rlMax = Math.max(1, Number(rlCfg.submitRateLimitMax || 30));
+  const rlWindowMs = Math.max(1, Number(rlCfg.submitRateLimitWindowMinutes || 5)) * 60 * 1000;
+  const authedUser = getAuthenticatedUser(req);
+  const rateKey = authedUser ? `tool-submit:user:${authedUser.username}` : `tool-submit:${ip || "unknown"}`;
+  if (isToolSubmitRateLimited(rateKey, rlMax, rlWindowMs)) {
     return res.status(429).json({ error: "Too many tool submissions. Try again later." });
   }
 
@@ -4356,9 +4487,12 @@ app.post("/api/login", (req, res) => {
 
   addAuditLog("AUTH", user.username, "Signed in to the console", `IP: ${req.ip || "unknown"}`);
 
+  const isHttps = req.secure || req.headers["x-forwarded-proto"] === "https";
+  const cookieSameSite = isHttps ? "None" : "Lax";
+  const cookieSecure = isHttps ? "; Secure" : "";
   res.setHeader(
     "Set-Cookie",
-    `u1819_sid=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${SESSION_TTL_MS / 1000}`
+    `u1819_sid=${token}; HttpOnly; SameSite=${cookieSameSite}; Path=/; Max-Age=${SESSION_TTL_MS / 1000}${cookieSecure}`
   );
   res.json({
     ok: true,
@@ -4376,7 +4510,8 @@ app.post("/api/logout", (req, res) => {
       addAuditLog("AUTH", session.username, "Signed out of the console");
     }
   }
-  res.setHeader("Set-Cookie", "u1819_sid=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0");
+  const isHttpsOut = req.secure || req.headers["x-forwarded-proto"] === "https";
+  res.setHeader("Set-Cookie", `u1819_sid=; HttpOnly; SameSite=${isHttpsOut ? "None" : "Lax"}; Path=/; Max-Age=0${isHttpsOut ? "; Secure" : ""}`);
   res.json({ ok: true });
 });
 
@@ -4654,7 +4789,11 @@ app.post("/api/config", requireAuth, async (req, res) => {
       top10MessageId: channelChanged ? "" : next.ctfd.top10MessageId,
       top1RoleId: String(c.top1RoleId || "").trim(),
       top10RoleId: String(c.top10RoleId || "").trim(),
-      requireUserTokenOnLink: Boolean(c.requireUserTokenOnLink)
+      requireUserTokenOnLink: Boolean(c.requireUserTokenOnLink),
+      alumniRoleId: String(c.alumniRoleId || "").trim(),
+      alumniFieldName: String(c.alumniFieldName || "Academic Year").trim(),
+      alumniFieldValue: String(c.alumniFieldValue || "Alumni").trim(),
+      removeAlumniRoleOnUnlink: c.removeAlumniRoleOnUnlink !== false
     };
   }
 
@@ -4674,7 +4813,9 @@ app.post("/api/config", requireAuth, async (req, res) => {
       discordPostRoleIds: Array.isArray(ts.discordPostRoleIds) ? ts.discordPostRoleIds.map(String).filter(Boolean) : [],
       discordButtonLabel: String(ts.discordButtonLabel || "Open Post in Discord").trim(),
       externalButtonLabel: String(ts.externalButtonLabel || "Link to Tool").trim(),
-      publicBotUrl: String(ts.publicBotUrl || "").trim().replace(/\/+$/, "")
+      publicBotUrl: String(ts.publicBotUrl || "").trim().replace(/\/+$/, ""),
+      submitRateLimitMax: Math.max(1, Number(ts.submitRateLimitMax || next.toolSync.submitRateLimitMax || 30)),
+      submitRateLimitWindowMinutes: Math.max(1, Number(ts.submitRateLimitWindowMinutes || next.toolSync.submitRateLimitWindowMinutes || 5))
     };
   }
 
@@ -4889,9 +5030,18 @@ app.delete("/api/ctfd/links/:discordUserId", requireAuth, requirePerm("ctfd"), a
   const removedLink = ctfdLinks[discordUserId];
   delete ctfdLinks[discordUserId];
   writeJsonSafe(LINKS_PATH, ctfdLinks);
+  const cfg = botConfig.ctfd || {};
   for (const guild of client.guilds.cache.values()) {
     const member = await guild.members.fetch(discordUserId).catch(() => null);
-    if (member) await evaluateRoleRules("ctfd_unlinked", guild, member);
+    if (!member) continue;
+    if (cfg.removeAlumniRoleOnUnlink !== false && removedLink?.isAlumni && cfg.alumniRoleId) {
+      const role = guild.roles.cache.get(cfg.alumniRoleId);
+      const botMember = guild.members.me;
+      if (role && botMember && botMember.roles.highest.comparePositionTo(role) > 0 && member.roles.cache.has(cfg.alumniRoleId)) {
+        await member.roles.remove(cfg.alumniRoleId).catch(() => {});
+      }
+    }
+    await evaluateRoleRules("ctfd_unlinked", guild, member);
   }
   addAuditLog(
     "CTFD",

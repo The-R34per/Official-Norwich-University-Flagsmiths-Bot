@@ -432,11 +432,11 @@
 
   <div class="container">
     <div id="previewBanner" class="preview-banner hidden">
-      <strong>UI Preview Mode:</strong> No live bot backend detected at <code>/api/state</code>. Showing sample server data so you can inspect all tabs and collapsible panes. Place this file at <code>public/index.html</code> and run <code>node bot.js</code> to connect live.
+      <strong>UI Preview Mode:</strong> No live bot backend detected at <code>${API_BASE}/api/state</code>. Showing sample server data. If the console is hosted separately from the bot, open <strong>Connection settings</strong> on the login screen and set the Bot API URL, or append <code>?api=https://your-bot-host</code> to this page URL.
     </div>
 
     <!-- Login View -->
-    <div id="loginView" class="card hidden" style="max-width:420px;margin:60px auto;">
+    <div id="loginView" class="card hidden" style="max-width:460px;margin:60px auto;">
       <h2 style="margin-top:0;color:var(--gold);">Operator Console Login</h2>
       <div style="margin-bottom:12px;">
         <label>Username</label>
@@ -447,6 +447,18 @@
         <input id="loginPass" type="password" placeholder="••••••••" />
       </div>
       <button class="btn" style="width:100%;" onclick="login()">Sign In</button>
+      <details style="margin-top:14px;">
+        <summary style="cursor:pointer;color:var(--muted);font-size:0.82rem;">Connection settings</summary>
+        <div style="margin-top:10px;">
+          <label>Bot API URL (leave blank if console is served by the bot)</label>
+          <input id="apiBaseUrl" placeholder="https://your-bot-host.example.com" />
+          <div class="row" style="margin-top:8px;">
+            <button class="btn btn-sec btn-sm" onclick="saveApiBaseUrl()">Save &amp; Reload</button>
+            <button class="btn btn-sec btn-sm" onclick="clearApiBaseUrl()">Use Same Origin</button>
+          </div>
+          <div class="var-hint">Set this when the console is hosted separately from the bot (e.g. GitHub Pages). Current: <code id="apiBaseCurrent"></code></div>
+        </div>
+      </details>
     </div>
 
     <!-- Forced / voluntary password change -->
@@ -656,6 +668,25 @@
                 <select id="cReqToken"><option value="false">Optional</option><option value="true">Required</option></select>
               </div>
             </div>
+            <div class="grid" style="margin-top:12px;">
+              <div>
+                <label>Alumni Role (assigned on CTFd link)</label>
+                <select id="cAlumniRole"></select>
+                <div class="var-hint">Leave blank to disable.</div>
+              </div>
+              <div>
+                <label>CTFd Field Name for Alumni Check</label>
+                <input id="cAlumniField" placeholder="Academic Year" />
+              </div>
+              <div>
+                <label>Alumni Field Value</label>
+                <input id="cAlumniValue" placeholder="Alumni" />
+              </div>
+              <div>
+                <label>Remove Alumni Role on Unlink</label>
+                <select id="cRemoveAlumni"><option value="true">Yes</option><option value="false">No</option></select>
+              </div>
+            </div>
             <div class="row" style="margin-top:14px;">
               <button class="btn" onclick="saveConfig()">Save Settings</button>
               <button class="btn btn-sec" onclick="postAction('/api/ctfd/sync-now', {})">Sync Now</button>
@@ -768,6 +799,16 @@
             <div style="margin-top:12px;">
               <label>Public Bot API URL (for /add-tool submissions from CTFd)</label>
               <input id="tsBotUrl" placeholder="https://your-bot-host.com" />
+            </div>
+            <div class="grid" style="margin-top:12px;">
+              <div>
+                <label>Tool Submit Rate Limit (max per window)</label>
+                <input id="tsSubmitMax" type="number" min="1" />
+              </div>
+              <div>
+                <label>Tool Submit Rate Limit Window (minutes)</label>
+                <input id="tsSubmitWindow" type="number" min="1" />
+              </div>
             </div>
             <div class="row" style="margin-top:14px;">
               <button class="btn" onclick="saveConfig()">Save Tools Sync Settings</button>
@@ -1128,8 +1169,25 @@
     });
     function resizeAllTextareas() { document.querySelectorAll('textarea').forEach(autoResizeTextarea); }
     document.addEventListener('DOMContentLoaded', resizeAllTextareas);
+    document.addEventListener('DOMContentLoaded', () => {
+      const inp = document.getElementById("apiBaseUrl");
+      const cur = document.getElementById("apiBaseCurrent");
+      if (inp) inp.value = API_BASE;
+      if (cur) cur.textContent = API_BASE || "(same origin)";
+    });
     window.addEventListener('load', resizeAllTextareas);
 
+    const API_BASE = (new URLSearchParams(location.search).get("api") || localStorage.getItem("u1819_api_base") || "").replace(/\/+$/, "");
+    // Ensure cookies (session) are sent on cross-origin requests when the console is hosted separately from the bot.
+    const _origFetch = window.fetch.bind(window);
+    window.fetch = (input, init) => {
+      init = init || {};
+      const url = typeof input === "string" ? input : (input && input.url) || "";
+      if (url.startsWith(API_BASE || "/") && (url.includes("/api/") || url.startsWith("/api"))) {
+        if (!init.credentials) init.credentials = "include";
+      }
+      return _origFetch(input, init);
+    };
     let STATE = null;
     let IS_PREVIEW = false;
     let SELECTED_GUILD_ID = localStorage.getItem("u1819_selected_guild_id") || "";
@@ -1403,9 +1461,11 @@
           externalButtonLabel: "Link to Tool",
           siteSubmitRoleIds: [],
           discordPostRoleIds: [],
-          publicBotUrl: ""
+          publicBotUrl: "",
+          submitRateLimitMax: 30,
+          submitRateLimitWindowMinutes: 5
         },
-        ctfd: { enabled: true, baseUrl: "https://unit1819.ctfd.io", apiToken: "", mode: "users", syncIntervalMinutes: 5, syncNicknames: true, nicknameFormat: "{name} [{points} pts]", top10ChannelId: "ch4", top1RoleId: "r4", top10RoleId: "", requireUserTokenOnLink: false },
+        ctfd: { enabled: true, baseUrl: "https://unit1819.ctfd.io", apiToken: "", mode: "users", syncIntervalMinutes: 5, syncNicknames: true, nicknameFormat: "{name} [{points} pts]", top10ChannelId: "ch4", top1RoleId: "r4", top10RoleId: "", requireUserTokenOnLink: false, alumniRoleId: "r5", alumniFieldName: "Academic Year", alumniFieldValue: "Alumni", removeAlumniRoleOnUnlink: true },
         customize: {
           enabled: true,
           panelTitle: "Operator Profile & Nickname Customization",
@@ -1517,10 +1577,20 @@
       return [...document.querySelectorAll(`#${containerId} input[type="checkbox"]:checked`)].map(el => el.value);
     }
 
+    function saveApiBaseUrl() {
+      const val = String(document.getElementById("apiBaseUrl").value || "").trim().replace(/\/+$/, "");
+      if (val) localStorage.setItem("u1819_api_base", val);
+      else localStorage.removeItem("u1819_api_base");
+      location.reload();
+    }
+    function clearApiBaseUrl() {
+      localStorage.removeItem("u1819_api_base");
+      location.reload();
+    }
     async function login() {
       const username = document.getElementById("loginUser").value;
       const password = document.getElementById("loginPass").value;
-      const r = await fetch("/api/login", {
+      const r = await fetch(API_BASE + "/api/login", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password })
       });
@@ -1565,7 +1635,7 @@
       if (newPassword.length < 6) return toast("New password must be at least 6 characters.");
       if (newPassword !== confirmPassword) return toast("New passwords do not match.");
 
-      const r = await fetch("/api/me/password", {
+      const r = await fetch(API_BASE + "/api/me/password", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ currentPassword, newPassword })
       });
@@ -1583,13 +1653,13 @@
     }
 
     async function logout() {
-      await fetch("/api/logout", { method: "POST" });
+      await fetch(API_BASE + "/api/logout", { method: "POST" });
       location.reload();
     }
 
     async function loadState() {
       try {
-        const r = await fetch("/api/state");
+        const r = await fetch(API_BASE + "/api/state");
         if (r.status === 401) {
           document.getElementById("loginView").classList.remove("hidden");
           document.getElementById("serverSelectView").classList.add("hidden");
@@ -1618,6 +1688,7 @@
         STATE = structuredClone(DEMO_STATE);
         IS_PREVIEW = true;
         document.getElementById("previewBanner").classList.remove("hidden");
+        document.getElementById("loginView").classList.remove("hidden");
         document.getElementById("logoutBtn").classList.add("hidden");
         document.getElementById("changePasswordBtn").classList.add("hidden");
       }
@@ -1694,6 +1765,10 @@
       fillSelect("cTop1Role", g.roles, c.ctfd?.top1RoleId);
       fillSelect("cTop10Role", g.roles, c.ctfd?.top10RoleId);
       document.getElementById("cReqToken").value = String(Boolean(c.ctfd?.requireUserTokenOnLink));
+      fillSelect("cAlumniRole", g.roles, c.ctfd?.alumniRoleId);
+      document.getElementById("cAlumniField").value = c.ctfd?.alumniFieldName || "Academic Year";
+      document.getElementById("cAlumniValue").value = c.ctfd?.alumniFieldValue || "Alumni";
+      document.getElementById("cRemoveAlumni").value = String(c.ctfd?.removeAlumniRoleOnUnlink !== false);
 
       // Member selects & links
       const memberOpts = (STATE.members || []).map(m => ({ id: m.id, name: `${m.tag} (${m.displayName})` }));
@@ -1705,6 +1780,8 @@
       const ts = c.toolSync || {};
       document.getElementById("tsEnabled").value = String(ts.enabled !== false);
       fillSelect("tsForumCh", g.forums || [], ts.forumChannelId || "1579165488846737408");
+      document.getElementById("tsSubmitMax").value = ts.submitRateLimitMax ?? 30;
+      document.getElementById("tsSubmitWindow").value = ts.submitRateLimitWindowMinutes ?? 5;
       document.getElementById("tsRoute").value = ts.ctfdPageRoute || "tools";
       document.getElementById("tsTitle").value = ts.ctfdPageTitle || "Tool Repository";
       document.getElementById("tsAddRoute").value = ts.addToolPageRoute || "add-tool";
@@ -2104,7 +2181,7 @@
       if (IS_PREVIEW) return toast("Preview mode.");
       const discordUserId = document.getElementById("linkMemberSel").value;
       const ctfdUsername = document.getElementById("linkCtfdName").value;
-      const r = await fetch("/api/ctfd/links", {
+      const r = await fetch(API_BASE + "/api/ctfd/links", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ guildId: SELECTED_GUILD_ID, discordUserId, ctfdUsername })
       });
@@ -2116,7 +2193,7 @@
 
     async function removeCtfdLink(uid) {
       if (IS_PREVIEW) return toast("Preview mode.");
-      await fetch(`/api/ctfd/links/${uid}?guildId=${encodeURIComponent(SELECTED_GUILD_ID)}`, { method: "DELETE" });
+      await fetch(API_BASE + `/api/ctfd/links/${uid}?guildId=${encodeURIComponent(SELECTED_GUILD_ID)}`, { method: "DELETE" });
       toast("Unlinked.");
       loadState();
     }
@@ -2125,7 +2202,7 @@
       if (IS_PREVIEW) return toast("Preview mode.");
       const discordUserId = document.getElementById("nickMemberSel").value;
       const nickname = document.getElementById("nickOverrideVal").value;
-      const r = await fetch("/api/member-nickname", {
+      const r = await fetch(API_BASE + "/api/member-nickname", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ guildId: SELECTED_GUILD_ID, discordUserId, nickname })
       });
@@ -2505,14 +2582,14 @@
 
     async function clearAuditLogs() {
       if (IS_PREVIEW) return toast("Preview mode.");
-      await fetch(`/api/audit-logs?guildId=${encodeURIComponent(SELECTED_GUILD_ID)}`, { method: "DELETE" });
+      await fetch(API_BASE + `/api/audit-logs?guildId=${encodeURIComponent(SELECTED_GUILD_ID)}`, { method: "DELETE" });
       toast("Audit logs cleared.");
       loadState();
     }
 
     async function sendAnnouncement() {
       if (IS_PREVIEW) return toast("Preview mode.");
-      const r = await fetch("/api/announce", {
+      const r = await fetch(API_BASE + "/api/announce", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           guildId: SELECTED_GUILD_ID,
@@ -2776,7 +2853,7 @@
       const permissions = guilds.length ? (serverPermissions[guilds[0].id] || {}) : (serverPermissions.__global__ || {});
       const payloadServerPerms = guilds.length ? serverPermissions : {};
 
-      const r = await fetch("/api/admin/users", {
+      const r = await fetch(API_BASE + "/api/admin/users", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           guildId: SELECTED_GUILD_ID, username, password, isOwner, mustChangePassword,
@@ -2832,7 +2909,7 @@
       body.permissions = guilds.length ? (serverPermissions[guilds[0].id] || {}) : (serverPermissions.__global__ || {});
       body.serverPermissions = guilds.length ? serverPermissions : {};
 
-      const r = await fetch(`/api/admin/users/${encodeURIComponent(u.username)}`, {
+      const r = await fetch(API_BASE + `/api/admin/users/${encodeURIComponent(u.username)}`, {
         method: "PUT", headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body)
       });
@@ -2858,7 +2935,7 @@
       if (password.length < 6) return toast("Temporary password must be at least 6 characters.");
       if (!confirm(`Reset "${u.username}" password and require a change at next login?`)) return;
 
-      const r = await fetch(`/api/admin/users/${encodeURIComponent(u.username)}`, {
+      const r = await fetch(API_BASE + `/api/admin/users/${encodeURIComponent(u.username)}`, {
         method: "PUT", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ guildId: SELECTED_GUILD_ID, password, mustChangePassword: true })
       });
@@ -2877,7 +2954,7 @@
       if (u.username === selfName) return toast("Use Change Password in the header for your own account.");
       if (!confirm(`Force "${u.username}" to set a new password at their next login? Their current sessions will be signed out.`)) return;
 
-      const r = await fetch(`/api/admin/users/${encodeURIComponent(u.username)}`, {
+      const r = await fetch(API_BASE + `/api/admin/users/${encodeURIComponent(u.username)}`, {
         method: "PUT", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ guildId: SELECTED_GUILD_ID, mustChangePassword: true })
       });
@@ -2894,7 +2971,7 @@
       const selfName = (STATE.me && STATE.me.username) || "";
       if (u.username === selfName) return toast("You cannot delete your own account.");
       if (!confirm(`Delete user "${u.username}"?`)) return;
-      const r = await fetch(`/api/admin/users/${encodeURIComponent(u.username)}?guildId=${encodeURIComponent(SELECTED_GUILD_ID)}`, { method: "DELETE" });
+      const r = await fetch(API_BASE + `/api/admin/users/${encodeURIComponent(u.username)}?guildId=${encodeURIComponent(SELECTED_GUILD_ID)}`, { method: "DELETE" });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) return toast(d.error || "Failed");
       toast("User deleted.");
@@ -2943,12 +3020,18 @@
           top10ChannelId: document.getElementById("cTop10Ch").value,
           top1RoleId: document.getElementById("cTop1Role").value,
           top10RoleId: document.getElementById("cTop10Role").value,
-          requireUserTokenOnLink: document.getElementById("cReqToken").value === "true"
+          requireUserTokenOnLink: document.getElementById("cReqToken").value === "true",
+          alumniRoleId: document.getElementById("cAlumniRole").value,
+          alumniFieldName: document.getElementById("cAlumniField").value.trim() || "Academic Year",
+          alumniFieldValue: document.getElementById("cAlumniValue").value.trim() || "Alumni",
+          removeAlumniRoleOnUnlink: document.getElementById("cRemoveAlumni").value === "true"
         },
         toolSync: {
           ...c.toolSync,
           enabled: document.getElementById("tsEnabled").value === "true",
           forumChannelId: document.getElementById("tsForumCh").value,
+          submitRateLimitMax: Math.max(1, Number(document.getElementById("tsSubmitMax").value || 30)),
+          submitRateLimitWindowMinutes: Math.max(1, Number(document.getElementById("tsSubmitWindow").value || 5)),
           ctfdPageRoute: document.getElementById("tsRoute").value,
           ctfdPageTitle: document.getElementById("tsTitle").value,
           addToolPageRoute: document.getElementById("tsAddRoute").value,
@@ -3034,7 +3117,7 @@
         }
       };
 
-      const r = await fetch("/api/config", {
+      const r = await fetch(API_BASE + "/api/config", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
@@ -3047,7 +3130,7 @@
 
     async function postAction(url, body) {
       if (IS_PREVIEW) return toast("Preview mode: deploy to public/index.html to run live actions.");
-      const r = await fetch(url, {
+      const r = await fetch(API_BASE + url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ guildId: SELECTED_GUILD_ID, ...(body || {}) })
@@ -3069,7 +3152,7 @@
       if (status) status.textContent = 'Loading tools...';
       if (list) list.innerHTML = '';
       try {
-        const r = await fetch(`/api/tools/list?guildId=${encodeURIComponent(SELECTED_GUILD_ID || '')}`);
+        const r = await fetch(API_BASE + `/api/tools/list?guildId=${encodeURIComponent(SELECTED_GUILD_ID || '')}`);
         const d = await r.json();
         if (!r.ok) throw new Error(d.error || 'Failed to load tools');
         TOOL_MANAGER_DATA = d;
@@ -3218,7 +3301,7 @@
       if (!sel.any) return toast('Select at least one place to remove from.');
       if (!confirm(`Remove "${title}" from the selected location(s)?`)) return;
       try {
-        const r = await fetch('/api/tools/delete', {
+        const r = await fetch(API_BASE + '/api/tools/delete', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -3247,7 +3330,7 @@
       const catCbs = [...document.querySelectorAll(`.${id}_catcb:checked`)];
       const categories = catCbs.map(cb => cb.value.trim()).filter(Boolean);
       try {
-        const r = await fetch('/api/tools/update', {
+        const r = await fetch(API_BASE + '/api/tools/update', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
