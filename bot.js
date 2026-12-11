@@ -1816,6 +1816,7 @@ async function runCtfdSync() {
     let updatedNicknames = 0;
     let skippedOwners = 0;
     for (const guild of client.guilds.cache.values()) {
+      await guild.roles.fetch().catch(() => {});
       for (const [discordId, link] of Object.entries(ctfdLinks)) {
         const member = await guild.members.fetch(discordId).catch(() => null);
         if (!member) continue;
@@ -1925,6 +1926,7 @@ async function runLeaderboardRoleSync() {
     }
 
     for (const guild of client.guilds.cache.values()) {
+      await guild.roles.fetch().catch(() => {});
       await guild.members.fetch().catch(() => {});
       for (const member of guild.members.cache.values()) {
         if (member.user.bot) continue;
