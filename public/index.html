@@ -235,6 +235,24 @@
       <button class="btn" style="width:100%;" onclick="login()">Sign In</button>
     </div>
 
+    <div id="changePassView" class="card hidden" style="max-width:420px;margin:60px auto;">
+      <h2 style="margin-top:0;color:var(--gold);">Password Change Required</h2>
+      <p style="color:var(--muted);font-size:0.86rem;">Your account requires a new password before continuing.</p>
+      <div style="margin-bottom:12px;">
+        <label>Current Password</label>
+        <input id="cpCurrent" type="password" placeholder="••••••••" />
+      </div>
+      <div style="margin-bottom:12px;">
+        <label>New Password (min 6)</label>
+        <input id="cpNew" type="password" placeholder="••••••••" />
+      </div>
+      <div style="margin-bottom:16px;">
+        <label>Confirm New Password</label>
+        <input id="cpConfirm" type="password" placeholder="••••••••" />
+      </div>
+      <button class="btn" style="width:100%;" onclick="changePassword()">Set New Password</button>
+    </div>
+
     <!-- Server Select View -->
     <div id="serverSelectView" class="hidden" style="max-width:760px;margin:40px auto;">
       <div class="card">
@@ -682,9 +700,51 @@
             </p>
             <div class="row" style="margin-bottom:12px;">
               <button class="btn btn-sec" onclick="loadTriggers()">Refresh</button>
-              <button class="btn" onclick="addTrigger()">+ Add Trigger</button>
+              <button class="btn" onclick="showTriggerForm()">+ Add Trigger</button>
               <span id="triggerStatus" class="status-bar"></span>
             </div>
+
+            <div id="triggerForm" class="hidden" style="border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:12px;background:var(--bg-elevated);">
+              <h3 id="triggerFormTitle" style="margin-top:0;font-size:1rem;">Add Trigger</h3>
+              <input type="hidden" id="trigId" />
+              <div class="grid" style="gap:8px;">
+                <div>
+                  <label>Name</label>
+                  <input id="trigName" type="text" placeholder="Trigger name" />
+                </div>
+                <div>
+                  <label>Trigger type</label>
+                  <select id="trigType">
+                    <option value="verified">verified</option>
+                    <option value="member_join">member_join</option>
+                    <option value="role_added">role_added</option>
+                    <option value="ctfd_linked">ctfd_linked</option>
+                    <option value="ctfd_max_points">ctfd_max_points</option>
+                  </select>
+                </div>
+                <div id="trigRoleWrap">
+                  <label>Role ID (for role_added)</label>
+                  <input id="trigRole" type="text" placeholder="Role ID" />
+                </div>
+                <div>
+                  <label>Enabled</label>
+                  <select id="trigEnabled">
+                    <option value="true">Enabled</option>
+                    <option value="false">Disabled</option>
+                  </select>
+                </div>
+              </div>
+              <div style="margin-top:10px;">
+                <label>Actions</label>
+                <div id="trigActions"></div>
+                <button class="btn btn-sec btn-sm" style="margin-top:6px;" onclick="addTriggerAction()">+ Add Action</button>
+              </div>
+              <div class="row" style="margin-top:12px;gap:8px;">
+                <button class="btn btn-sm" onclick="saveTriggerForm()">Save Trigger</button>
+                <button class="btn btn-sec btn-sm" onclick="hideTriggerForm()">Cancel</button>
+              </div>
+            </div>
+
             <div id="triggerList"></div>
           </div>
         </div>
@@ -1119,6 +1179,27 @@
       });
       const d = await r.json();
       if (!r.ok) return toast(d.error || "Login failed");
+      if (d.mustChangePassword) {
+        document.getElementById("loginView").classList.add("hidden");
+        document.getElementById("changePassView").classList.remove("hidden");
+        return;
+      }
+      loadState();
+    }
+
+    async function changePassword() {
+      const currentPassword = document.getElementById("cpCurrent").value;
+      const newPassword = document.getElementById("cpNew").value;
+      const confirm = document.getElementById("cpConfirm").value;
+      if (newPassword !== confirm) return toast("Passwords do not match.");
+      const r = await fetch("/api/change-password", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ currentPassword, newPassword })
+      });
+      const d = await r.json();
+      if (!r.ok) return toast(d.error || "Failed");
+      toast("Password updated. Signing in...");
+      document.getElementById("changePassView").classList.add("hidden");
       loadState();
     }
 
@@ -1811,6 +1892,7 @@
               <strong>${escapeHtml(u.username)}</strong>
               <span class="badge">${u.isOwner ? "Owner (Full Access)" : "Admin"}</span>
               ${!u.enabled ? '<span class="badge" style="background:var(--danger);">Disabled</span>' : ""}
+              ${u.mustChangePassword ? '<span class="badge" style="background:var(--gold);color:#000;">Must change password</span>' : ""}
             </div>
             <div class="row">
               ${!u.isOwner ? `
@@ -1818,6 +1900,9 @@
                   <input type="checkbox" id="uEnabled_${idx}" ${u.enabled ? "checked" : ""} /> Enabled
                 </label>
               ` : ""}
+              <label class="check-item" style="padding:4px 8px;">
+                <input type="checkbox" id="uForceReset_${idx}" ${u.mustChangePassword ? "checked" : ""} /> Force password reset on next login
+              </label>
             </div>
           </div>
           ${!u.isOwner ? `
@@ -1861,6 +1946,8 @@
       const password = document.getElementById(`uPass_${idx}`).value;
       const body = {};
       if (password) body.password = password;
+      const forceCb = document.getElementById(`uForceReset_${idx}`);
+      if (forceCb) body.forcePasswordReset = forceCb.checked;
       if (!isOwner) {
         body.enabled = document.getElementById(`uEnabled_${idx}`).checked;
         const serverPermissions = readServerPerms(`uPerms_${idx}`);
@@ -2275,40 +2362,84 @@
         </div>
       `).join('');
     }
-    function addTrigger() {
-      const name = prompt('Trigger name:');
-      if (!name) return;
-      const trigger = prompt('Trigger type (verified, member_join, role_added, ctfd_linked, ctfd_max_points):', 'verified');
-      const conditionRoleId = trigger === 'role_added' ? (prompt('Role ID that triggers this (optional):') || '') : '';
-      const actions = [];
-      while (confirm('Add an action?')) {
-        const type = prompt('Action type (dm or channel):', 'dm');
-        const message = prompt('Message (use {user} for mention):');
-        if (!message) continue;
-        const action = { type: type === 'channel' ? 'channel' : 'dm', message, mentionUser: true };
-        if (action.type === 'channel') action.channelId = prompt('Channel ID:') || '';
-        actions.push(action);
-      }
-      if (!actions.length) return toast('No actions added.');
-      const trig = { id: 'trig_' + Date.now(), name, enabled: true, trigger, conditionRoleId, actions };
-      TRIGGERS.push(trig);
-      saveTriggers();
+    let TRIGGER_FORM_ACTIONS = [];
+
+    function showTriggerForm(existing) {
+      const form = document.getElementById('triggerForm');
+      form.classList.remove('hidden');
+      document.getElementById('triggerFormTitle').textContent = existing ? 'Edit Trigger' : 'Add Trigger';
+      document.getElementById('trigId').value = existing ? existing.id : ('trig_' + Date.now());
+      document.getElementById('trigName').value = existing ? existing.name : '';
+      document.getElementById('trigType').value = existing ? existing.trigger : 'verified';
+      document.getElementById('trigRole').value = existing ? (existing.conditionRoleId || '') : '';
+      document.getElementById('trigEnabled').value = existing ? String(existing.enabled !== false) : 'true';
+      TRIGGER_FORM_ACTIONS = existing ? (existing.actions || []).map(a => ({...a})) : [];
+      renderTriggerActions();
     }
+
+    function hideTriggerForm() {
+      document.getElementById('triggerForm').classList.add('hidden');
+      TRIGGER_FORM_ACTIONS = [];
+    }
+
+    function renderTriggerActions() {
+      const wrap = document.getElementById('trigActions');
+      if (!TRIGGER_FORM_ACTIONS.length) { wrap.innerHTML = '<p style="color:var(--muted);font-size:0.82rem;">No actions yet.</p>'; return; }
+      wrap.innerHTML = TRIGGER_FORM_ACTIONS.map((a, i) => `
+        <div class="sub-box" style="margin-bottom:8px;padding:8px;">
+          <div class="grid" style="gap:6px;">
+            <div>
+              <label>Type</label>
+              <select onchange="TRIGGER_FORM_ACTIONS[${i}].type=this.value; renderTriggerActions();">
+                <option value="dm" ${a.type==='dm'?'selected':''}>dm</option>
+                <option value="channel" ${a.type==='channel'?'selected':''}>channel</option>
+              </select>
+            </div>
+            ${a.type === 'channel' ? `<div><label>Channel ID</label><input type="text" value="${escapeHtml(a.channelId||'')}" onchange="TRIGGER_FORM_ACTIONS[${i}].channelId=this.value" /></div>` : ''}
+            <div style="grid-column:1/-1;">
+              <label>Message (use {user})</label>
+              <textarea onchange="TRIGGER_FORM_ACTIONS[${i}].message=this.value">${escapeHtml(a.message||'')}</textarea>
+            </div>
+            ${a.type === 'channel' ? `<div><label><input type="checkbox" ${a.mentionUser!==false?'checked':''} onchange="TRIGGER_FORM_ACTIONS[${i}].mentionUser=this.checked" /> Mention user</label></div>` : ''}
+          </div>
+          <button class="btn btn-danger btn-sm" style="margin-top:6px;" onclick="TRIGGER_FORM_ACTIONS.splice(${i},1); renderTriggerActions();">Remove action</button>
+        </div>
+      `).join('');
+    }
+
+    function addTriggerAction() {
+      TRIGGER_FORM_ACTIONS.push({ type: 'dm', message: '', mentionUser: true });
+      renderTriggerActions();
+    }
+
+    async function saveTriggerForm() {
+      const id = document.getElementById('trigId').value || ('trig_' + Date.now());
+      const name = document.getElementById('trigName').value.trim();
+      if (!name) return toast('Name is required.');
+      const trigger = document.getElementById('trigType').value;
+      const conditionRoleId = document.getElementById('trigRole').value.trim();
+      const enabled = document.getElementById('trigEnabled').value === 'true';
+      if (!TRIGGER_FORM_ACTIONS.length) return toast('Add at least one action.');
+      for (const a of TRIGGER_FORM_ACTIONS) { if (!a.message || !a.message.trim()) return toast('Action message required.'); }
+      const trig = { id, name, enabled, trigger, conditionRoleId, actions: TRIGGER_FORM_ACTIONS };
+      const idx = TRIGGERS.findIndex(t => t.id === id);
+      if (idx >= 0) TRIGGERS[idx] = trig; else TRIGGERS.push(trig);
+      await saveTriggers();
+      hideTriggerForm();
+    }
+
     function editTrigger(i) {
       const t = TRIGGERS[i];
       if (!t) return;
-      const name = prompt('Name:', t.name);
-      if (name === null) return;
-      t.name = name || t.name;
-      const enabled = confirm('Enabled? (OK=yes)');
-      t.enabled = enabled;
-      saveTriggers();
+      showTriggerForm(t);
     }
+
     async function deleteTrigger(id) {
       if (!confirm('Delete this trigger?')) return;
       TRIGGERS = TRIGGERS.filter(t => t.id !== id);
       await saveTriggers();
     }
+
     async function saveTriggers() {
       try {
         const r = await fetch('/api/triggers', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ triggers: TRIGGERS }) });
@@ -2319,6 +2450,8 @@
         toast('Triggers saved.');
       } catch (err) { toast(err.message || 'Save failed'); }
     }
+
+
     // auto-load when triggers tab opened
     const _origShowTab = showTab;
     showTab = function(name, btn) {

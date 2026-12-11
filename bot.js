@@ -646,6 +646,16 @@ function requireAuth(req, res, next) {
   const user = getAuthenticatedUser(req);
   if (!user) return res.status(401).json({ error: "Authentication required." });
   req.user = user;
+  const cookies = parseCookies(req);
+  const token = cookies.u1819_sid;
+  const session = token ? sessions.get(token) : null;
+  if (session && session.mustChangePassword) {
+    const allowed = ["/api/change-password", "/api/logout", "/api/me", "/api/state"];
+    const p = req.path || req.url.split("?")[0];
+    if (!allowed.includes(p)) {
+      return res.status(403).json({ error: "Password change required.", mustChangePassword: true });
+    }
+  }
   next();
 }
 
@@ -1938,7 +1948,10 @@ async function registerSlashCommands() {
       .addStringOption((opt) => opt.setName("text").setDescription("Message to send").setRequired(true)),
     new SlashCommandBuilder()
       .setName("awardtop1")
-      .setDescription("Award the #1 player role + announce (Admin only)")
+      .setDescription("Award the #1 player role + announce (Admin only)"),
+    new SlashCommandBuilder()
+      .setName("testbot")
+      .setDescription("Run a deep self-check and print a report (Admin only)")
   ];
 
   for (const c of botConfig.customCommands || []) {
@@ -2355,6 +2368,110 @@ client.on(Events.InteractionCreate, async (interaction) => {
         } catch (err) {
           return interaction.editReply(`Error: ${err.message}`);
         }
+      }
+
+
+      if (name === "testbot") {
+        if (
+          !interaction.member.permissions.has(PermissionFlagsBits.Administrator) &&
+          !interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)
+        ) {
+          return interaction.reply({ content: "Admin only.", ephemeral: true });
+        }
+        await interaction.deferReply({ ephemeral: true });
+        const lines = [];
+        const add = (s) => lines.push(s);
+        add("=== Unit 1819 Bot Self-Check Report ===");
+        add(`Generated: ${new Date().toISOString()}`);
+        add(`Node: ${process.version} | Platform: ${process.platform} ${process.arch}`);
+        add(`Uptime: ${Math.round(process.uptime())}s`);
+        const mem = process.memoryUsage();
+        add(`Memory: RSS ${Math.round(mem.rss/1024/1024)}MB, Heap ${Math.round(mem.heapUsed/1024/1024)}/${Math.round(mem.heapTotal/1024/1024)}MB`);
+        add("");
+        add("--- Discord ---");
+        add(`Logged in: ${client.isReady() ? "YES" : "NO"}`);
+        add(`Bot tag: ${client.user ? client.user.tag : "n/a"}`);
+        add(`Guilds: ${client.guilds.cache.size}`);
+        add(`Channels (cached): ${client.channels.cache.size}`);
+        add(`Users (cached): ${client.users.cache.size}`);
+        add(`WS ping: ${client.ws.ping}ms`);
+        add(`Intents: Guilds, GuildMembers, GuildMessages, MessageContent, DirectMessages, Reactions, Moderation`);
+        add("");
+        add("--- Config ---");
+        add(`Prefix: ${botConfig.prefix || "n/a"}`);
+        add(`CTFd enabled: ${Boolean(botConfig.ctfd?.enabled)}`);
+        add(`CTFd base URL: ${botConfig.ctfd?.baseUrl || "(not set)"}`);
+        add(`CTFd API token: ${botConfig.ctfd?.apiToken ? "SET" : "MISSING"}`);
+        add(`Tools sync enabled: ${botConfig.toolSync?.enabled !== false}`);
+        add(`Tools publicBotUrl: ${botConfig.toolSync?.publicBotUrl || "(not set)"}`);
+        add(`Tools forum channel: ${botConfig.toolSync?.forumChannelId || "(default)"}`);
+        add(`Welcome channel: ${botConfig.welcomeChannelId || "(not set)"}`);
+        add(`Announce channel: ${botConfig.announceChannelId || "(not set)"}`);
+        add(`Mod log channel: ${botConfig.modLogChannelId || "(not set)"}`);
+        add(`Auto-mod enabled: ${Boolean(botConfig.autoMod?.enabled)}`);
+        add(`Tickets enabled: ${Boolean(botConfig.tickets?.enabled)}`);
+        add(`Verification enabled: ${Boolean(botConfig.verification?.enabled)}`);
+        add(`Custom commands: ${(botConfig.customCommands || []).length}`);
+        add(`Role rules: ${(botConfig.roleRules || []).length}`);
+        add(`Trigger rules: ${triggerRules.length}`);
+        add("");
+        add("--- Files ---");
+        const fs = require("fs");
+        const checkFile = (f) => fs.existsSync(path.join(__dirname, f)) ? "OK" : "MISSING";
+        add(`config.json: ${checkFile("config.json")}`);
+        add(`users.json: ${checkFile("users.json")} (${users.length} users)`);
+        add(`triggerRules.json: ${checkFile("triggerRules.json")}`);
+        add(`auditLogs.json: ${checkFile("auditLogs.json")} (${auditLogs.length} entries)`);
+        add(`tickets.json: ${checkFile("tickets.json")}`);
+        add(`links.json: ${checkFile("links.json")}`);
+        add(`userPrefs.json: ${checkFile("userPrefs.json")}`);
+        add(`public/index.html: ${checkFile("public/index.html")}`);
+        add(`tools.html: ${checkFile("tools.html")}`);
+        add(`submit_tool.html: ${checkFile("submit_tool.html")}`);
+        add("");
+        add("--- Environment ---");
+        add(`DISCORD_TOKEN: ${process.env.DISCORD_TOKEN ? "SET" : "MISSING"}`);
+        add(`CONSOLE_PORT: ${process.env.CONSOLE_PORT || "3080 (default)"}`);
+        add(`ADMIN_USER: ${process.env.ADMIN_USER || "admin (default)"}`);
+        add(`ADMIN_PASS: ${process.env.ADMIN_PASS ? "SET" : "MISSING (default used)"}`);
+        add(`Sessions active: ${sessions.size}`);
+        add("");
+        add("--- CTFd Connectivity ---");
+        try {
+          if (botConfig.ctfd?.enabled && botConfig.ctfd?.baseUrl && botConfig.ctfd?.apiToken) {
+            const r = await ctfdRequest("/api/v1/config", "GET").catch((e) => { throw e; });
+            add(`CTFd reachable: YES (name: ${r?.data?.ctf_name || "unknown"})`);
+          } else {
+            add("CTFd: not configured or disabled");
+          }
+        } catch (e) {
+          add(`CTFd reachable: NO (${e.message})`);
+        }
+        add("");
+        add("--- Tools Sync ---");
+        try {
+          const forums = getToolRepoForums();
+          add(`Tool repo forums found: ${forums.length}`);
+          for (const f of forums) add(`  - ${f.guildName} / #${f.channelName} (${f.channelId})`);
+        } catch (e) {
+          add(`Tool repo forums: error (${e.message})`);
+        }
+        add("");
+        add("--- Permissions ---");
+        add(`ALL_PERMISSIONS: ${ALL_PERMISSIONS.join(", ")}`);
+        add("");
+        add("=== End of Report ===");
+
+        const report = lines.join("\n");
+        // send in chunks (Discord 2000 char limit)
+        const chunkSize = 1900;
+        const chunks = [];
+        for (let i = 0; i < report.length; i += chunkSize) chunks.push(report.slice(i, i + chunkSize));
+        await interaction.editReply({ content: "```\n" + chunks[0] + "\n```" });
+        for (let i = 1; i < chunks.length; i++) {
+          await interaction.followUp({ content: "```\n" + chunks[i] + "\n```", ephemeral: true });
+        }
+        return;
       }
 
       if (name === "customize") {
@@ -3569,13 +3686,37 @@ app.post("/api/login", (req, res) => {
   const token = crypto.randomBytes(32).toString("hex");
   sessions.set(token, {
     username: user.username,
-    expiresAt: Date.now() + SESSION_TTL_MS
+    expiresAt: Date.now() + SESSION_TTL_MS,
+    mustChangePassword: Boolean(user.mustChangePassword)
   });
 
   res.setHeader(
     "Set-Cookie",
     `u1819_sid=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${SESSION_TTL_MS / 1000}`
   );
+  res.json({ ok: true, mustChangePassword: Boolean(user.mustChangePassword) });
+});
+
+app.post("/api/change-password", requireAuth, (req, res) => {
+  const user = req.user;
+  const currentPassword = String(req.body?.currentPassword || "");
+  const newPassword = String(req.body?.newPassword || "");
+  if (newPassword.length < 6) {
+    return res.status(400).json({ error: "New password must be at least 6 characters." });
+  }
+  if (!user.mustChangePassword) {
+    if (!verifyPassword(currentPassword, user.passwordHash)) {
+      return res.status(401).json({ error: "Current password is incorrect." });
+    }
+  }
+  user.passwordHash = hashPassword(newPassword);
+  user.mustChangePassword = false;
+  const cookies = parseCookies(req);
+  const token = cookies.u1819_sid;
+  const session = token ? sessions.get(token) : null;
+  if (session) session.mustChangePassword = false;
+  writeJsonSafe(USERS_PATH, users);
+  addAuditLog("USER", user.username, "Changed own password");
   res.json({ ok: true });
 });
 
@@ -4122,6 +4263,7 @@ app.post("/api/admin/users", requireAuth, requirePerm("manageUsers"), (req, res)
     passwordHash: hashPassword(password),
     isOwner: false,
     enabled: true,
+    mustChangePassword: Boolean(req.body?.forcePasswordReset),
     permissions: sanitizePermissions(req.body?.permissions, false),
     serverPermissions: sanitizeServerPermissions(req.body?.serverPermissions)
   });
@@ -4143,6 +4285,13 @@ app.put("/api/admin/users/:username", requireAuth, requirePerm("manageUsers"), (
       return res.status(400).json({ error: "New password must be at least 6 characters." });
     }
     target.passwordHash = hashPassword(req.body.password);
+  }
+  if (typeof req.body?.forcePasswordReset === "boolean") {
+    target.mustChangePassword = req.body.forcePasswordReset;
+  }
+  if (req.body?.forcePasswordReset === true && !(typeof req.body?.password === "string" && req.body.password.length > 0)) {
+    // force reset without setting password: keep current hash but flag
+    target.mustChangePassword = true;
   }
 
   if (!target.isOwner) {
