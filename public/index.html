@@ -1911,7 +1911,8 @@
               ${renderServerPermBlocks(`uPerms_${idx}`, u.permissions || {}, u.serverPermissions || {})}
             </div>
           ` : `<p style="color:var(--muted);font-size:0.84rem;margin:6px 0 0;">Owner has full access to all servers.</p>`}
-          <div class="row" style="margin-top:10px;">
+          <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px;">
+            <input id="uName_${idx}" type="text" value="${escapeHtml(u.username)}" placeholder="Username" style="width:160px;" />
             <input id="uPass_${idx}" type="password" placeholder="New password (optional)" style="width:220px;" />
             <button class="btn btn-sm" onclick="updateAdminUser('${escapeHtml(u.username)}', ${idx}, ${Boolean(u.isOwner)})">Save User</button>
             ${!u.isOwner ? `<button class="btn btn-danger btn-sm" onclick="deleteAdminUser('${escapeHtml(u.username)}')">Delete</button>` : ""}
@@ -1944,7 +1945,9 @@
     async function updateAdminUser(username, idx, isOwner) {
       if (IS_PREVIEW) return toast("Preview mode.");
       const password = document.getElementById(`uPass_${idx}`).value;
+      const newName = document.getElementById(`uName_${idx}`).value.trim();
       const body = {};
+      if (newName && newName !== username) body.newUsername = newName;
       if (password) body.password = password;
       const forceCb = document.getElementById(`uForceReset_${idx}`);
       if (forceCb) body.forcePasswordReset = forceCb.checked;
