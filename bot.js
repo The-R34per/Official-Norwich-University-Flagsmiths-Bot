@@ -32,6 +32,7 @@ const PREFS_PATH = path.join(__dirname, "userPrefs.json");
 const TICKETS_PATH = path.join(__dirname, "tickets.json");
 const AUDIT_PATH = path.join(__dirname, "auditLogs.json");
 const TRIGGERS_PATH = path.join(__dirname, "triggerRules.json");
+const POSTED_WRITEUPS_PATH = path.join(__dirname, "postedWriteups.json");
 const PORT = Number(process.env.CONSOLE_PORT || 3080);
 
 const ALL_PERMISSIONS = [
@@ -127,6 +128,8 @@ const DEFAULT_CONFIG = {
     syncNicknames: true,
     top10ChannelId: "",
     top10MessageId: "",
+    writeupChannelId: "",
+    writeupApiUrl: "",
     top1RoleId: "",
     top10RoleId: "",
     testbotReportChannelId: "",
@@ -474,6 +477,8 @@ function loadConfig() {
     ctfd: {
       ...DEFAULT_CONFIG.ctfd,
       ...(raw.ctfd || {}),
+      writeupChannelId: String(raw.ctfd?.writeupChannelId || "").trim(),
+      writeupApiUrl: String(raw.ctfd?.writeupApiUrl || "").trim(),
       leaderboardRoleSyncEnabled: raw.ctfd?.leaderboardRoleSyncEnabled !== false,
       leaderboardRoleSyncIntervalMinutes: Math.max(1, Number(raw.ctfd?.leaderboardRoleSyncIntervalMinutes || 5)),
       testbotReportChannelId: String(raw.ctfd?.testbotReportChannelId || "").trim()
@@ -535,8 +540,13 @@ let auditLogs = readJsonSafe(AUDIT_PATH, []);
 if (!Array.isArray(auditLogs)) auditLogs = [];
 let triggerRules = readJsonSafe(TRIGGERS_PATH, []);
 if (!Array.isArray(triggerRules)) triggerRules = [];
+let postedWriteups = readJsonSafe(POSTED_WRITEUPS_PATH, []);
+if (!Array.isArray(postedWriteups)) postedWriteups = [];
+const lastWriteupFetch = new Set(postedWriteups.map(String));
 
 const sessions = new Map();
+const dmRelay = new Map(); // userId -> adminId (for forwarding DM replies)
+const dmRelayReverse = new Map(); // adminId -> userId
 const SESSION_TTL_MS = 1000 * 60 * 60 * 12;
 const activeCaptchas = new Map();
 const privateResponses = new Map();
@@ -1761,6 +1771,8 @@ async function runCtfdSync() {
     const scoreboardPayload = await ctfdFetch("/api/v1/scoreboard");
     const standings = Array.isArray(scoreboardPayload?.data) ? scoreboardPayload.data : [];
     const top10 = standings.slice(0, 10);
+    console.log("[CTFD_SYNC] Scoreboard top1:", top10.length ? `${top10[0].name} (account_id=${top10[0].account_id}, score=${top10[0].score})` : "empty");
+    console.log("[CTFD_SYNC] Total standings:", standings.length, "linked users:", Object.keys(ctfdLinks).length);
 
     let maxPoints = 0;
     const challengesPayload = await ctfdFetch("/api/v1/challenges").catch(() => null);
@@ -1816,11 +1828,16 @@ async function runCtfdSync() {
     let updatedNicknames = 0;
     let skippedOwners = 0;
     for (const guild of client.guilds.cache.values()) {
-      await guild.roles.fetch().catch(() => {});
+      await guild.roles.fetch().catch((e) => console.error("[CTFD_SYNC] Failed to fetch roles for", guild.name, ":", e.message));
+      console.log(`[CTFD_SYNC] Guild "${guild.name}" (${guild.id}) - bot's highest role: ${guild.members.me.roles.highest.name} (pos ${guild.members.me.roles.highest.position})`);
+      console.log(`[CTFD_SYNC] Config top1RoleId="${cfg.top1RoleId}" top10RoleId="${cfg.top10RoleId}"`);
+      console.log(`[CTFD_SYNC] Available roles:`, guild.roles.cache.map((r) => `${r.name}(${r.id})`).join(", "));
       for (const [discordId, link] of Object.entries(ctfdLinks)) {
         const member = await guild.members.fetch(discordId).catch(() => null);
-        if (!member) continue;
-
+        if (!member) {
+          console.log(`[CTFD_SYNC] Linked user ${discordId} (${link.ctfdName}) not found in guild ${guild.name}`);
+          continue;
+        }
         let entry = null;
         if (cfg.mode === "teams") {
           if (link.ctfdTeamId) entry = byId.get(String(link.ctfdTeamId));
@@ -1828,8 +1845,9 @@ async function runCtfdSync() {
         } else {
           if (link.ctfdId) entry = byId.get(String(link.ctfdId));
           if (!entry && link.ctfdName) entry = byName.get(String(link.ctfdName).toLowerCase());
+          if (!entry) console.log(`[CTFD_SYNC] No scoreboard entry found for ${link.ctfdName} (ctfdId=${link.ctfdId})`);
         }
-
+        console.log(`[CTFD_SYNC] Processing linked user ${member.user.tag} (ctfdId=${link.ctfdId}, accountKey=${entry ? entry.account_id : "NO ENTRY"})`);
         const displayName =
           cfg.mode === "teams"
             ? (entry?.name || link.ctfdTeamName || link.ctfdName)
@@ -1862,7 +1880,7 @@ async function runCtfdSync() {
         if (cfg.top1RoleId) {
           const top1Role = guild.roles.cache.get(cfg.top1RoleId);
           if (!top1Role) {
-            console.error(`[CTFD_SYNC] Top1 role ${cfg.top1RoleId} not found in guild ${guild.name}`);
+            console.error(`[CTFD_SYNC] Top1 role ID "${cfg.top1RoleId}" not found in guild "${guild.name}". Make sure you saved the role in the dashboard and the role exists in this server.`);
           } else if (guild.members.me.roles.highest.position <= top1Role.position) {
             console.error(`[CTFD_SYNC] Bot role is not high enough to manage Top1 role (bot: ${guild.members.me.roles.highest.name}, top1: ${top1Role.name})`);
           } else if (accountKey && accountKey === top1Id) {
@@ -1876,7 +1894,7 @@ async function runCtfdSync() {
         if (cfg.top10RoleId) {
           const top10Role = guild.roles.cache.get(cfg.top10RoleId);
           if (!top10Role) {
-            console.error(`[CTFD_SYNC] Top10 role ${cfg.top10RoleId} not found in guild ${guild.name}`);
+            console.error(`[CTFD_SYNC] Top10 role ID "${cfg.top10RoleId}" not found in guild "${guild.name}". Make sure you saved the role in the dashboard and the role exists in this server.`);
           } else if (guild.members.me.roles.highest.position <= top10Role.position) {
             console.error(`[CTFD_SYNC] Bot role is not high enough to manage Top10 role (bot: ${guild.members.me.roles.highest.name}, top10: ${top10Role.name})`);
           } else if (accountKey && top10Ids.has(accountKey)) {
@@ -1926,8 +1944,10 @@ async function runLeaderboardRoleSync() {
     }
 
     for (const guild of client.guilds.cache.values()) {
-      await guild.roles.fetch().catch(() => {});
+      await guild.roles.fetch().catch((e) => console.error("[LEADERBOARD_ROLE_SYNC] Failed to fetch roles for", guild.name, ":", e.message));
       await guild.members.fetch().catch(() => {});
+      console.log(`[LEADERBOARD_ROLE_SYNC] Guild "${guild.name}" - Config top1RoleId="${cfg.top1RoleId}" top10RoleId="${cfg.top10RoleId}"`);
+      console.log(`[LEADERBOARD_ROLE_SYNC] Available roles:`, guild.roles.cache.map((r) => `${r.name}(${r.id})`).join(", "));
       for (const member of guild.members.cache.values()) {
         if (member.user.bot) continue;
         // find linked ctfd account
@@ -1946,7 +1966,7 @@ async function runLeaderboardRoleSync() {
         if (cfg.top1RoleId) {
           const role = guild.roles.cache.get(cfg.top1RoleId);
           if (!role) {
-            console.error("[LEADERBOARD_ROLE_SYNC] top1 role not found in guild:", cfg.top1RoleId);
+            console.error(`[LEADERBOARD_ROLE_SYNC] Top1 role ID "${cfg.top1RoleId}" not found in guild "${guild.name}". Save the role in the dashboard first.`);
           } else if (guild.members.me.roles.highest.position <= role.position) {
             console.error(`[LEADERBOARD_ROLE_SYNC] Bot role is not high enough to manage Top1 role (bot: ${guild.members.me.roles.highest.name}, top1: ${role.name}). Move the bot's role above the Top1 role in Discord.`);
           } else {
@@ -1962,7 +1982,7 @@ async function runLeaderboardRoleSync() {
         if (cfg.top10RoleId) {
           const role = guild.roles.cache.get(cfg.top10RoleId);
           if (!role) {
-            console.error("[LEADERBOARD_ROLE_SYNC] top10 role not found in guild:", cfg.top10RoleId);
+            console.error(`[LEADERBOARD_ROLE_SYNC] Top10 role ID "${cfg.top10RoleId}" not found in guild "${guild.name}". Save the role in the dashboard first.`);
           } else if (guild.members.me.roles.highest.position <= role.position) {
             console.error(`[LEADERBOARD_ROLE_SYNC] Bot role is not high enough to manage Top10 role (bot: ${guild.members.me.roles.highest.name}, top10: ${role.name}). Move the bot's role above the Top10 role in Discord.`);
           } else {
@@ -2084,7 +2104,15 @@ async function registerSlashCommands() {
     new SlashCommandBuilder()
       .setName("runtrigger")
       .setDescription("Manually fire trigger rules (Admin only)")
-      .addStringOption((opt) => opt.setName("name").setDescription("Trigger name (optional; fires all manual triggers if omitted)").setRequired(false))
+      .addStringOption((opt) => opt.setName("name").setDescription("Trigger name (optional; fires all manual triggers if omitted)").setRequired(false)),
+    new SlashCommandBuilder()
+      .setName("postwriteup")
+      .setDescription("Post a writeup to the writeup channel (Admin only)")
+      .addStringOption((opt) => opt.setName("title").setDescription("Writeup title").setRequired(true))
+      .addStringOption((opt) => opt.setName("content").setDescription("Writeup content (max 4000 chars)").setRequired(true)),
+    new SlashCommandBuilder()
+      .setName("endmessage")
+      .setDescription("End the anonymous DM relay session (Admin only)")
   ];
 
   for (const c of botConfig.customCommands || []) {
@@ -2444,7 +2472,17 @@ client.once(Events.ClientReady, async (readyClient) => {
   registerSlashCommands().catch((e) => console.error("[SLASH] Registration error:", e && e.message ? e.message : e));
   if (botConfig.ctfd.enabled) runCtfdSync().catch((e) => console.error("[CTFD] Sync error:", e && e.message ? e.message : e));
   console.log("[BOT] Startup tasks dispatched.");
-  scheduleAuditLogFetch();
+  scheduleWriteupPoll();
+  // Test writeups endpoint
+  if (botConfig.ctfd?.enabled && botConfig.ctfd?.baseUrl && botConfig.ctfd?.apiToken) {
+    ctfdRequest("/api/v1/writeups", "GET").then((p) => {
+      const count = Array.isArray(p?.data) ? p.data.length : "unknown";
+      console.log(`[WRITEUP] Writeups endpoint accessible. Found ${count} existing writeup(s).`);
+    }).catch((e) => {
+      console.error(`[WRITEUP] Writeups endpoint not accessible: ${e.message}`);
+      console.error("[WRITEUP] Make sure writeups are enabled in CTFd Admin and your API token has admin permissions.");
+    });
+  }  scheduleAuditLogFetch();
   } catch (e) { console.error("[READY HANDLER ERROR]", e); }
 });
 
@@ -2807,7 +2845,126 @@ function scheduleAuditLogFetch() {
   }, 60 * 1000);
 }
 
+async function fetchAndPostWriteups() {
+  if (!botConfig.ctfd?.enabled || !botConfig.ctfd?.baseUrl || !botConfig.ctfd?.apiToken) return;
+  const channelId = botConfig.ctfd?.writeupChannelId;
+  if (!channelId) return;
+  const channel = client.channels.cache.get(channelId) || await client.channels.fetch(channelId).catch(() => null);
+  if (!channel || !channel.isTextBased()) return;
 
+  // Determine the writeup API URL (custom or standard)
+  let writeupUrl = botConfig.ctfd?.writeupApiUrl;
+  if (!writeupUrl) {
+    writeupUrl = "/api/v1/writeups";
+  }
+
+  try {
+    let payload = null;
+    // If it's a full URL, fetch directly; otherwise use ctfdRequest
+    if (writeupUrl.startsWith("http://") || writeupUrl.startsWith("https://")) {
+      const res = await fetch(writeupUrl, {
+        headers: { "Authorization": `Token ${botConfig.ctfd.apiToken}`, "Content-Type": "application/json" }
+      });
+      if (!res.ok) {
+        console.error(`[WRITEUP] Custom URL returned ${res.status}: ${writeupUrl}`);
+        return;
+      }
+      payload = await res.json();
+    } else {
+      try {
+        payload = await ctfdRequest(writeupUrl, "GET");
+      } catch (e) {
+        console.error(`[WRITEUP] Failed to fetch writeups from ${writeupUrl}: ${e.message}`);
+        // Try standard endpoint as fallback
+        if (writeupUrl !== "/api/v1/writeups") {
+          try {
+            payload = await ctfdRequest("/api/v1/writeups", "GET");
+            console.log("[WRITEUP] Fell back to standard /api/v1/writeups endpoint.");
+          } catch (e2) {
+            console.error("[WRITEUP] Standard endpoint also failed:", e2.message);
+            return;
+          }
+        } else {
+          return;
+        }
+      }
+    }
+
+    // Normalize: support {data: [...]}, {writeups: [...]}, or direct array
+    let writeups = [];
+    if (Array.isArray(payload)) writeups = payload;
+    else if (Array.isArray(payload?.data)) writeups = payload.data;
+    else if (Array.isArray(payload?.writeups)) writeups = payload.writeups;
+    else if (Array.isArray(payload?.results)) writeups = payload.results;
+
+    console.log(`[WRITEUP] Fetched ${writeups.length} writeup(s) from ${writeupUrl}`);
+
+    for (const w of writeups) {
+      const wid = String(w.id || w.writeup_id || w._id || "");
+      if (!wid) continue;
+      if (lastWriteupFetch.has(wid)) continue;
+      lastWriteupFetch.add(wid);
+      postedWriteups.push(wid);
+      writeJsonSafe(POSTED_WRITEUPS_PATH, postedWriteups);
+
+      // Resolve challenge name
+      let challengeName = w.challenge_name || w.challenge || `Challenge #${w.challenge_id || w.challengeId || "?"}`;
+      if (!w.challenge_name && !w.challenge && (w.challenge_id || w.challengeId)) {
+        const cid = w.challenge_id || w.challengeId;
+        try {
+          const chPayload = await ctfdRequest(`/api/v1/challenges/${cid}`, "GET");
+          if (chPayload?.data?.name) challengeName = chPayload.data.name;
+        } catch {}
+      }
+
+      // Resolve author name
+      let authorName = w.username || w.user_name || w.author || "Unknown";
+      if (authorName === "Unknown" && (w.user_id || w.userId)) {
+        try {
+          const uPayload = await ctfdRequest(`/api/v1/users/${w.user_id || w.userId}`, "GET");
+          if (uPayload?.data?.name) authorName = uPayload.data.name;
+        } catch {}
+      } else if (authorName === "Unknown" && (w.team_id || w.teamId)) {
+        try {
+          const tPayload = await ctfdRequest(`/api/v1/teams/${w.team_id || w.teamId}`, "GET");
+          if (tPayload?.data?.name) authorName = tPayload.data.name;
+        } catch {}
+      }
+
+      const content = String(w.content || w.writeup || w.text || w.body || "").slice(0, 3500);
+      const embed = new EmbedBuilder()
+        .setTitle(`Writeup: ${challengeName}`)
+        .setDescription(content || "No content provided.")
+        .setColor("#c9a24b")
+        .setAuthor({ name: authorName })
+        .setFooter({ text: `Writeup ID: ${wid} - Unit 1819` })
+        .setTimestamp(w.created ? new Date(w.created) : (w.created_at ? new Date(w.created_at) : new Date()));
+
+      await channel.send({ embeds: [embed] }).catch((e) => {
+        console.error("[WRITEUP] Failed to post writeup:", e.message);
+      });
+      console.log(`[WRITEUP] Posted writeup ${wid} for challenge ${challengeName} by ${authorName}`);
+    }
+  } catch (e) {
+    console.error("[WRITEUP] Fetch error:", e.message);
+    if (e.message && e.message.includes("404")) {
+      console.error("[WRITEUP] The /api/v1/writeups endpoint returned 404. Writeups may not be enabled in CTFd. Go to CTFd Admin -> Config -> Account Settings -> Enable Writeups.");
+    }
+    if (e.message && e.message.includes("403")) {
+      console.error("[WRITEUP] The /api/v1/writeups endpoint returned 403. Your API token may not have admin permissions. Create an admin API token in CTFd.");
+    }
+  }
+}
+
+let writeupPollTimer = null;
+function scheduleWriteupPoll() {
+  if (writeupPollTimer) clearInterval(writeupPollTimer);
+  if (!botConfig.ctfd?.writeupChannelId) return;
+  writeupPollTimer = setInterval(() => {
+    if (botConfig.ctfd?.enabled) fetchAndPostWriteups().catch(() => {});
+  }, 2 * 60 * 1000);
+  if (botConfig.ctfd?.enabled) fetchAndPostWriteups().catch(() => {});
+}
 
 client.on(Events.InteractionCreate, async (interaction) => {
   try {
@@ -2896,7 +3053,10 @@ client.on(Events.InteractionCreate, async (interaction) => {
         await interaction.deferReply({ ephemeral: true });
         try {
           await target.send({ content: msgText });
-          return interaction.editReply(`✅ Anonymous message sent to <@${target.id}>.`);
+          // Set up DM relay: forward the user's replies back to this admin
+          dmRelay.set(target.id, interaction.user.id);
+          dmRelayReverse.set(interaction.user.id, target.id);
+          return interaction.editReply(`✅ Anonymous message sent to <@${target.id}>. Their replies will be forwarded to you via DM.`);
         } catch (err) {
           return interaction.editReply(`Could not DM <@${target.id}>: ${err.message}`);
         }
@@ -2950,6 +3110,54 @@ client.on(Events.InteractionCreate, async (interaction) => {
           )
         );
         return interaction.showModal(modal);
+      }
+
+      if (name === "postwriteup") {
+        if (
+          !interaction.member.permissions.has(PermissionFlagsBits.Administrator) &&
+          !interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)
+        ) {
+          return interaction.reply({ content: "Admin only.", ephemeral: true });
+        }
+        const title = interaction.options.getString("title", true);
+        const content = interaction.options.getString("content", true);
+        const chId = botConfig.ctfd?.writeupChannelId;
+        if (!chId) {
+          return interaction.reply({ content: "No writeup channel configured. Set it in the dashboard CTFd tab.", ephemeral: true });
+        }
+        await interaction.deferReply({ ephemeral: true });
+        try {
+          const ch = interaction.guild.channels.cache.get(chId) || await client.channels.fetch(chId).catch(() => null);
+          if (!ch || !ch.isTextBased()) {
+            return interaction.editReply("Writeup channel not found or not a text channel.");
+          }
+          const embed = new EmbedBuilder()
+            .setTitle(`📝 ${title}`)
+            .setDescription(content.slice(0, 4096))
+            .setColor("#c9a24b")
+            .setFooter({ text: `Posted by ${interaction.user.tag} • Unit 1819` })
+            .setTimestamp();
+          await ch.send({ embeds: [embed] });
+          return interaction.editReply(`✅ Writeup posted to <#${chId}>.`);
+        } catch (err) {
+          return interaction.editReply(`Failed to post writeup: ${err.message}`);
+        }
+      }
+
+      if (name === "endmessage") {
+        if (
+          !interaction.member.permissions.has(PermissionFlagsBits.Administrator) &&
+          !interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)
+        ) {
+          return interaction.reply({ content: "Admin only.", ephemeral: true });
+        }
+        const userId = dmRelayReverse.get(interaction.user.id);
+        if (userId) {
+          dmRelay.delete(userId);
+          dmRelayReverse.delete(interaction.user.id);
+          return interaction.reply({ content: `✅ DM relay ended.`, ephemeral: true });
+        }
+        return interaction.reply({ content: "No active DM relay session.", ephemeral: true });
       }
 
       if (name === "customize") {
@@ -3461,6 +3669,35 @@ client.on(Events.MessageCreate, async (message) => {
   if (message.author.bot) return;
 
   if (!message.guild) {
+    // --- DM Relay: forward replies between admin and target user ---
+    const authorId = message.author.id;
+    // If the author is a user being messaged, forward to admin
+    if (dmRelay.has(authorId)) {
+      const adminId = dmRelay.get(authorId);
+      try {
+        const admin = await client.users.fetch(adminId).catch(() => null);
+        if (admin) {
+          await admin.send({ content: `📩 **Reply from <@${authorId}>:**\n${message.content}` });
+        }
+      } catch (e) {
+        console.error("[DM_RELAY] Failed to forward to admin:", e.message);
+      }
+      return;
+    }
+    // If the author is an admin with an active relay, forward to the user
+    if (dmRelayReverse.has(authorId)) {
+      const userId = dmRelayReverse.get(authorId);
+      try {
+        const user = await client.users.fetch(userId).catch(() => null);
+        if (user) {
+          await user.send({ content: message.content });
+        }
+      } catch (e) {
+        console.error("[DM_RELAY] Failed to forward to user:", e.message);
+      }
+      return;
+    }
+
     const pending = activeCaptchas.get(message.author.id);
     if (!pending || pending.mode !== "dm") return;
 
@@ -4413,6 +4650,8 @@ app.post("/api/config", requireAuth, async (req, res) => {
       syncNicknames: Boolean(c.syncNicknames),
       top10ChannelId: String(c.top10ChannelId || "").trim(),
       top10MessageId: channelChanged ? "" : next.ctfd.top10MessageId,
+      writeupChannelId: String(c.writeupChannelId || "").trim(),
+      writeupApiUrl: String(c.writeupApiUrl || "").trim(),
       top1RoleId: String(c.top1RoleId || "").trim(),
       top10RoleId: String(c.top10RoleId || "").trim(),
       testbotReportChannelId: String(c.testbotReportChannelId || "").trim(),
@@ -4700,6 +4939,61 @@ app.post("/api/ctfd/sync-now", requireAuth, requirePerm("ctfd"), async (req, res
   const result = await runCtfdSync();
   if (!result.ok) return res.status(400).json(result);
   res.json(result);
+});
+
+// --- Writeup Receiver (webhook from custom CTFd pages) ---
+// Accepts POST from custom CTFd writeup pages and posts to Discord writeup channel.
+// No auth required (CTFd page can't easily send bot auth), but validates required fields.
+app.post("/api/writeups/receive", async (req, res) => {
+  try {
+    const body = req.body || {};
+    const challengeName = String(body.challenge_name || body.challenge || "").trim();
+    const challengeId = body.challenge_id || body.challengeId || null;
+    const username = String(body.username || body.user_name || body.author || "Unknown").trim();
+    const userId = body.user_id || body.userId || null;
+    const content = String(body.content || body.writeup || body.text || body.body || "").trim();
+
+    if (!content) {
+      return res.status(400).json({ error: "Writeup content is required." });
+    }
+    if (!challengeName && !challengeId) {
+      return res.status(400).json({ error: "Challenge name or ID is required." });
+    }
+
+    const channelId = botConfig.ctfd?.writeupChannelId;
+    if (!channelId) {
+      return res.status(400).json({ error: "No writeup channel configured on the bot." });
+    }
+    const channel = client.channels.cache.get(channelId) || await client.channels.fetch(channelId).catch(() => null);
+    if (!channel || !channel.isTextBased()) {
+      return res.status(404).json({ error: "Writeup channel not found." });
+    }
+
+    // Deduplication: use a hash of challenge + user + content prefix
+    const dedupKey = `webhook_${challengeId || challengeName}_${userId || username}_${content.slice(0, 50)}`;
+    if (lastWriteupFetch.has(dedupKey)) {
+      return res.json({ ok: true, message: "Already posted." });
+    }
+    lastWriteupFetch.add(dedupKey);
+    postedWriteups.push(dedupKey);
+    writeJsonSafe(POSTED_WRITEUPS_PATH, postedWriteups);
+
+    const title = challengeName ? `Writeup: ${challengeName}` : "Writeup";
+    const embed = new EmbedBuilder()
+      .setTitle(`📝 ${title}`)
+      .setDescription(content.slice(0, 4096))
+      .setColor("#c9a24b")
+      .setAuthor({ name: username })
+      .setFooter({ text: `Submitted via CTFd • Unit 1819` })
+      .setTimestamp();
+
+    await channel.send({ embeds: [embed] });
+    console.log(`[WRITEUP] Received and posted writeup for "${challengeName}" by ${username}`);
+    res.json({ ok: true, message: "Writeup posted to Discord." });
+  } catch (err) {
+    console.error("[WRITEUP] Receive error:", err.message);
+    res.status(500).json({ error: err.message });
+  }
 });
 
 app.post("/api/announce", requireAuth, requirePerm("announce"), async (req, res) => {

@@ -424,6 +424,26 @@
               <div><label>Top 1 Role</label><select id="cTop1Role"></select></div>
               <div><label>Top 10 Role</label><select id="cTop10Role"></select></div>
               <div><label>TestBot Report Channel</label><select id="cTestbotReportCh"></select></div>
+              <div><label>Writeup Channel</label><select id="cWriteupCh"></select></div>
+              <div><label>Custom Writeup API URL (optional)</label><input id="cWriteupApiUrl" placeholder="/api/v1/writeups or https://..." /></div>
+              <div style="grid-column:1/-1;color:var(--muted);font-size:0.82rem;">
+                If your CTFd uses a custom writeup endpoint, enter the URL or path here. Leave empty to use the standard <code>/api/v1/writeups</code>. The bot polls every 2 minutes and posts new writeups to the Writeup Channel.
+              </div>
+              <div style="grid-column:1/-1;background:var(--bg-elevated);border:1px solid var(--border);border-radius:8px;padding:10px;margin-top:8px;font-size:0.82rem;color:var(--muted);">
+                <strong style="color:var(--gold);">Webhook URL for custom CTFd pages:</strong><br/>
+                <code id="writeupWebhookUrl" style="color:var(--gold-bright);word-break:break-all;">Set Bot Public URL first</code><br/>
+                <span style="font-size:0.78rem;">Add this JavaScript to your custom CTFd writeup page so submissions are also sent to Discord:</span>
+                <pre style="margin-top:6px;padding:8px;background:var(--bg-input);border-radius:4px;font-size:0.74rem;overflow-x:auto;white-space:pre-wrap;">fetch(BOT_URL + "/api/writeups/receive", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    challenge_name: challengeName,
+    username: username,
+    user_id: userId,
+    content: writeupText
+  })
+});</pre>
+              </div>
               <div>
                 <label>Require User Access Token on Link</label>
                 <select id="cReqToken"><option value="false">Optional</option><option value="true">Required</option></select>
@@ -1357,6 +1377,11 @@
       fillSelect("cTop1Role", g.roles, c.ctfd?.top1RoleId);
       fillSelect("cTop10Role", g.roles, c.ctfd?.top10RoleId);
       fillSelect("cTestbotReportCh", g.channels.filter(c=>c.isTextBased?true:true), c.ctfd?.testbotReportChannelId);
+      fillSelect("cWriteupCh", g.channels.filter(c=>c.isTextBased?true:true), c.ctfd?.writeupChannelId);
+      document.getElementById("cWriteupApiUrl").value = c.ctfd?.writeupApiUrl || "";
+      const botUrl = (botConfig && botConfig.toolSync && botConfig.toolSync.publicBotUrl) || "";
+      const wh = document.getElementById("writeupWebhookUrl");
+      if (wh) wh.textContent = botUrl ? botUrl.replace(/\/+$/, "") + "/api/writeups/receive" : "Set Bot Public URL first";
       fillSelect("cCtfdLinkCh", g.channels.filter(c=>c.isTextBased?true:true), c.ctfd?.top10ChannelId);
       document.getElementById("cReqToken").value = String(Boolean(c.ctfd?.requireUserTokenOnLink));
 
@@ -2109,6 +2134,8 @@
           top1RoleId: document.getElementById("cTop1Role").value,
           top10RoleId: document.getElementById("cTop10Role").value,
           testbotReportChannelId: document.getElementById("cTestbotReportCh").value,
+          writeupChannelId: document.getElementById("cWriteupCh").value,
+          writeupApiUrl: document.getElementById("cWriteupApiUrl").value.trim(),
           requireUserTokenOnLink: document.getElementById("cReqToken").value === "true"
         },
         toolSync: {
