@@ -1,0 +1,2592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unit 1819 Flagsmiths // Bot Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #08080a;
+      --bg-void: #08080a;
+      --panel: #101014;
+      --bg-panel: #101014;
+      --bg-elevated: #16161c;
+      --bg-input: #0b0b0e;
+      --border: rgba(201, 162, 75, 0.22);
+      --border-subtle: rgba(201, 162, 75, 0.18);
+      --border-strong: rgba(201, 162, 75, 0.42);
+      --text: #f3efe6;
+      --text-main: #f3efe6;
+      --muted: #a69f91;
+      --text-muted: #a69f91;
+      --text-dim: #6f6a60;
+      --gold: #c9a24b;
+      --gold-bright: #e4c16f;
+      --gold-hover: #e4c16f;
+      --gold-glow: rgba(201, 162, 75, 0.14);
+      --crimson: #7f1d2d;
+      --crimson-soft: rgba(127, 29, 45, 0.24);
+      --danger: #e04f5f;
+      --ok: #38b778;
+      --success: #38b778;
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --font-display: 'Cinzel', Georgia, serif;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(201, 162, 75, 0.08), transparent 55%),
+        radial-gradient(circle at 85% 20%, rgba(127, 29, 45, 0.08), transparent 45%),
+        linear-gradient(to right, rgba(201, 162, 75, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(201, 162, 75, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; }
+
+    header {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 14px 24px;
+      background: rgba(8, 8, 10, 0.96);
+      border-bottom: 1px solid rgba(201, 162, 75, 0.24);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(6px);
+    }
+    .brand {
+      font-family: var(--font-display);
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--gold-bright);
+      font-size: 1rem;
+    }
+    .container { max-width: 1220px; margin: 24px auto; padding: 0 16px 40px; }
+
+    .tabs { display: flex; flex-wrap: nowrap; gap: 6px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+    .tabs::-webkit-scrollbar { height: 6px; }
+    .tabs::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .tab-btn {
+      background: var(--panel); color: var(--muted); border: 1px solid var(--border-subtle);
+      padding: 7px 11px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.78rem;
+      transition: all 0.15s ease; white-space: nowrap; flex-shrink: 0;
+    }
+    .tab-btn:hover { color: var(--text); border-color: var(--border-strong); }
+    .tab-btn.active {
+      background: var(--gold-glow); color: var(--gold-bright);
+      border-color: var(--gold); box-shadow: inset 0 0 0 1px rgba(201,162,75,0.15);
+    }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border-subtle); border-radius: 14px;
+      padding: 16px 20px; margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+    }
+    .card-header {
+      display: flex; justify-content: space-between; align-items: center;
+      cursor: pointer; user-select: none; padding: 2px 0;
+    }
+    .card-header:hover h2 { color: var(--gold-bright); }
+    .card-header h2 {
+      margin: 0; font-size: 1.02rem; color: var(--gold);
+      font-family: var(--font-display); letter-spacing: 0.03em; font-weight: 700;
+    }
+    .card-chevron { color: var(--muted); font-size: 0.95rem; transition: transform 0.15s ease; }
+    .card.collapsed .card-body { display: none; }
+    .card.collapsed .card-chevron { transform: rotate(-90deg); }
+    .card-body { margin-top: 14px; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .grid > div { min-width: 0; }
+    label {
+      display: block; font-size: 0.74rem; color: var(--muted); margin-bottom: 5px;
+      font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em;
+    }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--border-strong);
+      background: var(--bg-input); color: var(--text); font-size: 0.9rem; outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    select {
+      min-height: 40px;
+      line-height: 1.3;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 0 2px rgba(201, 162, 75, 0.10);
+    }
+    select option { background: #101014; color: #f3efe6; }
+    textarea { min-height: 74px; resize: vertical; }
+
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .check-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+    .check-item {
+      display: inline-flex; align-items: center; gap: 8px; font-size: 0.82rem;
+      background: var(--bg-input); border: 1px solid var(--border-subtle);
+      padding: 7px 10px; border-radius: 6px; cursor: pointer; color: var(--text);
+      font-family: var(--font-sans); text-transform: none; letter-spacing: normal;
+    }
+    .check-item input { width: auto; margin: 0; accent-color: var(--gold); }
+
+    .btn {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #0b0a07; border: 1px solid transparent; padding: 9px 15px;
+      border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.86rem;
+      transition: all 0.18s ease;
+    }
+    .btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn-sec {
+      background: #141418; color: var(--text); border: 1px solid var(--border-strong);
+    }
+    .btn-sec:hover { border-color: var(--gold-bright); color: var(--gold-bright); filter: none; }
+    .btn-danger {
+      background: rgba(127, 29, 45, 0.25); color: #f3b7c1; border: 1px solid rgba(168, 40, 62, 0.55);
+    }
+    .btn-danger:hover { background: rgba(127, 29, 45, 0.4); color: #fff; filter: none; transform: none; }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+
+    .hidden { display: none !important; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--border-subtle); vertical-align: top; }
+    th {
+      color: var(--gold-bright); font-family: var(--font-mono); font-size: 0.74rem;
+      text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600;
+    }
+
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 700; background: #1a1a20;
+      border: 1px solid var(--border-subtle); color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .sub-box {
+      background: #111115; border: 1px solid var(--border-subtle); border-radius: 10px;
+      padding: 14px; margin-bottom: 12px;
+    }
+
+    .preview-banner {
+      background: rgba(201, 162, 75, 0.10); border: 1px solid rgba(201, 162, 75, 0.35);
+      color: var(--gold-bright); padding: 12px 14px; border-radius: 10px;
+      margin-bottom: 16px; font-size: 0.88rem;
+    }
+
+    .status-bar { font-size: 0.82rem; color: var(--muted); font-family: var(--font-mono); }
+
+    .var-hint {
+      margin-top: 8px; padding: 9px 11px; border-radius: 8px;
+      background: #0b0b0e; border: 1px dashed rgba(201,162,75,0.28);
+      font-size: 0.78rem; color: var(--muted); line-height: 1.55;
+    }
+    .var-hint code {
+      background: #1a1a20; color: var(--gold-bright); padding: 1px 6px;
+      border-radius: 4px; font-family: var(--font-mono); font-size: 0.76rem;
+    }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #141418;
+      border: 1px solid var(--gold); padding: 12px 18px; border-radius: 10px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.45); z-index: 99; color: var(--text);
+      font-family: var(--font-mono); font-size: 0.82rem;
+    }
+
+    details.sub-box > summary::-webkit-details-marker { display: none; }
+    details.sub-box[open] { border-color: rgba(201,162,75,0.30); }
+
+    @media (max-width: 780px) {
+      header { padding: 12px 14px; flex-direction: column; align-items: flex-start; }
+      .container { padding: 0 12px 30px; }
+    }
+  </style>
+</head>
+<body>
+  <header style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;background:linear-gradient(135deg,#0d1016,#08080a);border-bottom:1px solid var(--border);box-shadow:0 2px 12px rgba(0,0,0,0.3);flex-wrap:wrap;">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--gold-bright),var(--gold));display:flex;align-items:center;justify-content:center;font-weight:800;color:#0b0a07;font-size:0.9rem;font-family:var(--font-display);box-shadow:0 2px 8px rgba(201,162,75,0.3);">19</div>
+      <div>
+        <div class="brand" style="font-family:var(--font-display);font-size:1.05rem;letter-spacing:0.08em;color:var(--gold-bright);">FLAGSMITH'S BOT</div>
+        <div style="font-size:0.7rem;color:var(--muted);font-family:var(--font-mono);letter-spacing:0.1em;">ADMIN CONSOLE</div>
+      </div>
+    </div>
+    <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap;">
+      <span id="selectedServerLabel" class="hidden"></span>
+      <span id="botStatus" class="status-bar" style="padding:4px 10px;border-radius:6px;background:var(--bg-elevated);border:1px solid var(--border-subtle);">Checking...</span>
+      <button id="changeServerBtn" class="btn btn-sec hidden btn-sm" onclick="showServerSelect()">Change Server</button>
+      <button id="logoutBtn" class="btn btn-sec hidden btn-sm" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="previewBanner" class="preview-banner hidden">
+      <strong>UI Preview Mode:</strong> No live bot backend detected at <code>/api/state</code>. Showing sample server data so you can inspect all tabs and collapsible panes. Place this file at <code>public/index.html</code> and run <code>node bot.js</code> to connect live.
+    </div>
+
+    <!-- Login View -->
+    <div id="loginView" class="card hidden" style="max-width:420px;margin:60px auto;">
+      <h2 style="margin-top:0;color:var(--gold);">Operator Console Login</h2>
+      <div style="margin-bottom:12px;">
+        <label>Username</label>
+        <input id="loginUser" type="text" placeholder="admin" />
+      </div>
+      <div style="margin-bottom:16px;">
+        <label>Password</label>
+        <input id="loginPass" type="password" placeholder="••••••••" />
+      </div>
+      <button class="btn" style="width:100%;" onclick="login()">Sign In</button>
+    </div>
+
+    <div id="changePassView" class="card hidden" style="max-width:420px;margin:60px auto;">
+      <h2 style="margin-top:0;color:var(--gold);">Password Change Required</h2>
+      <p style="color:var(--muted);font-size:0.86rem;">Your account requires a new password before continuing.</p>
+      <div style="margin-bottom:12px;">
+        <label>Current Password</label>
+        <input id="cpCurrent" type="password" placeholder="••••••••" />
+      </div>
+      <div style="margin-bottom:12px;">
+        <label>New Password (min 6)</label>
+        <input id="cpNew" type="password" placeholder="••••••••" />
+      </div>
+      <div style="margin-bottom:16px;">
+        <label>Confirm New Password</label>
+        <input id="cpConfirm" type="password" placeholder="••••••••" />
+      </div>
+      <button class="btn" style="width:100%;" onclick="changePassword()">Set New Password</button>
+    </div>
+
+    <!-- Server Select View -->
+    <div id="serverSelectView" class="hidden" style="max-width:760px;margin:40px auto;">
+      <div class="card">
+        <h2 style="margin-top:0;color:var(--gold);">Select a Server</h2>
+        <p style="color:var(--muted);margin-top:-4px;">Choose which server you want to manage in the admin panel.</p>
+        <div id="serverSelectList" class="grid" style="margin-top:14px;"></div>
+        <div id="serverSelectEmpty" class="hidden" style="color:var(--muted);padding:10px 0;">
+          No servers found. Make sure the bot is in at least one server.
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="appView" class="hidden">
+      <div class="row" style="justify-content:space-between;margin-bottom:14px;">
+        <div class="tabs" style="margin-bottom:0;">
+          <button class="tab-btn active" onclick="showTab('general', this)">General, Welcome & Verify</button>
+          <button class="tab-btn" onclick="showTab('ctfd', this)">CTFd & /customize</button>
+          <button class="tab-btn" onclick="showTab('tools', this)">Tools Sync</button>
+          <button class="tab-btn" onclick="showTab('commands', this)">Custom Commands</button>
+          <button class="tab-btn" onclick="showTab('tickets', this)">Tickets</button>
+          <button class="tab-btn" onclick="showTab('rules', this)">Role Rules</button>
+          <button class="tab-btn" onclick="showTab('triggers', this)">Triggers</button>
+          <button class="tab-btn" onclick="showTab('automod', this)">Auto-Mod & Audit Logs</button>
+          <button class="tab-btn" onclick="showTab('admin', this)">Announce & Admins</button>
+        </div>
+        <div class="row">
+          <button class="btn btn-sec btn-sm" onclick="setAllCollapsed(false)">Expand All</button>
+          <button class="btn btn-sec btn-sm" onclick="setAllCollapsed(true)">Collapse All</button>
+        </div>
+      </div>
+
+      <!-- TAB 1: General, Welcome & Verification -->
+      <div id="tab-general" class="tab-pane">
+        <div class="card" data-card="presence">
+          <div class="card-header" onclick="toggleCard(this)">
+            <h2>Presence & Command Privacy</h2><span class="card-chevron">▾</span>
+          </div>
+          <div class="card-body">
+            <div class="grid">
+              <div><label>Command Prefix</label><input id="cfgPrefix" /></div>
+              <div>
+                <label>Prefix (!) Command Privacy</label>
+                <select id="cfgPrivMode">
+                  <option value="slash_hint">Delete Trigger & Hint to Use /slash (Native Ephemeral)</option>
+                  <option value="dm_or_button">Delete Trigger + DM (or Private Button)</option>
+                  <option value="button_only">Delete Trigger + Private Button Only</option>
+                  <option value="off">Public Reply (Off)</option>
+                </select>
+              </div>
+              <div>
+                <label>Online Status</label>
+                <select id="cfgOnlineStatus">
+                  <option value="online">Online</option>
+                  <option value="idle">Idle</option>
+                  <option value="dnd">Do Not Disturb</option>
+                  <option value="invisible">Invisible</option>
+                </select>
+              </div>
+              <div>
+                <label>Activity Type</label>
+                <select id="cfgStatusType">
+                  <option value="Playing">Playing</option>
+                  <option value="Watching">Watching</option>
+                  <option value="Listening">Listening</option>
+                  <option value="Competing">Competing</option>
+                </select>
+              </div>
+              <div><label>Status Text</label><input id="cfgStatusText" /></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" data-card="welcome">
+          <div class="card-header" onclick="toggleCard(this)">
+            <h2>Welcome, Leave & Auto-Role</h2><span class="card-chevron">▾</span>
+          </div>
+          <div class="card-body">
+            <div class="grid">
+              <div><label>Welcome Channel</label><select id="wChannel"></select></div>
+              <div><label>Auto-Role on Join</label><select id="wAutoRole"></select></div>
+              <div><label>Leave Channel</label><select id="wLeaveChannel"></select></div>
+            </div>
+            <div class="grid" style="margin-top:12px;">
+              <div>
+                <label>Welcome Message</label>
+                <textarea id="wMsg"></textarea>
+                <div class="var-hint">
+                  <strong>Available variables:</strong> <code>{user}</code> (pings/mentions the user), <code>{username}</code> (plain username), <code>{server}</code> (server name), <code>{memberCount}</code> (total members).
+                </div>
+              </div>
+              <div>
+                <label>Leave Message</label>
+                <textarea id="wLeaveMsg"></textarea>
+                <div class="var-hint">
+                  <strong>Available variables:</strong> <code>{username}</code> (plain username), <code>{user}</code> (mention), <code>{server}</code> (server name), <code>{memberCount}</code> (remaining members).
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" data-card="verify">
+          <div class="card-header" onclick="toggleCard(this)">
+            <h2>Verification (Channel Modal & DM)</h2><span class="card-chevron">▾</span>
+          </div>
+          <div class="card-body">
+            <div class="grid">
+              <div>
+                <label>Enabled</label>
+                <select id="vEnabled"><option value="true">Enabled</option><option value="false">Disabled</option></select>
+              </div>
+              <div><label>Verification Channel</label><select id="vChannel"></select></div>
+              <div><label>Verified Role (Primary)</label><select id="vRole"></select></div>
+              <div><label>Secondary Role (Optional)</label><select id="vRole2"></select></div>
+              <div><label>Remove Role on Verify (Optional)</label><select id="vRemoveRole"></select></div>
+              <div>
+                <label>Captcha Type</label>
+                <select id="vType"><option value="code">6-Char Code</option><option value="math">Math Check</option></select>
+              </div>
+            </div>
+            <div style="margin-top:12px;"><label>Panel Title</label><input id="vTitle" /></div>
+            <div style="margin-top:12px;"><label>Panel Description</label><textarea id="vDesc"></textarea></div>
+            <div class="row" style="margin-top:14px;">
+              <button class="btn" onclick="saveConfig()">Save All Settings</button>
+              <button class="btn btn-sec" onclick="postAction('/api/deploy-verification', {})">Deploy Verification Panel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: CTFd & /customize -->
+      <div id="tab-ctfd" class="tab-pane hidden">
+        <div class="card" data-card="ctfd">
+          <div class="card-header" onclick="toggleCard(this)">
+            <h2>CTFd Integration & Scoreboard Sync</h2><span class="card-chevron">▾</span>
+          </div>
+          <div class="card-body">
+            <div class="grid">
+              <div>
+                <label>CTFd Enabled</label>
+                <select id="cEnabled"><option value="true">Enabled</option><option value="false">Disabled</option></select>
+              </div>
+              <div><label>CTFd Base URL</label><input id="cUrl" /></div>
+              <div><label>API Token</label><input id="cToken" type="password" /></div>
+              <div>
+                <label>Scoreboard Mode</label>
+                <select id="cMode"><option value="users">Users</option><option value="teams">Teams</option></select>
+              </div>
+              <div><label>Sync Interval (Minutes)</label><input id="cInterval" type="number" min="1" /></div>
+              <div>
+                <label>Sync Nicknames Globally</label>
+                <select id="cSyncNick"><option value="true">Enabled</option><option value="false">Disabled</option></select>
+              </div>
+              <div>
+                <label>Nickname Format</label>
+                <input id="cNickFmt" placeholder="{name} [{points} pts]" />
+                <div class="var-hint"><code>{name}</code> (CTFd user/team) • <code>{points}</code> (live score). Max 32 chars.</div>
+              </div>
+              <div><label>Top 10 Channel</label><select id="cTop10Ch"></select></div>
+              <div><label>Top 1 Role</label><select id="cTop1Role"></select></div>
+              <div><label>Top 10 Role</label><select id="cTop10Role"></select></div>
+              <div><label>TestBot Report Channel</label><select id="cTestbotReportCh"></select></div>
+              <div><label>Writeup Channel</label><select id="cWriteupCh"></select></div>
+              <div><label>Custom Writeup API URL (optional)</label><input id="cWriteupApiUrl" placeholder="/api/v1/writeups or https://..." /></div>
+              <div style="grid-column:1/-1;color:var(--muted);font-size:0.82rem;">
+                If your CTFd uses a custom writeup endpoint, enter the URL or path here. Leave empty to use the standard <code>/api/v1/writeups</code>. The bot polls every 2 minutes and posts new writeups to the Writeup Channel.
+              </div>
+              <div style="grid-column:1/-1;background:var(--bg-elevated);border:1px solid var(--border);border-radius:8px;padding:10px;margin-top:8px;font-size:0.82rem;color:var(--muted);">
+                <strong style="color:var(--gold);">Webhook URL for custom CTFd pages:</strong><br/>
+                <code id="writeupWebhookUrl" style="color:var(--gold-bright);word-break:break-all;">Set Bot Public URL first</code><br/>
+                <span style="font-size:0.78rem;">Add this JavaScript to your custom CTFd writeup page so submissions are also sent to Discord:</span>
+                <pre style="margin-top:6px;padding:8px;background:var(--bg-input);border-radius:4px;font-size:0.74rem;overflow-x:auto;white-space:pre-wrap;">fetch(BOT_URL + "/api/writeups/receive", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    challenge_name: challengeName,
+    username: username,
+    user_id: userId,
+    content: writeupText
+  })
+});</pre>
+              </div>
+              <div>
+                <label>Require User Access Token on Link</label>
+                <select id="cReqToken"><option value="false">Optional</option><option value="true">Required</option></select>
+              </div>
+            </div>
+            <div class="row" style="margin-top:14px;flex-wrap:wrap;gap:8px;">
+              <button class="btn" onclick="saveConfig()">Save Settings</button>
+              <button class="btn btn-sec" onclick="postAction('/api/ctfd/sync-now', {})">Sync Now</button>
+            </div>
+            <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border-subtle);">
+              <label style="margin-bottom:6px;">Deploy CTFd Link Panel to Channel</label>
+              <div class="row" style="gap:8px;flex-wrap:wrap;">
+                <select id="cCtfdLinkCh" style="flex:1;min-width:200px;"></select>
+                <button class="btn btn-sec" onclick="deployCtfdLinkPanel()">Deploy CTFd Link Panel</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" data-card="leaderboard-roles">
+          <div class="card-header" onclick="toggleCard(this)">
+            <h2>Leaderboard Role Sync (Top 1 / Top 10)</h2><span class="card-chevron">▾</span>
+          </div>
+          <div class="card-body">
+            <p style="color:var(--muted);font-size:0.86rem;margin-top:0;">
+              Polls the CTFd scoreboard on an interval and grants/removes the Top 1 and Top 10 roles.
+            </p>
+            <div class="grid">
+              <div>
+                <label>Leaderboard Role Sync Enabled</label>
+                <select id="cLbRoleSyncEnabled"><option value="true">Enabled</option><option value="false">Disabled</option></select>
+              </div>
+              <div><label>Role Sync Interval (Minutes)</label><input id="cLbRoleSyncInterval" type="number" min="1" /></div>
+              <div style="grid-column:1/-1;color:var(--muted);font-size:0.84rem;">
+                Uses the <strong>Top 1 Role</strong> and <strong>Top 10 Role</strong> configured in the CTFd Integration card above.
+              </div>
+            </div>
+            <div class="row" style="margin-top:14px;">
+              <button class="btn" onclick="saveConfig()">Save Settings</button>
+              <button class="btn btn-sec" onclick="postAction('/api/ctfd/role-sync-now', {})">Sync Roles Now</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" data-card="ctfd-links">
+          <div class="card-header" onclick="toggleCard(this)">
+            <h2>Manual CTFd Links & Nickname Override</h2><span class="card-chevron">▾</span>
+          </div>
+          <div class="card-body">
+            <div class="grid" style="margin-bottom:14px;">
+              <div><label>Discord Member</label><select id="linkMemberSel"></select></div>
+              <div><label>CTFd Username</label><input id="linkCtfdName" placeholder="Exact CTFd username" /></div>
+              <div style="display:flex;align-items:flex-end;">
+                <button class="btn" onclick="addCtfdLink()">Link Member</button>
+              </div>
+            </div>
+            <div class="grid" style="margin-bottom:14px;">
+              <div><label>Override Nickname Member</label><select id="nickMemberSel"></select></div>
+              <div><label>New Nickname (blank to reset)</label><input id="nickOverrideVal" maxlength="32" /></div>
+              <div style="display:flex;align-items:flex-end;">
+                <button class="btn btn-sec" onclick="setMemberNickname()">Apply Nickname</button>
+              </div>
+            </div>
+            <table>
+              <thead><tr><th>Discord User</th><th>CTFd Username</th><th>Team</th><th>Actions</th></tr></thead>
+              <tbody id="ctfdLinksBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" data-card="customize">
+          <div class="card-header" onclick="toggleCard(this)">
+            <h2>/customize Command Settings</h2><span class="card-chevron">▾</span>
+          </div>
+          <div class="card-body">
+            <div class="grid">
+              <div>
+                <label>/customize Enabled</label>
+                <select id="czEnabled"><option value="true">Enabled</option><option value="false">Disabled</option></select>
+              </div>
+              <div><label>Panel Title</label><input id="czTitle" /></div>
+              <div><label>Panel Description</label><input id="czDesc" /></div>
+            </div>
+            <div class="check-grid" style="margin-top:12px;">
+              <label class="check-item"><input type="checkbox" id="czAllowOptOut" /> Allow Opt Out of Name Sync</label>
+              <label class="check-item"><input type="checkbox" id="czAllowHidePts" /> Allow Hiding [pts]</label>
+              <label class="check-item"><input type="checkbox" id="czAllowDiscordName" /> Allow Using Discord Username + [pts]</label>
+              <label class="check-item"><input type="checkbox" id="czAllowCustomName" /> Allow Setting Custom Name</label>
+              <label class="check-item"><input type="checkbox" id="czAllowReset" /> Allow Reset Nickname Button</label>
+            </div>
+            <div class="grid" style="margin-top:12px;">
+              <div><label>Opt-In Button Label</label><input id="czOptInLbl" /></div>
+              <div><label>Opt-Out Button Label</label><input id="czOptOutLbl" /></div>
+              <div><label>Show Points Label</label><input id="czShowPtsLbl" /></div>
+              <div><label>Hide Points Label</label><input id="czHidePtsLbl" /></div>
+              <div><label>Reset Button Label</label><input id="czResetLbl" /></div>
+            </div>
+            <div class="row" style="margin-top:14px;">
+              <button class="btn" onclick="saveConfig()">Save /customize Settings</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2B: Tools Sync -->
+      <div id="tab-tools" class="tab-pane hidden">
+        <div class="card" data-card="tools-sync">
+          <div class="card-header" onclick="toggleCard(this)">
+            <h2>Discord Forum ↔ CTFd /tools Sync</h2><span class="card-chevron">▾</span>
+          </div>
+          <div class="card-body">
+            <div class="grid">
+              <div>
+                <label>Tools Sync Enabled</label>
+                <select id="tsEnabled"><option value="true">Enabled</option><option value="false">Disabled</option></select>
+              </div>
+              <div><label>Forum Channel</label><select id="tsForumCh"></select></div>
+              <div><label>Tools Page Route</label><input id="tsRoute" placeholder="tools" /></div>
+              <div><label>Tools Page Title</label><input id="tsTitle" placeholder="Tool Repository" /></div>
+              <div><label>Add-Tool Page Route</label><input id="tsAddRoute" placeholder="add-tool" /></div>
+              <div><label>Add-Tool Page Title</label><input id="tsAddTitle" placeholder="Submit Tool" /></div>
+              <div><label>Opt-Out Keyword (Skip Posting)</label><input id="tsNoPost" placeholder="#nopost" /></div>
+              <div>
+                <label>Allow Site Submissions (/add-tool)</label>
+                <select id="tsAllowSubmit"><option value="true">Enabled</option><option value="false">Disabled</option></select>
+              </div>
+              <div>
+                <label>Require CTFd Login to Add Tool</label>
+                <select id="tsReqLogin"><option value="true">Required</option><option value="false">Optional</option></select>
+              </div>
+              <div><label>Discord Post Button Label</label><input id="tsDiscordBtn" placeholder="Open Post in Discord" /></div>
+              <div><label>External Tool Button Label</label><input id="tsExtBtn" placeholder="Link to Tool" /></div>
+            </div>
+            <div class="grid" style="margin-top:12px;">
+              <div>
+                <label>Required Role to Add Tool on CTFd Site (Optional)</label>
+                <select id="tsSiteRole"></select>
+              </div>
+              <div>
+                <label>Required Role to Sync Discord Post to Site (Optional)</label>
+                <select id="tsDiscordRole"></select>
+              </div>
+            </div>
+            <div style="margin-top:12px;">
+              <label>Public Bot API URL (for /add-tool submissions from CTFd)</label>
+              <input id="tsBotUrl" placeholder="https://your-bot-host.com" />
+            </div>
+            <div class="row" style="margin-top:14px;">
+              <button class="btn" onclick="saveConfig()">Save Tools Sync Settings</button>
+              <button class="btn btn-sec" onclick="postAction('/api/tools/sync-now', {})">Sync Tools Now</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" data-card="tools-manage">
+          <div class="card-header" onclick="toggleCard(this)">
+            <h2>Manage Tools (Site & Discord)</h2><span class="card-chevron">▾</span>
+          </div>
+          <div class="card-body">
+            <p style="color:var(--muted);font-size:0.86rem;margin-top:0;">
+              View tools from the CTFd site and each Discord tool-repository forum. Edit or remove tools and choose which locations to apply changes to.
+            </p>
+            <div class="row" style="margin-bottom:12px;">
+              <button class="btn btn-sec" onclick="loadToolManager()">Refresh Tools</button>
+              <span id="toolManagerStatus" class="status-bar"></span>
+            </div>
+            <div id="toolManagerList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: Custom Commands Builder -->
+      <div id="tab-commands" class="tab-pane hidden">
+        <div class="card" data-card="custom-commands">
+          <div class="card-header" onclick="toggleCard(this)">
+            <h2>Custom Commands, Buttons & Dropdowns</h2><span class="card-chevron">▾</span>
+          </div>
+          <div class="card-body">
+            <p style="color:var(--muted);font-size:0.86rem;margin-top:0;">
+              Add or edit commands (automatically synced as ephemeral <code>/slash</code> commands too). Attach up to 5 interactive buttons or a dropdown menu to any command.
+            </p>
+            <div id="commandsList"></div>
+            <div class="row" style="margin-top:12px;">
+              <button class="btn btn-sec" onclick="addCommandRow()">+ Add Custom Command</button>
+              <button class="btn" onclick="saveConfig()">Save Commands</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: Tickets -->
+      <div id="tab-tickets" class="tab-pane hidden">
+        <div class="card" data-card="ticket-routing">
+          <div class="card-header" onclick="toggleCard(this)">
+            <h2>Ticket Routing, Category & Transcripts</h2><span class="card-chevron">▾</span>
+          </div>
+          <div class="card-body">
+            <div class="grid">
+              <div>
+                <label>Tickets Enabled</label>
+                <select id="tEnabled"><option value="true">Enabled</option><option value="false">Disabled</option></select>
+              </div>
+              <div><label>Panel Channel (where users click to open)</label><select id="tPanelCh"></select></div>
+              <div><label>Ticket Category (where created tickets go)</label><select id="tCategory"></select></div>
+              <div><label>Transcript Log Channel</label><select id="tTranscriptCh"></select></div>
+              <div><label>Support Role</label><select id="tSupportRole"></select></div>
+              <div>
+                <label>Channel Naming Format</label>
+                <input id="tNameFmt" placeholder="ticket-{username}-{num}" />
+                <div class="var-hint"><code>{username}</code> • <code>{num}</code> (0001) • <code>{id}</code> / <code>{module}</code> (sub-option ID like <code>osint</code>, or topic ID if none) • <code>{topic}</code> (parent topic ID)</div>
+              </div>
+              <div><label>Max Open Per User</label><input id="tMaxOpen" type="number" min="1" max="10" /></div>
+              <div><label>Delete Delay (seconds)</label><input id="tDeleteDelay" type="number" min="1" max="60" /></div>
+            </div>
+            <div class="check-grid" style="margin-top:12px;">
+              <label class="check-item"><input type="checkbox" id="tAutoDm" /> Auto-DM Transcript to Creator on Close</label>
+              <label class="check-item"><input type="checkbox" id="tSaveChan" /> Save Transcript to Log Channel on Close</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" data-card="ticket-perms">
+          <div class="card-header" onclick="toggleCard(this)">
+            <h2>Ticket Channel Permissions (Creator & Support Staff)</h2><span class="card-chevron">▾</span>
+          </div>
+          <div class="card-body">
+            <label>Ticket Creator Permissions</label>
+            <div class="check-grid" id="tCreatorPerms"></div>
+            <label style="margin-top:14px;">Support Staff Role Permissions</label>
+            <div class="check-grid" id="tSupportPerms"></div>
+          </div>
+        </div>
+
+        <div class="card" data-card="ticket-panel">
+          <div class="card-header" onclick="toggleCard(this)">
+            <h2>Ticket Panel Appearance & Topics</h2><span class="card-chevron">▾</span>
+          </div>
+          <div class="card-body">
+            <div class="grid">
+              <div><label>Panel Title</label><input id="tTitle" /></div>
+              <div>
+                <label>Ticket Welcome Message</label>
+                <input id="tWelcome" />
+                <div class="var-hint">
+                  <strong>Variables:</strong> <code>{user}</code> (pings creator) • <code>{username}</code> • <code>{topic}</code> (selected topic) • <code>{num}</code> (ticket #) • <code>{server}</code>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:12px;">
+              <label>Panel Description</label>
+              <textarea id="tDesc"></textarea>
+            </div>
+            <div style="margin-top:12px;">
+              <label>Ticket Topics</label>
+              <div id="ticketTopicsList"></div>
+              <button class="btn btn-sec btn-sm" style="margin-top:8px;" onclick="addTopicRow()">+ Add Topic</button>
+            </div>
+            <div style="margin-top:14px;">
+              <label>Topics to Include on Deployed Panel (for multi-panel setups)</label>
+              <div class="check-grid" id="deployTopicChecks"></div>
+            </div>
+            <div class="row" style="margin-top:14px;">
+              <button class="btn" onclick="saveConfig()">Save Ticket Settings</button>
+              <button class="btn btn-sec" onclick="deployTicketPanel()">Deploy Ticket Panel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: Multi-Action Role Rules -->
+      <div id="tab-rules" class="tab-pane hidden">
+        <div class="card" data-card="rules">
+          <div class="card-header" onclick="toggleCard(this)">
+            <h2>Custom Role Rules Engine (Multi-Action)</h2><span class="card-chevron">▾</span>
+          </div>
+          <div class="card-body">
+            <p style="color:var(--muted);font-size:0.88rem;margin-top:0;">
+              Add or remove multiple roles when a trigger fires (e.g. when a user links CTFd, reaches max CTFd points, hits a point threshold, verifies, or joins).
+            </p>
+            <div id="rulesList"></div>
+            <div class="row" style="margin-top:12px;">
+              <button class="btn btn-sec" onclick="addRuleRow()">+ Add Rule</button>
+              <button class="btn" onclick="saveConfig()">Save Rules</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" data-card="reaction-roles">
+          <div class="card-header" onclick="toggleCard(this)">
+            <h2>Reaction Role Panels</h2><span class="card-chevron">▾</span>
+          </div>
+          <div class="card-body">
+            <p style="color:var(--muted);font-size:0.88rem;margin-top:0;">
+              Create embeds where members react with an emoji to automatically receive or remove roles. Save first, then click <strong>Deploy Panel</strong>.
+            </p>
+            <div id="reactionPanelsList"></div>
+            <div class="row" style="margin-top:12px;">
+              <button class="btn btn-sec" onclick="addReactionPanel()">+ Add Reaction Panel</button>
+              <button class="btn" onclick="saveConfig()">Save Reaction Panels</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 6: Triggers, Auto-Mod & Audit Logs -->
+      <div id="tab-triggers" class="tab-pane hidden">
+        <div class="card" data-card="triggers">
+          <div class="card-header" onclick="toggleCard(this)">
+            <h2>Custom Triggers (actions on events)</h2><span class="card-chevron">▾</span>
+          </div>
+          <div class="card-body">
+            <p style="color:var(--muted);font-size:0.86rem;margin-top:0;">
+              Define rules that fire when an event happens. Actions can DM the member, post in a channel, or add/remove roles.
+            </p>
+            <div style="background:var(--bg-elevated);border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:12px;font-size:0.82rem;color:var(--muted);">
+              <strong style="color:var(--gold);">How triggers work:</strong><br/>
+              1. Choose a <strong>Trigger type</strong> (e.g. <code>role_added</code> fires when any role is added to a member).<br/>
+              2. For <code>role_added</code>/<code>role_removed</code>, optionally set a <strong>Role ID</strong> to only fire for that specific role (leave empty to match any).<br/>
+              3. Add one or more <strong>Actions</strong>: DM the user, post in a channel (with optional @mention), or add/remove a role.<br/>
+              4. Use <code>{user}</code> in messages to mention the member, <code>{username}</code> for their name.<br/>
+              <strong style="color:var(--gold);">Important:</strong> The bot needs <strong>Server Members Intent</strong> enabled in the Discord Developer Portal for role changes to be detected. Without it, role_added/role_removed triggers will not fire.<br/>
+              <strong style="color:var(--gold);">Privacy note:</strong> "DM" actions are only visible to that member. "Channel" actions are public in the channel. For a message only the member can see, use <strong>DM</strong> action type.
+            </div>
+            <div class="row" style="margin-bottom:12px;">
+              <button class="btn btn-sec" onclick="loadTriggers()">Refresh</button>
+              <button class="btn" onclick="showTriggerForm()">+ Add Trigger</button>
+              <span id="triggerStatus" class="status-bar"></span>
+            </div>
+
+            <div id="triggerForm" class="hidden" style="border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:12px;background:var(--bg-elevated);">
+              <h3 id="triggerFormTitle" style="margin-top:0;font-size:1rem;">Add Trigger</h3>
+              <input type="hidden" id="trigId" />
+              <div class="grid" style="gap:8px;">
+                <div>
+                  <label>Name</label>
+                  <input id="trigName" type="text" placeholder="Trigger name" />
+                </div>
+                <div>
+                  <label>Trigger type</label>
+                  <select id="trigType">
+                    <option value="verified">verified</option>
+                    <option value="member_join">member_join</option>
+                    <option value="member_leave">member_leave</option>
+                    <option value="role_added">role_added</option>
+                    <option value="role_removed">role_removed</option>
+                    <option value="ctfd_linked">ctfd_linked</option>
+                    <option value="ctfd_max_points">ctfd_max_points</option>
+                    <option value="manual">manual (run via /runtrigger)</option>
+                  </select>
+                </div>
+                <div id="trigRoleWrap">
+                  <label>Role ID (for role_added)</label>
+                  <input id="trigRole" type="text" placeholder="Role ID" />
+                </div>
+                <div>
+                  <label>Enabled</label>
+                  <select id="trigEnabled">
+                    <option value="true">Enabled</option>
+                    <option value="false">Disabled</option>
+                  </select>
+                </div>
+              </div>
+              <div style="margin-top:10px;">
+                <label>Actions</label>
+                <div id="trigActions"></div>
+                <button class="btn btn-sec btn-sm" style="margin-top:6px;" onclick="addTriggerAction()">+ Add Action</button>
+              </div>
+              <div class="row" style="margin-top:12px;gap:8px;">
+                <button class="btn btn-sm" onclick="saveTriggerForm()">Save Trigger</button>
+                <button class="btn btn-sec btn-sm" onclick="hideTriggerForm()">Cancel</button>
+              </div>
+            </div>
+
+            <div id="triggerList"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-automod" class="tab-pane hidden">
+        <div class="card" data-card="automod">
+          <div class="card-header" onclick="toggleCard(this)">
+            <h2>Auto-Moderation & Purge Settings</h2><span class="card-chevron">▾</span>
+          </div>
+          <div class="card-body">
+            <div class="grid">
+              <div>
+                <label>Auto-Moderation</label>
+                <select id="amEnabled"><option value="true">Enabled</option><option value="false">Disabled</option></select>
+              </div>
+              <div><label>Mod/Audit Log Channel</label><select id="amLogCh"></select></div>
+              <div>
+                <label>Enable /purge Command</label>
+                <select id="amPurge"><option value="true">Enabled</option><option value="false">Disabled</option></select>
+              </div>
+              <div>
+                <label>Action on Violation</label>
+                <select id="amAction">
+                  <option value="delete">Delete Message Only</option>
+                  <option value="delete_warn">Delete + Warn</option>
+                  <option value="delete_timeout">Delete + Warn + Timeout</option>
+                </select>
+              </div>
+              <div><label>Timeout Minutes</label><input id="amTimeout" type="number" min="1" /></div>
+              <div>
+                <label>Block Discord Invites</label>
+                <select id="amInvites"><option value="true">Yes</option><option value="false">No</option></select>
+              </div>
+              <div><label>Max Mentions per Message</label><input id="amMentions" type="number" min="0" /></div>
+              <div><label>Spam Limit (Msgs / Window)</label><input id="amSpamMax" type="number" min="0" /></div>
+              <div><label>Spam Window (Seconds)</label><input id="amSpamWin" type="number" min="2" /></div>
+            </div>
+            <div style="margin-top:12px;">
+              <label>Blocked Words (comma-separated)</label>
+              <input id="amWords" placeholder="badword1, badword2" />
+            </div>
+            <div class="row" style="margin-top:14px;">
+              <button class="btn" onclick="saveConfig()">Save Auto-Mod Settings</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" data-card="auditlogs">
+          <div class="card-header" onclick="toggleCard(this)">
+            <h2>Server Audit Logs</h2><span class="card-chevron">▾</span>
+          </div>
+          <div class="card-body">
+            <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+              <input id="auditFilter" placeholder="Filter logs..." style="width:240px;" oninput="renderAuditLogs()" />
+              <div class="row">
+                <button class="btn btn-sec btn-sm" onclick="loadState()">Refresh</button>
+                <button class="btn btn-danger btn-sm" onclick="clearAuditLogs()">Clear</button>
+              </div>
+            </div>
+            <div style="overflow-x:auto;max-height:380px;">
+              <table>
+                <thead>
+                  <tr><th>Time</th><th>Category</th><th>Actor</th><th>Summary</th><th>Details</th></tr>
+                </thead>
+                <tbody id="auditBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 7: Announcements & Admin Users -->
+      <div id="tab-admin" class="tab-pane hidden">
+        <div class="card" data-card="announce">
+          <div class="card-header" onclick="toggleCard(this)">
+            <h2>Send Server Announcement</h2><span class="card-chevron">▾</span>
+          </div>
+          <div class="card-body">
+            <div class="grid">
+              <div><label>Target Channel</label><select id="annChannel"></select></div>
+              <div>
+                <label>Format</label>
+                <select id="annEmbed"><option value="true">Rich Embed</option><option value="false">Plain Text</option></select>
+              </div>
+              <div><label>Embed Title</label><input id="annTitle" placeholder="Unit 1819 Broadcast" /></div>
+              <div><label>Embed Color (Hex)</label><input id="annColor" value="#c9a24b" /></div>
+            </div>
+            <div style="margin-top:12px;">
+              <label>Announcement Message</label>
+              <textarea id="annMessage" placeholder="Write your announcement..."></textarea>
+            </div>
+            <div class="row" style="margin-top:12px;">
+              <button class="btn" onclick="sendAnnouncement()">Send Announcement</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" data-card="admin-users">
+          <div class="card-header" onclick="toggleCard(this)">
+            <h2>Console Admin Users & Granular Permissions</h2><span class="card-chevron">▾</span>
+          </div>
+          <div class="card-body">
+            <div class="sub-box">
+              <div class="grid" style="margin-bottom:10px;">
+                <div><label>New Username (3-24 chars)</label><input id="newAdminUser" placeholder="operator2" /></div>
+                <div><label>Password (min 6 chars)</label><input id="newAdminPass" type="password" /></div>
+              </div>
+              <div class="row" style="justify-content:space-between;align-items:center;">
+                <label style="margin:0;">Permissions for New User</label>
+                <div class="row" style="gap:6px;">
+                  <button type="button" class="btn btn-sec btn-sm" onclick="setPermChecks('newAdminPerms', true)">Select All</button>
+                  <button type="button" class="btn btn-sec btn-sm" onclick="setPermChecks('newAdminPerms', false)">Clear</button>
+                </div>
+              </div>
+              <div id="newAdminPerms" style="margin-top:8px;"></div>
+              <div class="row" style="margin-top:12px;">
+                <button class="btn" onclick="createAdminUser()">Create Admin User</button>
+              </div>
+            </div>
+            <div id="adminUsersList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    function autoResizeTextarea(el) {
+      if (!el || el.tagName !== 'TEXTAREA') return;
+      const next = Math.max(el.scrollHeight, 60);
+      if (el.offsetHeight !== next) {
+        el.style.height = 'auto';
+        el.style.height = Math.max(el.scrollHeight, 60) + 'px';
+      }
+    }
+    document.addEventListener('input', (e) => {
+      if (e.target && e.target.tagName === 'TEXTAREA') autoResizeTextarea(e.target);
+    });
+    document.addEventListener('focusin', (e) => {
+      if (e.target && e.target.tagName === 'TEXTAREA') autoResizeTextarea(e.target);
+    });
+    function resizeAllTextareas() { document.querySelectorAll('textarea').forEach(autoResizeTextarea); }
+    document.addEventListener('DOMContentLoaded', resizeAllTextareas);
+    window.addEventListener('load', resizeAllTextareas);
+
+    let STATE = null;
+    let IS_PREVIEW = false;
+    let SELECTED_GUILD_ID = localStorage.getItem("u1819_selected_guild_id") || "";
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, "\"")
+        .replace(/'/g, "\'");
+    }
+
+    function getSelectedGuild() {
+      const guilds = (STATE && STATE.guilds) || [];
+      if (!guilds.length) return { channels: [], categories: [], roles: [], forums: [] };
+      return guilds.find(g => g.id === SELECTED_GUILD_ID) || guilds[0] || { channels: [], categories: [], roles: [], forums: [] };
+    }
+
+    function showServerSelect() {
+      SELECTED_GUILD_ID = "";
+      localStorage.removeItem("u1819_selected_guild_id");
+      document.getElementById("appView").classList.add("hidden");
+      document.getElementById("serverSelectView").classList.remove("hidden");
+      document.getElementById("changeServerBtn").classList.add("hidden");
+      document.getElementById("selectedServerLabel").classList.add("hidden");
+      renderServerSelect();
+    }
+
+    function renderServerSelect() {
+      const guilds = (STATE && STATE.guilds) || [];
+      const list = document.getElementById("serverSelectList");
+      const empty = document.getElementById("serverSelectEmpty");
+      if (!guilds.length) {
+        list.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+      list.innerHTML = guilds.map(g => {
+        const name = g.name || "Unnamed Server";
+        const initials = escapeHtml(name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "?");
+        const icon = g.icon
+          ? `<img src="${escapeHtml(g.icon)}" alt="" style="width:64px;height:64px;border-radius:16px;object-fit:cover;border:2px solid var(--border-strong);flex-shrink:0;background:#0d1016;box-shadow:0 4px 16px rgba(0,0,0,0.4);">`
+          : `<div style="width:64px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1e2636,#0d1016);border:2px solid var(--border-strong);color:var(--gold);font-weight:700;font-size:1.1rem;flex-shrink:0;box-shadow:0 4px 16px rgba(0,0,0,0.4);">${initials}</div>`;
+        return `
+        <button type="button" class="card" style="text-align:left;cursor:pointer;border:1px solid var(--border);background:linear-gradient(135deg,#11151d,#0d1016);padding:20px;border-radius:12px;transition:all 0.2s ease;" onmouseover="this.style.borderColor='var(--gold)';this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 24px rgba(201,162,75,0.15)';" onmouseout="this.style.borderColor='var(--border)';this.style.transform='none';this.style.boxShadow='none';" onclick="selectServer('${escapeHtml(g.id)}')">
+          <div style="display:flex;gap:16px;align-items:center;">
+            ${icon}
+            <div style="min-width:0;flex:1;">
+              <div style="font-weight:700;color:var(--gold-bright);font-size:1.05rem;margin-bottom:4px;font-family:var(--font-display);letter-spacing:0.02em;">${escapeHtml(name)}</div>
+              <div style="color:var(--muted);font-size:0.84rem;display:flex;align-items:center;gap:8px;">
+                <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:6px;height:6px;border-radius:50%;background:var(--success);display:inline-block;"></span>${Number(g.memberCount || 0).toLocaleString()} members</span>
+              </div>
+              <div style="color:var(--text-dim);font-size:0.72rem;margin-top:6px;font-family:var(--font-mono);">ID: ${escapeHtml(g.id)}</div>
+            </div>
+            <div style="color:var(--gold);font-size:1.2rem;opacity:0.6;">→</div>
+          </div>
+        </button>`;
+      }).join("");
+    }
+
+    function selectServer(guildId) {
+      const guilds = (STATE && STATE.guilds) || [];
+      const g = guilds.find(x => x.id === guildId);
+      if (!g) return;
+      SELECTED_GUILD_ID = g.id;
+      localStorage.setItem("u1819_selected_guild_id", g.id);
+      document.getElementById("serverSelectView").classList.add("hidden");
+      document.getElementById("appView").classList.remove("hidden");
+      document.getElementById("changeServerBtn").classList.remove("hidden");
+      const label = document.getElementById("selectedServerLabel");
+      label.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;background:var(--gold-glow);border:1px solid var(--border-strong);color:var(--gold-bright);font-size:0.84rem;font-weight:600;"><span style="width:8px;height:8px;border-radius:50%;background:var(--success);display:inline-block;"></span>Managing: ${escapeHtml(g.name)}</span>`;
+      label.classList.remove("hidden");
+      renderDashboard();
+    }
+
+    const ALL_TICKET_PERMS = [
+      "ViewChannel", "SendMessages", "ReadMessageHistory",
+      "AttachFiles", "EmbedLinks", "AddReactions", "ManageMessages", "ManageChannels"
+    ];
+
+    const DEMO_STATE = {
+      botTag: "Official NU Flagsmith Bot (Preview)",
+      linkedCount: 2,
+      openTicketsCount: 1,
+      ctfdLinks: {
+        "895731041933869126": { ctfdName: "CShea", ctfdTeamName: "", discordTag: "loaded_arrow_03" },
+        "501091581923688460": { ctfdName: "alden", ctfdTeamName: "", discordTag: "randalthymes" }
+      },
+      members: [
+        { id: "895731041933869126", tag: "loaded_arrow_03", displayName: "CShea [250 pts]" },
+        { id: "501091581923688460", tag: "randalthymes", displayName: "alden [100 pts]" }
+      ],
+      users: [
+        { username: "admin", isOwner: true, enabled: true, permissions: { presence: true, welcome: true, announce: true, commands: true, moderation: true, verification: true, ctfd: true, tickets: true, rules: true, manageUsers: true } },
+        { username: "backupadmin", isOwner: false, enabled: true, permissions: { presence: true, welcome: true, announce: true, commands: true, moderation: true, verification: false, ctfd: false, tickets: true, rules: false, manageUsers: false } }
+      ],
+      guilds: [{
+        id: "demo",
+        name: "Norwich University Flagsmiths",
+        memberCount: 42,
+        forums: [
+          { id: "1579165488846737408", name: "tool-repository" }
+        ],
+        channels: [
+          { id: "ch1", name: "verification" },
+          { id: "ch2", name: "support-tickets" },
+          { id: "ch3", name: "mod-logs" },
+          { id: "ch4", name: "ctfd-top10" },
+          { id: "ch5", name: "announcements" },
+          { id: "ch6", name: "welcome" }
+        ],
+        categories: [
+          { id: "cat1", name: "SUPPORT TICKETS" },
+          { id: "cat2", name: "ARCHIVE" }
+        ],
+        roles: [
+          { id: "r1", name: "Verified Operator" },
+          { id: "r2", name: "Support Staff" },
+          { id: "r3", name: "CTFd Linked" },
+          { id: "r4", name: "Max Points" },
+          { id: "r5", name: "Unverified" }
+        ]
+      }],
+      auditLogs: [
+        { timestamp: new Date().toISOString(), category: "TICKET", actor: "Loaded_Arrow", summary: "Opened #0001 (CTFd / Challenge Help)", details: "Channel: #ticket-loadedarrow-0001" },
+        { timestamp: new Date().toISOString(), category: "RULE", actor: "CShea", summary: "Rule \"Grant/Remove Roles on CTFd Link\" added @CTFd Linked", details: "Trigger: ctfd_linked" }
+      ],
+      config: {
+        prefix: "!",
+        privatePrefixMode: "slash_hint",
+        onlineStatus: "online",
+        statusType: "Competing",
+        statusText: "CRAFT · BREAK · PWN // Norwich University Flagsmiths",
+        welcomeChannelId: "ch6",
+        welcomeMessage: "Welcome to **Norwich University Flagsmiths**, {user}!",
+        autoRoleId: "r5",
+        leaveChannelId: "ch6",
+        leaveMessage: "{username} has left the range.",
+        announceChannelId: "ch5",
+        modLogChannelId: "ch3",
+        enablePurgeCommand: true,
+        customCommands: [
+          {
+            trigger: "link",
+            reply: "Link your CTFd account!",
+            dmOnly: false,
+            requiredRoleId: "r1",
+            buttons: [{ id: "btn1", label: "Link CTFd Account", actionType: "ctfd_link", url: "", roleId: "" }],
+            selectMenu: null
+          }
+        ],
+        verification: { enabled: true, channelId: "ch1", panelTitle: "Norwich University Flagsmiths // Verification", panelDescription: "Select how you would like to verify.", verifiedRoleId: "r1", secondaryRoleId: "", removeRoleId: "r5", captchaType: "code" },
+        toolSync: {
+          enabled: true,
+          forumChannelId: "1579165488846737408",
+          ctfdPageRoute: "tools",
+          ctfdPageTitle: "Tool Repository",
+          addToolPageRoute: "add-tool",
+          addToolPageTitle: "Submit Tool",
+          noPostKeyword: "#nopost",
+          allowSiteSubmissions: true,
+          requireCtfdLogin: true,
+          discordButtonLabel: "Open Post in Discord",
+          externalButtonLabel: "Link to Tool",
+          siteSubmitRoleIds: [],
+          discordPostRoleIds: [],
+          publicBotUrl: ""
+        },
+        ctfd: { enabled: true, baseUrl: "https://unit1819.ctfd.io", apiToken: "", mode: "users", syncIntervalMinutes: 5, syncNicknames: true, nicknameFormat: "{name} [{points} pts]", top10ChannelId: "ch4", top1RoleId: "r4", top10RoleId: "", requireUserTokenOnLink: false },
+        customize: {
+          enabled: true,
+          panelTitle: "Operator Profile & Nickname Customization",
+          panelDescription: "Control how Unit 1819 syncs your server nickname with CTFd.",
+          allowOptOutSync: true, allowHidePoints: true, allowResetNickname: true,
+          optInLabel: "Opt In to Name Changes", optOutLabel: "Opt Out of Name Changes",
+          showPtsLabel: "Show [pts] in Name", hidePtsLabel: "Hide [pts] from Name", resetLabel: "Reset My Nickname"
+        },
+        tickets: {
+          enabled: true, panelChannelId: "ch2", categoryId: "cat1", transcriptChannelId: "ch3",
+          supportRoleIds: ["r2"], namingFormat: "ticket-{username}-{num}", maxOpenPerUser: 2,
+          deleteDelaySeconds: 5, autoDmTranscript: true, saveTranscriptToChannel: true,
+          panelTitle: "Unit 1819 // Support & Help Desk",
+          welcomeMessage: "Welcome {user}. Support staff will be with you shortly.",
+          panelDescription: "Need help with verification, CTFd account linking, or server issues? Choose a topic below.",
+          creatorPermissions: ["ViewChannel", "SendMessages", "ReadMessageHistory", "AttachFiles", "EmbedLinks"],
+          supportPermissions: ["ViewChannel", "SendMessages", "ReadMessageHistory", "ManageMessages", "AttachFiles", "EmbedLinks"],
+          topics: [
+            { id: "general", label: "General Support", description: "General questions or server help", defaultRoleId: "", subPrompt: "", subOptions: [] },
+            {
+              id: "ctfd", label: "Challenge / CTFd Help", description: "Help with a specific CTF challenge or module",
+              defaultRoleId: "", subPrompt: "Which challenge module do you need help with?",
+              subOptions: [
+                { id: "osint", label: "OSINT", description: "Open-source intelligence challenges", pingRoleId: "r2" }
+              ]
+            }
+          ]
+        },
+        reactionPanels: [
+          {
+            id: "rp_demo",
+            title: "Choose Your Ping Roles",
+            description: "React below to get notified for CTF events and announcements.",
+            channelId: "ch1",
+            messageId: "",
+            mode: "toggle",
+            mappings: [
+              { emoji: "🛡️", roleId: "r1", label: "CTF Alerts" }
+            ]
+          }
+        ],
+        roleRules: [
+          {
+            id: "rule_1", name: "CTFd Link Role Swap", enabled: true, trigger: "ctfd_linked", threshold: 0, autoRevert: false,
+            actions: [{ action: "add", roleId: "r3" }, { action: "remove", roleId: "r5" }]
+          },
+          {
+            id: "rule_2", name: "Max Points Champion", enabled: true, trigger: "ctfd_max_points", threshold: 0, autoRevert: true,
+            actions: [{ action: "add", roleId: "r4" }]
+          }
+        ],
+        autoMod: { enabled: true, logChannelId: "ch3", action: "delete_warn", timeoutMinutes: 5, blockInvites: true, maxMentions: 5, spamMaxMessages: 5, spamWindowSeconds: 7, blockedWords: [] }
+      }
+    };
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.add("hidden"), 3500);
+    }
+
+    function toggleCard(headerEl) {
+      const card = headerEl.closest(".card");
+      card.classList.toggle("collapsed");
+      const key = card.getAttribute("data-card");
+      if (key) localStorage.setItem("u1819_collapse_" + key, card.classList.contains("collapsed") ? "1" : "0");
+    }
+
+    function setAllCollapsed(collapsed) {
+      document.querySelectorAll(".card[data-card]").forEach(card => {
+        card.classList.toggle("collapsed", collapsed);
+        const key = card.getAttribute("data-card");
+        if (key) localStorage.setItem("u1819_collapse_" + key, collapsed ? "1" : "0");
+      });
+    }
+
+    function restoreCollapsedState() {
+      document.querySelectorAll(".card[data-card]").forEach(card => {
+        const key = card.getAttribute("data-card");
+        if (key && localStorage.getItem("u1819_collapse_" + key) === "1") card.classList.add("collapsed");
+      });
+    }
+
+    function showTab(name, btn) {
+      document.querySelectorAll(".tab-pane").forEach(p => p.classList.add("hidden"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      const pane = document.getElementById("tab-" + name);
+      if (pane) pane.classList.remove("hidden");
+      if (btn) btn.classList.add("active");
+      if (name === 'tools' && typeof TOOL_MANAGER_DATA !== "undefined" && !TOOL_MANAGER_DATA) loadToolManager();
+      if (name === 'triggers' && typeof TRIGGERS !== "undefined" && !TRIGGERS.length) loadTriggers();
+      resizeAllTextareas();
+    }
+
+    function fillSelect(elId, items, selectedVal, emptyLabel = "-- None --") {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const safeItems = Array.isArray(items) ? items : [];
+      el.innerHTML = `<option value="">${escapeHtml(emptyLabel)}</option>` +
+        safeItems.map(i => `<option value="${escapeHtml(i.id)}">${escapeHtml(i.name || i.id)}</option>`).join("");
+      el.value = selectedVal || "";
+    }
+
+    function renderPermCheckboxes(containerId, selectedList) {
+      const set = new Set(selectedList || []);
+      document.getElementById(containerId).innerHTML = ALL_TICKET_PERMS.map(p => `
+        <label class="check-item"><input type="checkbox" value="${escapeHtml(p)}" ${set.has(p) ? "checked" : ""} /> ${escapeHtml(p)}</label>
+      `).join("");
+    }
+
+    function readPermCheckboxes(containerId) {
+      return [...document.querySelectorAll(`#${containerId} input[type="checkbox"]:checked`)].map(el => el.value);
+    }
+
+    async function login() {
+      const username = document.getElementById("loginUser").value;
+      const password = document.getElementById("loginPass").value;
+      const r = await fetch("/api/login", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password })
+      });
+      const d = await r.json();
+      if (!r.ok) return toast(d.error || "Login failed");
+      if (d.mustChangePassword) {
+        document.getElementById("loginView").classList.add("hidden");
+        document.getElementById("changePassView").classList.remove("hidden");
+        return;
+      }
+      loadState();
+    }
+
+    async function changePassword() {
+      const currentPassword = document.getElementById("cpCurrent").value;
+      const newPassword = document.getElementById("cpNew").value;
+      const confirm = document.getElementById("cpConfirm").value;
+      if (newPassword !== confirm) return toast("Passwords do not match.");
+      const r = await fetch("/api/change-password", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ currentPassword, newPassword })
+      });
+      const d = await r.json();
+      if (!r.ok) return toast(d.error || "Failed");
+      toast("Password updated. Signing in...");
+      document.getElementById("changePassView").classList.add("hidden");
+      loadState();
+    }
+
+    async function logout() {
+      await fetch("/api/logout", { method: "POST" });
+      location.reload();
+    }
+
+    async function loadState() {
+      try {
+        const r = await fetch("/api/state");
+        if (r.status === 401) {
+          document.getElementById("loginView").classList.remove("hidden");
+          document.getElementById("serverSelectView").classList.add("hidden");
+          document.getElementById("appView").classList.add("hidden");
+          document.getElementById("logoutBtn").classList.add("hidden");
+          document.getElementById("changeServerBtn").classList.add("hidden");
+          document.getElementById("selectedServerLabel").classList.add("hidden");
+          document.getElementById("botStatus").textContent = "Sign in required";
+          return;
+        }
+        if (!r.ok) throw new Error("No backend");
+        STATE = await r.json();
+        IS_PREVIEW = false;
+        document.getElementById("previewBanner").classList.add("hidden");
+        document.getElementById("logoutBtn").classList.remove("hidden");
+      } catch {
+        STATE = structuredClone(DEMO_STATE);
+        IS_PREVIEW = true;
+        document.getElementById("previewBanner").classList.remove("hidden");
+        document.getElementById("logoutBtn").classList.add("hidden");
+      }
+
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("botStatus").textContent = `${STATE.botTag} • ${STATE.linkedCount} linked • ${STATE.openTicketsCount} open tickets`;
+
+      const guilds = STATE.guilds || [];
+      const selectedExists = guilds.some(g => g.id === SELECTED_GUILD_ID);
+      if (!selectedExists) {
+        SELECTED_GUILD_ID = "";
+        localStorage.removeItem("u1819_selected_guild_id");
+        document.getElementById("appView").classList.add("hidden");
+        document.getElementById("serverSelectView").classList.remove("hidden");
+        document.getElementById("changeServerBtn").classList.add("hidden");
+        document.getElementById("selectedServerLabel").classList.add("hidden");
+        renderServerSelect();
+        return;
+      }
+
+      const selected = guilds.find(g => g.id === SELECTED_GUILD_ID);
+      document.getElementById("serverSelectView").classList.add("hidden");
+      document.getElementById("appView").classList.remove("hidden");
+      document.getElementById("changeServerBtn").classList.remove("hidden");
+      const label = document.getElementById("selectedServerLabel");
+      label.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;background:var(--gold-glow);border:1px solid var(--border-strong);color:var(--gold-bright);font-size:0.84rem;font-weight:600;"><span style="width:8px;height:8px;border-radius:50%;background:var(--success);display:inline-block;"></span>Managing: ${escapeHtml(selected.name)}</span>`;
+      label.classList.remove("hidden");
+      renderDashboard();
+    }
+
+    function renderDashboard() {
+      restoreCollapsedState();
+
+      const g = getSelectedGuild();
+      const c = STATE.config || {};
+
+      document.getElementById("cfgPrefix").value = c.prefix || "!";
+      document.getElementById("cfgPrivMode").value = c.privatePrefixMode || "slash_hint";
+      document.getElementById("cfgOnlineStatus").value = c.onlineStatus || "online";
+      document.getElementById("cfgStatusType").value = c.statusType || "Playing";
+      document.getElementById("cfgStatusText").value = c.statusText || "";
+
+      fillSelect("wChannel", g.channels, c.welcomeChannelId);
+      fillSelect("wAutoRole", g.roles, c.autoRoleId);
+      fillSelect("wLeaveChannel", g.channels, c.leaveChannelId);
+      document.getElementById("wMsg").value = c.welcomeMessage || "";
+      document.getElementById("wLeaveMsg").value = c.leaveMessage || "";
+
+      document.getElementById("vEnabled").value = String(Boolean(c.verification?.enabled));
+      fillSelect("vChannel", g.channels, c.verification?.channelId);
+      fillSelect("vRole", g.roles, c.verification?.verifiedRoleId);
+      fillSelect("vRole2", g.roles, c.verification?.secondaryRoleId);
+      fillSelect("vRemoveRole", g.roles, c.verification?.removeRoleId);
+      document.getElementById("vType").value = c.verification?.captchaType || "code";
+      document.getElementById("vTitle").value = c.verification?.panelTitle || "";
+      document.getElementById("vDesc").value = c.verification?.panelDescription || "";
+
+      document.getElementById("cEnabled").value = String(Boolean(c.ctfd?.enabled));
+      document.getElementById("cUrl").value = c.ctfd?.baseUrl || "";
+      document.getElementById("cToken").value = c.ctfd?.apiToken || "";
+      document.getElementById("cMode").value = c.ctfd?.mode || "users";
+      document.getElementById("cInterval").value = c.ctfd?.syncIntervalMinutes || 5;
+      document.getElementById("cSyncNick").value = String(c.ctfd?.syncNicknames !== false);
+      document.getElementById("cLbRoleSyncEnabled").value = String(c.ctfd?.leaderboardRoleSyncEnabled !== false);
+      document.getElementById("cLbRoleSyncInterval").value = c.ctfd?.leaderboardRoleSyncIntervalMinutes || 5;
+      document.getElementById("cNickFmt").value = c.ctfd?.nicknameFormat || "{name} [{points} pts]";
+      fillSelect("cTop10Ch", g.channels, c.ctfd?.top10ChannelId);
+      fillSelect("cTop1Role", g.roles, c.ctfd?.top1RoleId);
+      fillSelect("cTop10Role", g.roles, c.ctfd?.top10RoleId);
+      fillSelect("cTestbotReportCh", g.channels || [], c.ctfd?.testbotReportChannelId);
+      fillSelect("cWriteupCh", g.channels || [], c.ctfd?.writeupChannelId);
+      document.getElementById("cWriteupApiUrl").value = c.ctfd?.writeupApiUrl || "";
+      const botUrl = (c && c.toolSync && c.toolSync.publicBotUrl) || "";
+      const wh = document.getElementById("writeupWebhookUrl");
+      if (wh) wh.textContent = botUrl ? botUrl.replace(/\/+$/, "") + "/api/writeups/receive" : "Set Bot Public URL first";
+      fillSelect("cCtfdLinkCh", g.channels || [], c.ctfd?.top10ChannelId);
+      document.getElementById("cReqToken").value = String(Boolean(c.ctfd?.requireUserTokenOnLink));
+
+      const memberOpts = (STATE.members || []).map(m => ({ id: m.id, name: `${m.tag} (${m.displayName})` }));
+      fillSelect("linkMemberSel", memberOpts, "", "-- Select Member --");
+      fillSelect("nickMemberSel", memberOpts, "", "-- Select Member --");
+      renderCtfdLinks();
+
+      const ts = c.toolSync || {};
+      document.getElementById("tsEnabled").value = String(ts.enabled !== false);
+      fillSelect("tsForumCh", g.forums || [], ts.forumChannelId || "1579165488846737408");
+      document.getElementById("tsRoute").value = ts.ctfdPageRoute || "tools";
+      document.getElementById("tsTitle").value = ts.ctfdPageTitle || "Tool Repository";
+      document.getElementById("tsAddRoute").value = ts.addToolPageRoute || "add-tool";
+      document.getElementById("tsAddTitle").value = ts.addToolPageTitle || "Submit Tool";
+      document.getElementById("tsNoPost").value = ts.noPostKeyword || "#nopost";
+      document.getElementById("tsAllowSubmit").value = String(ts.allowSiteSubmissions !== false);
+      document.getElementById("tsReqLogin").value = String(ts.requireCtfdLogin !== false);
+      document.getElementById("tsDiscordBtn").value = ts.discordButtonLabel || "Open Post in Discord";
+      document.getElementById("tsExtBtn").value = ts.externalButtonLabel || "Link to Tool";
+      fillSelect("tsSiteRole", g.roles, (ts.siteSubmitRoleIds || [])[0] || "", "-- Any Logged-In User --");
+      fillSelect("tsDiscordRole", g.roles, (ts.discordPostRoleIds || [])[0] || "", "-- Anyone in Forum --");
+      document.getElementById("tsBotUrl").value = ts.publicBotUrl || "";
+
+      const cz = c.customize || {};
+      document.getElementById("czEnabled").value = String(cz.enabled !== false);
+      document.getElementById("czTitle").value = cz.panelTitle || "";
+      document.getElementById("czDesc").value = cz.panelDescription || "";
+      document.getElementById("czAllowOptOut").checked = cz.allowOptOutSync !== false;
+      document.getElementById("czAllowHidePts").checked = cz.allowHidePoints !== false;
+      document.getElementById("czAllowDiscordName").checked = cz.allowDiscordName !== false;
+      document.getElementById("czAllowCustomName").checked = cz.allowCustomName !== false;
+      document.getElementById("czAllowReset").checked = cz.allowResetNickname !== false;
+      document.getElementById("czOptInLbl").value = cz.optInLabel || "Opt In to Name Changes";
+      document.getElementById("czOptOutLbl").value = cz.optOutLabel || "Opt Out of Name Changes";
+      document.getElementById("czShowPtsLbl").value = cz.showPtsLabel || "Show [pts] in Name";
+      document.getElementById("czHidePtsLbl").value = cz.hidePtsLabel || "Hide [pts] from Name";
+      document.getElementById("czResetLbl").value = cz.resetLabel || "Reset My Nickname";
+
+      const tk = c.tickets || {};
+      document.getElementById("tEnabled").value = String(Boolean(tk.enabled));
+      fillSelect("tPanelCh", g.channels, tk.panelChannelId);
+      fillSelect("tCategory", g.categories || [], tk.categoryId);
+      fillSelect("tTranscriptCh", g.channels, tk.transcriptChannelId);
+      fillSelect("tSupportRole", g.roles, (tk.supportRoleIds || [])[0] || "");
+      document.getElementById("tNameFmt").value = tk.namingFormat || "ticket-{username}-{num}";
+      document.getElementById("tMaxOpen").value = tk.maxOpenPerUser || 2;
+      document.getElementById("tDeleteDelay").value = tk.deleteDelaySeconds || 5;
+      document.getElementById("tAutoDm").checked = tk.autoDmTranscript !== false;
+      document.getElementById("tSaveChan").checked = tk.saveTranscriptToChannel !== false;
+      document.getElementById("tTitle").value = tk.panelTitle || "";
+      document.getElementById("tWelcome").value = tk.welcomeMessage || "";
+      document.getElementById("tDesc").value = tk.panelDescription || "";
+      renderPermCheckboxes("tCreatorPerms", tk.creatorPermissions);
+      renderPermCheckboxes("tSupportPerms", tk.supportPermissions);
+      renderTopics();
+      renderDeployTopicChecks();
+
+      document.getElementById("amEnabled").value = String(Boolean(c.autoMod?.enabled));
+      fillSelect("amLogCh", g.channels, c.autoMod?.logChannelId || c.modLogChannelId);
+      document.getElementById("amPurge").value = String(c.enablePurgeCommand !== false);
+      document.getElementById("amAction").value = c.autoMod?.action || "delete_warn";
+      document.getElementById("amTimeout").value = c.autoMod?.timeoutMinutes || 5;
+      document.getElementById("amInvites").value = String(Boolean(c.autoMod?.blockInvites));
+      document.getElementById("amMentions").value = c.autoMod?.maxMentions ?? 5;
+      document.getElementById("amSpamMax").value = c.autoMod?.spamMaxMessages ?? 5;
+      document.getElementById("amSpamWin").value = c.autoMod?.spamWindowSeconds ?? 7;
+      document.getElementById("amWords").value = (c.autoMod?.blockedWords || []).join(", ");
+
+      fillSelect("annChannel", g.channels, c.announceChannelId);
+      renderAdminUsers();
+      renderCommands();
+      renderRules();
+      renderReactionPanels();
+      renderAuditLogs();
+      resizeAllTextareas();
+    }
+
+    function renderCtfdLinks() {
+      const links = STATE.ctfdLinks || {};
+      const entries = Object.entries(links);
+      document.getElementById("ctfdLinksBody").innerHTML = entries.map(([uid, l]) => `
+        <tr>
+          <td>${escapeHtml(l.discordTag || uid)}</td>
+          <td><strong>${escapeHtml(l.ctfdName)}</strong></td>
+          <td>${escapeHtml(l.ctfdTeamName || "-")}</td>
+          <td><button class="btn btn-danger btn-sm" onclick="removeCtfdLink('${escapeHtml(uid)}')">Unlink</button></td>
+        </tr>
+      `).join("") || `<tr><td colspan="4" style="color:var(--muted)">No linked accounts.</td></tr>`;
+    }
+
+    async function addCtfdLink() {
+      if (IS_PREVIEW) return toast("Preview mode.");
+      const discordUserId = document.getElementById("linkMemberSel").value;
+      const ctfdUsername = document.getElementById("linkCtfdName").value;
+      const r = await fetch("/api/ctfd/links", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ guildId: SELECTED_GUILD_ID, discordUserId, ctfdUsername })
+      });
+      const d = await r.json();
+      if (!r.ok) return toast(d.error || "Link failed");
+      toast("Linked!");
+      loadState();
+    }
+
+    async function removeCtfdLink(uid) {
+      if (IS_PREVIEW) return toast("Preview mode.");
+      await fetch(`/api/ctfd/links/${encodeURIComponent(uid)}?guildId=${encodeURIComponent(SELECTED_GUILD_ID)}`, { method: "DELETE" });
+      toast("Unlinked.");
+      loadState();
+    }
+
+    async function setMemberNickname() {
+      if (IS_PREVIEW) return toast("Preview mode.");
+      const discordUserId = document.getElementById("nickMemberSel").value;
+      const nickname = document.getElementById("nickOverrideVal").value;
+      const r = await fetch("/api/member-nickname", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ guildId: SELECTED_GUILD_ID, discordUserId, nickname })
+      });
+      const d = await r.json();
+      if (!r.ok) return toast(d.error || "Failed");
+      toast("Nickname updated!");
+    }
+
+    function renderCommands() {
+      const g = getSelectedGuild();
+      const cmds = STATE.config.customCommands || [];
+      document.getElementById("commandsList").innerHTML = cmds.map((cmd, i) => `
+        <details class="sub-box" style="margin-bottom:10px;">
+          <summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:4px 0;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="color:var(--gold-bright);font-size:1.05rem;">▸</span>
+              <strong>/${escapeHtml(cmd.trigger || "unnamed")}</strong>
+              <span class="badge">${(cmd.buttons||[]).length} button(s)</span>
+            </div>
+            <span style="color:var(--muted);font-size:0.78rem;">click to expand</span>
+          </summary>
+          <div style="margin-top:10px;">
+          <div class="grid">
+            <div><label>Trigger</label><input value="${escapeHtml(cmd.trigger)}" onchange="STATE.config.customCommands[${i}].trigger=this.value" /></div>
+            <div>
+              <label>Required Role</label>
+              <select onchange="STATE.config.customCommands[${i}].requiredRoleId=this.value">
+                <option value="">-- Any Role --</option>
+                ${g.roles.map(rl => `<option value="${escapeHtml(rl.id)}" ${rl.id===cmd.requiredRoleId?"selected":""}>${escapeHtml(rl.name)}</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <label>DM Only</label>
+              <select onchange="STATE.config.customCommands[${i}].dmOnly=this.value==='true'">
+                <option value="false" ${!cmd.dmOnly?"selected":""}>No</option>
+                <option value="true" ${cmd.dmOnly?"selected":""}>Yes</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:8px;">
+            <label>Reply Text</label>
+            <textarea onchange="STATE.config.customCommands[${i}].reply=this.value">${escapeHtml(cmd.reply)}</textarea>
+            <div class="var-hint">
+              <strong>Variables:</strong> <code>{user}</code> (pings user) • <code>{username}</code> (plain name) • <code>{server}</code> (server name) • Supports Discord Markdown (<code>**bold**</code>, <code>> quote</code>, <code>\`code\`</code>).
+            </div>
+          </div>
+          <div style="margin-top:8px;">
+            <label>Buttons (${(cmd.buttons||[]).length}/5)</label>
+            ${(cmd.buttons||[]).map((b, bi) => `
+              <div class="grid" style="margin-bottom:6px;background:#0d1016;padding:6px;border-radius:6px;">
+                <input placeholder="Label" value="${escapeHtml(b.label)}" onchange="STATE.config.customCommands[${i}].buttons[${bi}].label=this.value" />
+                <select onchange="STATE.config.customCommands[${i}].buttons[${bi}].actionType=this.value">
+                  <option value="role" ${b.actionType==="role"?"selected":""}>Toggle Role</option>
+                  <option value="url" ${b.actionType==="url"?"selected":""}>URL Link</option>
+                  <option value="ctfd_link" ${b.actionType==="ctfd_link"?"selected":""}>CTFd Link</option>
+                  <option value="verify" ${b.actionType==="verify"?"selected":""}>Verify</option>
+                  <option value="customize" ${b.actionType==="customize"?"selected":""}>Customize</option>
+                  <option value="ticket" ${b.actionType==="ticket"?"selected":""}>Open Ticket</option>
+                </select>
+                <select onchange="STATE.config.customCommands[${i}].buttons[${bi}].roleId=this.value">
+                  <option value="">-- Role (if Toggle Role) --</option>
+                  ${g.roles.map(rl => `<option value="${escapeHtml(rl.id)}" ${rl.id===b.roleId?"selected":""}>${escapeHtml(rl.name)}</option>`).join("")}
+                </select>
+                <input placeholder="URL (if URL)" value="${escapeHtml(b.url||"")}" onchange="STATE.config.customCommands[${i}].buttons[${bi}].url=this.value" />
+                <button type="button" class="btn btn-danger btn-sm" onclick="STATE.config.customCommands[${i}].buttons.splice(${bi},1);renderCommands()">X</button>
+              </div>
+            `).join("")}
+            <div class="row" style="margin-top:6px;">
+              <button type="button" class="btn btn-sec btn-sm" onclick="addCmdButton(${i})">+ Add Button</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="STATE.config.customCommands.splice(${i},1);renderCommands()">Delete Command</button>
+            </div>
+          </div>
+          </div>
+        </details>
+      `).join("");
+    }
+
+    function addCommandRow() {
+      STATE.config.customCommands.push({
+        trigger: "newcommand", reply: "Response text here.", dmOnly: false, requiredRoleId: "", buttons: [], selectMenu: null
+      });
+      renderCommands();
+    }
+
+    function addCmdButton(cmdIdx) {
+      const cmd = STATE.config.customCommands[cmdIdx];
+      cmd.buttons = cmd.buttons || [];
+      if (cmd.buttons.length >= 5) return toast("Max 5 buttons per command.");
+      cmd.buttons.push({ id: "btn_" + Date.now(), label: "Action", actionType: "role", url: "", roleId: "" });
+      renderCommands();
+    }
+
+    function renderTopics() {
+      const g = getSelectedGuild();
+      const topics = STATE.config.tickets?.topics || [];
+      document.getElementById("ticketTopicsList").innerHTML = topics.map((t, i) => {
+        t.subOptions = Array.isArray(t.subOptions) ? t.subOptions : [];
+        return `
+        <div class="sub-box">
+          <div class="grid">
+            <div><label>Topic ID</label><input value="${escapeHtml(t.id)}" onchange="STATE.config.tickets.topics[${i}].id=this.value" /></div>
+            <div><label>Topic Label</label><input value="${escapeHtml(t.label)}" onchange="STATE.config.tickets.topics[${i}].label=this.value" /></div>
+            <div><label>Description</label><input value="${escapeHtml(t.description||"")}" onchange="STATE.config.tickets.topics[${i}].description=this.value" /></div>
+            <div>
+              <label>Default Ping Role (if no sub-menu)</label>
+              <select onchange="STATE.config.tickets.topics[${i}].defaultRoleId=this.value">
+                <option value="">-- None --</option>
+                ${g.roles.map(rl => `<option value="${escapeHtml(rl.id)}" ${rl.id===t.defaultRoleId?"selected":""}>${escapeHtml(rl.name)}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+          <div class="check-grid" style="margin-top:8px;">
+            <label class="check-item">
+              <input type="checkbox" ${t.pingSupportTeam !== false ? "checked" : ""} onchange="STATE.config.tickets.topics[${i}].pingSupportTeam=this.checked" />
+              Ping General Support Role(s) when this topic is opened
+            </label>
+          </div>
+          <div style="margin-top:8px;">
+            <label>Follow-up Sub-Menu Prompt (shown privately if Sub-Options exist)</label>
+            <input placeholder="Which challenge module do you need help with?" value="${escapeHtml(t.subPrompt||"")}" onchange="STATE.config.tickets.topics[${i}].subPrompt=this.value" />
+          </div>
+          <div style="margin-top:10px;">
+            <label>Sub-Options / Modules (${t.subOptions.length}) — Pings specific role when chosen</label>
+            ${t.subOptions.map((so, si) => `
+              <div class="grid" style="margin-bottom:6px;background:#0d1016;padding:8px;border-radius:6px;">
+                <input placeholder="ID (e.g. osint)" value="${escapeHtml(so.id)}" onchange="STATE.config.tickets.topics[${i}].subOptions[${si}].id=this.value" />
+                <input placeholder="Label (e.g. OSINT)" value="${escapeHtml(so.label)}" onchange="STATE.config.tickets.topics[${i}].subOptions[${si}].label=this.value" />
+                <input placeholder="Description" value="${escapeHtml(so.description||"")}" onchange="STATE.config.tickets.topics[${i}].subOptions[${si}].description=this.value" />
+                <select onchange="STATE.config.tickets.topics[${i}].subOptions[${si}].pingRoleId=this.value">
+                  <option value="">-- Ping Role --</option>
+                  ${g.roles.map(rl => `<option value="${escapeHtml(rl.id)}" ${rl.id===so.pingRoleId?"selected":""}>${escapeHtml(rl.name)}</option>`).join("")}
+                </select>
+                <button type="button" class="btn btn-danger btn-sm" onclick="STATE.config.tickets.topics[${i}].subOptions.splice(${si},1);renderTopics()">X</button>
+              </div>
+            `).join("")}
+            <div class="row" style="margin-top:6px;">
+              <button type="button" class="btn btn-sec btn-sm" onclick="STATE.config.tickets.topics[${i}].subOptions.push({id:'mod_'+Math.random().toString(36).slice(2,6),label:'OSINT',description:'',pingRoleId:''});renderTopics()">+ Add Sub-Option (Module)</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="STATE.config.tickets.topics.splice(${i},1);renderTopics();renderDeployTopicChecks()">Remove Topic</button>
+            </div>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    function renderDeployTopicChecks() {
+      const topics = STATE.config.tickets?.topics || [];
+      const el = document.getElementById("deployTopicChecks");
+      if (!el) return;
+      el.innerHTML = topics.map(t => `
+        <label class="check-item">
+          <input type="checkbox" value="${escapeHtml(t.id)}" checked /> ${escapeHtml(t.label)} (<code>${escapeHtml(t.id)}</code>)
+        </label>
+      `).join("");
+    }
+
+    async function deployTicketPanel() {
+      const topicIds = [...document.querySelectorAll("#deployTopicChecks input[type='checkbox']:checked")].map(el => el.value);
+      return postAction("/api/deploy-tickets", { topicIds });
+    }
+
+    function addTopicRow() {
+      STATE.config.tickets.topics.push({
+        id: "topic_" + Math.random().toString(36).slice(2, 6),
+        label: "New Topic",
+        description: "",
+        defaultRoleId: "",
+        subPrompt: "Select a specific module...",
+        subOptions: []
+      });
+      renderTopics();
+      renderDeployTopicChecks();
+    }
+
+    function renderRules() {
+      const g = getSelectedGuild();
+      const list = document.getElementById("rulesList");
+      const rules = STATE.config.roleRules || [];
+      list.innerHTML = rules.map((r, i) => {
+        const actions = Array.isArray(r.actions) ? r.actions : [{ action: r.action || "add", roleId: r.roleId || "" }];
+        r.actions = actions;
+        return `
+        <div class="sub-box">
+          <div class="grid">
+            <div><label>Rule Name</label><input value="${escapeHtml(r.name)}" onchange="STATE.config.roleRules[${i}].name=this.value" /></div>
+            <div>
+              <label>Enabled</label>
+              <select onchange="STATE.config.roleRules[${i}].enabled=this.value==='true'">
+                <option value="true" ${r.enabled ? "selected" : ""}>Enabled</option>
+                <option value="false" ${!r.enabled ? "selected" : ""}>Disabled</option>
+              </select>
+            </div>
+            <div>
+              <label>Trigger</label>
+              <select onchange="STATE.config.roleRules[${i}].trigger=this.value">
+                <option value="ctfd_linked" ${r.trigger==="ctfd_linked"?"selected":""}>CTFd Account Linked</option>
+                <option value="ctfd_unlinked" ${r.trigger==="ctfd_unlinked"?"selected":""}>CTFd Account Unlinked</option>
+                <option value="ctfd_max_points" ${r.trigger==="ctfd_max_points"?"selected":""}>Reached Max CTFd Points</option>
+                <option value="ctfd_points_gte" ${r.trigger==="ctfd_points_gte"?"selected":""}>CTFd Points >= Threshold</option>
+                <option value="verified" ${r.trigger==="verified"?"selected":""}>Passed Verification</option>
+                <option value="member_join" ${r.trigger==="member_join"?"selected":""}>Member Joined</option>
+              </select>
+            </div>
+            <div><label>Points Threshold (if >=)</label><input type="number" value="${escapeHtml(r.threshold||0)}" onchange="STATE.config.roleRules[${i}].threshold=Number(this.value)" /></div>
+            <div>
+              <label>Auto-Revert if Condition Lost</label>
+              <select onchange="STATE.config.roleRules[${i}].autoRevert=this.value==='true'">
+                <option value="false" ${!r.autoRevert?"selected":""}>No</option>
+                <option value="true" ${r.autoRevert?"selected":""}>Yes</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-top:10px;">
+            <label>Role Actions (runs all actions when trigger fires)</label>
+            ${actions.map((a, ai) => `
+              <div class="row" style="margin-bottom:6px;">
+                <select style="width:160px;" onchange="STATE.config.roleRules[${i}].actions[${ai}].action=this.value">
+                  <option value="add" ${a.action==="add"?"selected":""}>Add Role</option>
+                  <option value="remove" ${a.action==="remove"?"selected":""}>Remove Role</option>
+                </select>
+                <select style="flex:1;min-width:180px;" onchange="STATE.config.roleRules[${i}].actions[${ai}].roleId=this.value">
+                  <option value="">-- Select Role --</option>
+                  ${g.roles.map(rl => `<option value="${escapeHtml(rl.id)}" ${rl.id===a.roleId?"selected":""}>${escapeHtml(rl.name)}</option>`).join("")}
+                </select>
+                <button type="button" class="btn btn-danger btn-sm" onclick="STATE.config.roleRules[${i}].actions.splice(${ai},1);renderRules()">Remove Action</button>
+              </div>
+            `).join("")}
+            <div class="row" style="margin-top:8px;">
+              <button type="button" class="btn btn-sec btn-sm" onclick="STATE.config.roleRules[${i}].actions.push({action:'add',roleId:''});renderRules()">+ Add Role Action</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="STATE.config.roleRules.splice(${i},1);renderRules()">Delete Rule</button>
+            </div>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    function renderReactionPanels() {
+      const g = getSelectedGuild();
+      const panels = STATE.config.reactionPanels || (STATE.config.reactionPanels = []);
+      document.getElementById("reactionPanelsList").innerHTML = panels.map((p, i) => {
+        p.mappings = Array.isArray(p.mappings) ? p.mappings : [];
+        return `
+        <details class="sub-box" style="margin-bottom:10px;">
+          <summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:4px 0;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="color:var(--gold-bright);font-size:1.05rem;">▸</span>
+              <strong>${escapeHtml(p.title || "Untitled Panel")}</strong>
+              <span class="badge">${(p.mappings||[]).length} mapping(s)</span>
+              <span class="badge">${p.channelId ? "Channel set" : "No channel"}</span>
+            </div>
+            <span style="color:var(--muted);font-size:0.78rem;">click to expand</span>
+          </summary>
+          <div style="margin-top:10px;">
+          <div class="grid">
+            <div><label>Panel Title</label><input value="${escapeHtml(p.title)}" onchange="STATE.config.reactionPanels[${i}].title=this.value" /></div>
+            <div>
+              <label>Target Channel</label>
+              <select onchange="STATE.config.reactionPanels[${i}].channelId=this.value">
+                <option value="">-- Select Channel --</option>
+                ${g.channels.map(ch => `<option value="${escapeHtml(ch.id)}" ${ch.id===p.channelId?"selected":""}>${escapeHtml(ch.name)}</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <label>Mode</label>
+              <select onchange="STATE.config.reactionPanels[${i}].mode=this.value">
+                <option value="toggle" ${p.mode!=="add_only"?"selected":""}>Toggle (React = Add, Unreact = Remove)</option>
+                <option value="add_only" ${p.mode==="add_only"?"selected":""}>Add Only</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:8px;">
+            <label>Description</label>
+            <textarea onchange="STATE.config.reactionPanels[${i}].description=this.value">${escapeHtml(p.description||"")}</textarea>
+          </div>
+          <div style="margin-top:10px;">
+            <label>Emoji → Role Mappings (${p.mappings.length})</label>
+            ${p.mappings.map((m, mi) => `
+              <div class="grid" style="margin-bottom:6px;background:#0d1016;padding:8px;border-radius:6px;">
+                <input placeholder="Emoji (e.g. 🛡️)" value="${escapeHtml(m.emoji)}" onchange="STATE.config.reactionPanels[${i}].mappings[${mi}].emoji=this.value" />
+                <input placeholder="Label (optional)" value="${escapeHtml(m.label||"")}" onchange="STATE.config.reactionPanels[${i}].mappings[${mi}].label=this.value" />
+                <select onchange="STATE.config.reactionPanels[${i}].mappings[${mi}].roleId=this.value">
+                  <option value="">-- Select Role --</option>
+                  ${g.roles.map(rl => `<option value="${escapeHtml(rl.id)}" ${rl.id===m.roleId?"selected":""}>${escapeHtml(rl.name)}</option>`).join("")}
+                </select>
+                <button type="button" class="btn btn-danger btn-sm" onclick="STATE.config.reactionPanels[${i}].mappings.splice(${mi},1);renderReactionPanels()">Remove</button>
+              </div>
+            `).join("")}
+            <div class="row" style="margin-top:8px;">
+              <button type="button" class="btn btn-sec btn-sm" onclick="STATE.config.reactionPanels[${i}].mappings.push({emoji:'🛡️',roleId:'',label:''});renderReactionPanels()">+ Add Emoji Role</button>
+              <button type="button" class="btn btn-sm" onclick="deployReactionPanel('${escapeHtml(p.id)}')">Deploy Panel</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="STATE.config.reactionPanels.splice(${i},1);renderReactionPanels()">Delete Panel</button>
+            </div>
+          </div>
+          </div>
+        </details>`;
+      }).join("") || `<p style="color:var(--muted);font-size:0.86rem;">No reaction role panels configured yet.</p>`;
+    }
+
+    function addReactionPanel() {
+      STATE.config.reactionPanels = STATE.config.reactionPanels || [];
+      STATE.config.reactionPanels.push({
+        id: "rp_" + Math.random().toString(36).slice(2, 8),
+        title: "Self-Assign Roles",
+        description: "React below to assign or remove your roles.",
+        channelId: "",
+        messageId: "",
+        mode: "toggle",
+        mappings: [{ emoji: "🛡️", roleId: "", label: "" }]
+      });
+      renderReactionPanels();
+    }
+
+    async function deployReactionPanel(panelId) {
+      return postAction("/api/deploy-reaction-panel", { panelId });
+    }
+
+    function addRuleRow() {
+      STATE.config.roleRules.push({
+        id: "rule_" + Math.random().toString(36).slice(2, 8),
+        name: "New Multi-Action Rule",
+        enabled: true,
+        trigger: "ctfd_linked",
+        threshold: 0,
+        autoRevert: false,
+        actions: [{ action: "add", roleId: "" }]
+      });
+      renderRules();
+    }
+
+    function renderAuditLogs() {
+      const q = (document.getElementById("auditFilter").value || "").toLowerCase();
+      const logs = (STATE?.auditLogs || []).filter(l =>
+        !q || `${l.category} ${l.actor} ${l.summary} ${l.details}`.toLowerCase().includes(q)
+      );
+      document.getElementById("auditBody").innerHTML = logs.map(l => `
+        <tr>
+          <td>${escapeHtml(new Date(l.timestamp).toLocaleString())}</td>
+          <td><span class="badge">${escapeHtml(l.category)}</span></td>
+          <td>${escapeHtml(l.actor)}</td>
+          <td>${escapeHtml(l.summary)}</td>
+          <td style="color:var(--muted)">${escapeHtml(l.details || "")}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" style="color:var(--muted)">No audit logs recorded yet.</td></tr>`;
+    }
+
+    async function clearAuditLogs() {
+      if (IS_PREVIEW) return toast("Preview mode.");
+      await fetch(`/api/audit-logs?guildId=${encodeURIComponent(SELECTED_GUILD_ID)}`, { method: "DELETE" });
+      toast("Audit logs cleared.");
+      loadState();
+    }
+
+    async function sendAnnouncement() {
+      if (IS_PREVIEW) return toast("Preview mode.");
+      const r = await fetch("/api/announce", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          guildId: SELECTED_GUILD_ID,
+          channelId: document.getElementById("annChannel").value,
+          useEmbed: document.getElementById("annEmbed").value === "true",
+          embedTitle: document.getElementById("annTitle").value,
+          embedColor: document.getElementById("annColor").value,
+          message: document.getElementById("annMessage").value
+        })
+      });
+      const d = await r.json();
+      if (!r.ok) return toast(d.error || "Failed");
+      toast("Announcement sent!");
+      document.getElementById("annMessage").value = "";
+    }
+
+    const ALL_ADMIN_PERMS = [
+      { key: "presence", label: "Presence & Prefix" },
+      { key: "welcome", label: "Welcome & Leave" },
+      { key: "announce", label: "Announcements" },
+      { key: "commands", label: "Custom Commands" },
+      { key: "moderation", label: "Moderation & Auto-Mod / Audit Logs" },
+      { key: "verification", label: "Verification" },
+      { key: "ctfd", label: "CTFd & /customize" },
+      { key: "tools", label: "Tools Sync" },
+      { key: "tickets", label: "Tickets" },
+      { key: "rules", label: "Role Rules" },
+      { key: "manageUsers", label: "Manage Admin Users" }
+    ];
+
+    function setPermChecks(containerId, checked) {
+      document.querySelectorAll(`#${CSS.escape(containerId)} input[type="checkbox"]`).forEach(cb => { cb.checked = checked; });
+    }
+
+    function getGuildsForPerms() {
+      return (STATE && STATE.guilds) || [];
+    }
+
+    function renderPermGrid(containerId, selectedPerms) {
+      const set = selectedPerms || {};
+      return ALL_ADMIN_PERMS.map(p => `
+        <label class="check-item">
+          <input type="checkbox" value="${escapeHtml(p.key)}" ${set[p.key] ? "checked" : ""} /> ${escapeHtml(p.label)}
+        </label>
+      `).join("");
+    }
+
+    function renderServerPermBlocks(prefix, userPerms, userServerPerms) {
+      const guilds = getGuildsForPerms();
+      if (!guilds.length) {
+        const containerId = `${prefix}_global`;
+        return `
+          <div class="sub-box" style="margin-bottom:10px;">
+            <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <label style="margin:0;">Permissions (global)</label>
+              <div class="row" style="gap:6px;">
+                <button type="button" class="btn btn-sec btn-sm" onclick="setPermChecks('${escapeHtml(containerId)}', true)">Select All</button>
+                <button type="button" class="btn btn-sec btn-sm" onclick="setPermChecks('${escapeHtml(containerId)}', false)">Clear</button>
+              </div>
+            </div>
+            <div class="check-grid" id="${escapeHtml(containerId)}">
+              ${renderPermGrid(containerId, userPerms || {})}
+            </div>
+          </div>`;
+      }
+      return guilds.map((g, gi) => {
+        const gid = g.id;
+        const containerId = `${prefix}_${gid}`;
+        const serverPerms = (userServerPerms && userServerPerms[gid]) ? userServerPerms[gid] : (userPerms || {});
+        const initials = escapeHtml((g.name || "?").split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase() || "?");
+        const icon = g.icon
+          ? `<img src="${escapeHtml(g.icon)}" alt="" style="width:22px;height:22px;border-radius:6px;object-fit:cover;border:1px solid var(--border);vertical-align:middle;margin-right:8px;">`
+          : `<span style="display:inline-flex;width:22px;height:22px;border-radius:6px;align-items:center;justify-content:center;background:#1e2636;border:1px solid var(--border);color:var(--gold);font-size:0.6rem;font-weight:700;vertical-align:middle;margin-right:8px;">${initials}</span>`;
+        return `
+          <details class="sub-box" style="margin-bottom:10px;" ${gi === 0 ? "open" : ""}>
+            <summary style="cursor:pointer;color:var(--gold);font-weight:600;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <span style="display:flex;align-items:center;min-width:0;">${icon}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(g.name || "Unnamed Server")}</span></span>
+              <span style="color:var(--muted);font-size:0.76rem;font-weight:400;">${escapeHtml(gid)}</span>
+            </summary>
+            <div style="margin-top:10px;">
+              <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <label style="margin:0;">Permissions for this server</label>
+                <div class="row" style="gap:6px;">
+                  <button type="button" class="btn btn-sec btn-sm" onclick="setPermChecks('${escapeHtml(containerId)}', true)">Select All</button>
+                  <button type="button" class="btn btn-sec btn-sm" onclick="setPermChecks('${escapeHtml(containerId)}', false)">Clear</button>
+                  <button type="button" class="btn btn-sec btn-sm" onclick="copyPermsToAllServers('${escapeHtml(prefix)}', '${escapeHtml(gid)}')">Copy to All Servers</button>
+                </div>
+              </div>
+              <div class="check-grid" id="${escapeHtml(containerId)}" data-guild-id="${escapeHtml(gid)}">
+                ${renderPermGrid(containerId, serverPerms)}
+              </div>
+            </div>
+          </details>
+        `;
+      }).join("");
+    }
+
+    function readServerPerms(prefix) {
+      const guilds = getGuildsForPerms();
+      if (!guilds.length) {
+        const containerId = `${prefix}_global`;
+        const perms = {};
+        document.querySelectorAll(`#${CSS.escape(containerId)} input[type="checkbox"]`).forEach(cb => { perms[cb.value] = cb.checked; });
+        return { __global__: perms };
+      }
+      const serverPermissions = {};
+      guilds.forEach(g => {
+        const containerId = `${prefix}_${g.id}`;
+        const perms = {};
+        document.querySelectorAll(`#${CSS.escape(containerId)} input[type="checkbox"]`).forEach(cb => {
+          perms[cb.value] = cb.checked;
+        });
+        serverPermissions[g.id] = perms;
+      });
+      return serverPermissions;
+    }
+
+    function copyPermsToAllServers(prefix, sourceGuildId) {
+      const sourceId = `${prefix}_${sourceGuildId}`;
+      const source = {};
+      document.querySelectorAll(`#${CSS.escape(sourceId)} input[type="checkbox"]`).forEach(cb => { source[cb.value] = cb.checked; });
+      getGuildsForPerms().forEach(g => {
+        const containerId = `${prefix}_${g.id}`;
+        document.querySelectorAll(`#${CSS.escape(containerId)} input[type="checkbox"]`).forEach(cb => { cb.checked = Boolean(source[cb.value]); });
+      });
+      toast("Permissions copied to all servers (remember to save).");
+    }
+
+    function renderAdminUsers() {
+      document.getElementById("newAdminPerms").innerHTML = renderServerPermBlocks("newPerms", {}, {});
+
+      const list = STATE.users || [];
+      document.getElementById("adminUsersList").innerHTML = list.map((u, idx) => `
+        <details class="sub-box" style="margin-bottom:10px;">
+          <summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:4px 0;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="color:var(--gold-bright);font-size:1.05rem;">▸</span>
+              <strong>${escapeHtml(u.username)}</strong>
+              <span class="badge">${u.isOwner ? "Owner (Full Access)" : "Admin"}</span>
+              ${!u.enabled ? '<span class="badge" style="background:var(--danger);">Disabled</span>' : ""}
+              ${u.mustChangePassword ? '<span class="badge" style="background:var(--gold);color:#000;">Must change password</span>' : ""}
+            </div>
+            <span style="color:var(--muted);font-size:0.78rem;">click to expand</span>
+          </summary>
+          <div style="margin-top:10px;">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+            <div></div>
+            <div class="row">
+              ${!u.isOwner ? `
+                <label class="check-item" style="padding:4px 8px;">
+                  <input type="checkbox" id="uEnabled_${idx}" ${u.enabled ? "checked" : ""} /> Enabled
+                </label>
+              ` : ""}
+              <label class="check-item" style="padding:4px 8px;">
+                <input type="checkbox" id="uForceReset_${idx}" ${u.mustChangePassword ? "checked" : ""} /> Force password reset on next login
+              </label>
+            </div>
+          </div>
+          ${!u.isOwner ? `
+            <div style="margin-top:6px;">
+              <label style="margin-bottom:8px;">Permissions by Server</label>
+              ${renderServerPermBlocks(`uPerms_${idx}`, u.permissions || {}, u.serverPermissions || {})}
+            </div>
+          ` : `<p style="color:var(--muted);font-size:0.84rem;margin:6px 0 0;">Owner has full access to all servers.</p>`}
+          <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px;">
+            <input id="uName_${idx}" type="text" value="${escapeHtml(u.username)}" placeholder="Username" style="width:160px;" />
+            <input id="uPass_${idx}" type="password" placeholder="New password (optional)" style="width:220px;" />
+            <button type="button" class="btn btn-sm" onclick="updateAdminUser('${escapeHtml(u.username)}', ${idx}, ${Boolean(u.isOwner)})">Save User</button>
+            ${!u.isOwner ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteAdminUser('${escapeHtml(u.username)}')">Delete</button>` : ""}
+          </div>
+          </div>
+        </details>
+      `).join("") || `<p style="color:var(--muted)">No users visible (requires Manage Users permission).</p>`;
+    }
+
+    async function createAdminUser() {
+      if (IS_PREVIEW) return toast("Preview mode.");
+      const username = document.getElementById("newAdminUser").value;
+      const password = document.getElementById("newAdminPass").value;
+      const serverPermissions = readServerPerms("newPerms");
+      const guilds = getGuildsForPerms();
+      const permissions = guilds.length ? (serverPermissions[guilds[0].id] || {}) : (serverPermissions.__global__ || {});
+      const payloadServerPerms = guilds.length ? serverPermissions : {};
+
+      const r = await fetch("/api/admin/users", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ guildId: SELECTED_GUILD_ID, username, password, permissions, serverPermissions: payloadServerPerms })
+      });
+      const d = await r.json();
+      if (!r.ok) return toast(d.error || "Failed");
+      toast("Admin user created!");
+      document.getElementById("newAdminUser").value = "";
+      document.getElementById("newAdminPass").value = "";
+      loadState();
+    }
+
+    async function updateAdminUser(username, idx, isOwner) {
+      if (IS_PREVIEW) return toast("Preview mode.");
+      const password = document.getElementById(`uPass_${idx}`).value;
+      const newName = document.getElementById(`uName_${idx}`).value.trim();
+      const body = {};
+      if (newName && newName !== username) body.newUsername = newName;
+      if (password) body.password = password;
+      const forceCb = document.getElementById(`uForceReset_${idx}`);
+      if (forceCb) body.forcePasswordReset = forceCb.checked;
+      if (!isOwner) {
+        body.enabled = document.getElementById(`uEnabled_${idx}`).checked;
+        const serverPermissions = readServerPerms(`uPerms_${idx}`);
+        const guilds = getGuildsForPerms();
+        body.permissions = guilds.length ? (serverPermissions[guilds[0].id] || {}) : (serverPermissions.__global__ || {});
+        body.serverPermissions = guilds.length ? serverPermissions : {};
+      }
+      body.guildId = SELECTED_GUILD_ID;
+      const r = await fetch(`/api/admin/users/${encodeURIComponent(username)}`, {
+        method: "PUT", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      const d = await r.json();
+      if (!r.ok) return toast(d.error || "Failed");
+      toast(`Updated user ${username}!`);
+      loadState();
+    }
+
+    async function deleteAdminUser(username) {
+      if (IS_PREVIEW) return toast("Preview mode.");
+      if (!confirm(`Delete admin user "${username}"?`)) return;
+      await fetch(`/api/admin/users/${encodeURIComponent(username)}?guildId=${encodeURIComponent(SELECTED_GUILD_ID)}`, { method: "DELETE" });
+      toast("User deleted.");
+      loadState();
+    }
+
+    async function saveConfig() {
+      if (IS_PREVIEW) return toast("Preview mode: deploy to public/index.html to save live settings.");
+      const c = STATE.config;
+      const payload = {
+        ...c,
+        guildId: SELECTED_GUILD_ID,
+        prefix: document.getElementById("cfgPrefix").value,
+        privatePrefixMode: document.getElementById("cfgPrivMode").value,
+        onlineStatus: document.getElementById("cfgOnlineStatus").value,
+        statusType: document.getElementById("cfgStatusType").value,
+        statusText: document.getElementById("cfgStatusText").value,
+        welcomeChannelId: document.getElementById("wChannel").value,
+        autoRoleId: document.getElementById("wAutoRole").value,
+        leaveChannelId: document.getElementById("wLeaveChannel").value,
+        welcomeMessage: document.getElementById("wMsg").value,
+        leaveMessage: document.getElementById("wLeaveMsg").value,
+        announceChannelId: document.getElementById("annChannel").value,
+        modLogChannelId: document.getElementById("amLogCh").value,
+        enablePurgeCommand: document.getElementById("amPurge").value === "true",
+        verification: {
+          ...c.verification,
+          enabled: document.getElementById("vEnabled").value === "true",
+          channelId: document.getElementById("vChannel").value,
+          verifiedRoleId: document.getElementById("vRole").value,
+          secondaryRoleId: document.getElementById("vRole2").value,
+          removeRoleId: document.getElementById("vRemoveRole").value,
+          captchaType: document.getElementById("vType").value,
+          panelTitle: document.getElementById("vTitle").value,
+          panelDescription: document.getElementById("vDesc").value
+        },
+        ctfd: {
+          ...c.ctfd,
+          enabled: document.getElementById("cEnabled").value === "true",
+          baseUrl: document.getElementById("cUrl").value,
+          apiToken: document.getElementById("cToken").value,
+          mode: document.getElementById("cMode").value,
+          syncIntervalMinutes: Number(document.getElementById("cInterval").value || 5),
+          syncNicknames: document.getElementById("cSyncNick").value === "true",
+          leaderboardRoleSyncEnabled: document.getElementById("cLbRoleSyncEnabled").value === "true",
+          leaderboardRoleSyncIntervalMinutes: Number(document.getElementById("cLbRoleSyncInterval").value || 5),
+          nicknameFormat: document.getElementById("cNickFmt").value,
+          top10ChannelId: document.getElementById("cTop10Ch").value,
+          top1RoleId: document.getElementById("cTop1Role").value,
+          top10RoleId: document.getElementById("cTop10Role").value,
+          testbotReportChannelId: document.getElementById("cTestbotReportCh").value,
+          writeupChannelId: document.getElementById("cWriteupCh").value,
+          writeupApiUrl: document.getElementById("cWriteupApiUrl").value.trim(),
+          requireUserTokenOnLink: document.getElementById("cReqToken").value === "true"
+        },
+        toolSync: {
+          ...c.toolSync,
+          enabled: document.getElementById("tsEnabled").value === "true",
+          forumChannelId: document.getElementById("tsForumCh").value,
+          ctfdPageRoute: document.getElementById("tsRoute").value,
+          ctfdPageTitle: document.getElementById("tsTitle").value,
+          addToolPageRoute: document.getElementById("tsAddRoute").value,
+          addToolPageTitle: document.getElementById("tsAddTitle").value,
+          noPostKeyword: document.getElementById("tsNoPost").value,
+          allowSiteSubmissions: document.getElementById("tsAllowSubmit").value === "true",
+          requireCtfdLogin: document.getElementById("tsReqLogin").value === "true",
+          discordButtonLabel: document.getElementById("tsDiscordBtn").value,
+          externalButtonLabel: document.getElementById("tsExtBtn").value,
+          siteSubmitRoleIds: document.getElementById("tsSiteRole").value ? [document.getElementById("tsSiteRole").value] : (c.toolSync?.siteSubmitRoleIds || []),
+          discordPostRoleIds: document.getElementById("tsDiscordRole").value ? [document.getElementById("tsDiscordRole").value] : (c.toolSync?.discordPostRoleIds || []),
+          publicBotUrl: document.getElementById("tsBotUrl").value.trim()
+        },
+        customize: {
+          enabled: document.getElementById("czEnabled").value === "true",
+          panelTitle: document.getElementById("czTitle").value,
+          panelDescription: document.getElementById("czDesc").value,
+          allowOptOutSync: document.getElementById("czAllowOptOut").checked,
+          allowHidePoints: document.getElementById("czAllowHidePts").checked,
+          allowDiscordName: document.getElementById("czAllowDiscordName").checked,
+          allowCustomName: document.getElementById("czAllowCustomName").checked,
+          allowResetNickname: document.getElementById("czAllowReset").checked,
+          optInLabel: document.getElementById("czOptInLbl").value,
+          optOutLabel: document.getElementById("czOptOutLbl").value,
+          showPtsLabel: document.getElementById("czShowPtsLbl").value,
+          hidePtsLabel: document.getElementById("czHidePtsLbl").value,
+          resetLabel: document.getElementById("czResetLbl").value
+        },
+        tickets: {
+          ...c.tickets,
+          enabled: document.getElementById("tEnabled").value === "true",
+          panelChannelId: document.getElementById("tPanelCh").value,
+          categoryId: document.getElementById("tCategory").value,
+          transcriptChannelId: document.getElementById("tTranscriptCh").value,
+          supportRoleIds: document.getElementById("tSupportRole").value ? [document.getElementById("tSupportRole").value] : [],
+          namingFormat: document.getElementById("tNameFmt").value,
+          maxOpenPerUser: Number(document.getElementById("tMaxOpen").value || 2),
+          deleteDelaySeconds: Number(document.getElementById("tDeleteDelay").value || 5),
+          autoDmTranscript: document.getElementById("tAutoDm").checked,
+          saveTranscriptToChannel: document.getElementById("tSaveChan").checked,
+          panelTitle: document.getElementById("tTitle").value,
+          welcomeMessage: document.getElementById("tWelcome").value,
+          panelDescription: document.getElementById("tDesc").value,
+          creatorPermissions: readPermCheckboxes("tCreatorPerms"),
+          supportPermissions: readPermCheckboxes("tSupportPerms")
+        },
+        autoMod: {
+          ...c.autoMod,
+          enabled: document.getElementById("amEnabled").value === "true",
+          logChannelId: document.getElementById("amLogCh").value,
+          action: document.getElementById("amAction").value,
+          timeoutMinutes: Number(document.getElementById("amTimeout").value || 5),
+          blockInvites: document.getElementById("amInvites").value === "true",
+          maxMentions: Number(document.getElementById("amMentions").value || 5),
+          spamMaxMessages: Number(document.getElementById("amSpamMax").value || 5),
+          spamWindowSeconds: Number(document.getElementById("amSpamWin").value || 7),
+          blockedWords: document.getElementById("amWords").value.split(",").map(s => s.trim()).filter(Boolean)
+        }
+      };
+
+      const r = await fetch("/api/config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const d = await r.json();
+      if (!r.ok) return toast(d.error || "Save failed");
+      toast("Settings saved!");
+      loadState();
+    }
+
+    async function postAction(url, body) {
+      if (IS_PREVIEW) return toast("Preview mode: deploy to public/index.html to run live actions.");
+      const r = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ guildId: SELECTED_GUILD_ID, ...(body || {}) })
+      });
+      const d = await r.json();
+      if (!r.ok) return toast(d.error || "Action failed");
+      toast("Done!");
+      loadState();
+    }
+
+    // --- Tools Manager ---
+    let TOOL_MANAGER_DATA = null;
+
+    function escapeHtmlTM(s) { return escapeHtml(s); }
+
+    async function loadToolManager() {
+      const status = document.getElementById('toolManagerStatus');
+      const list = document.getElementById('toolManagerList');
+      if (status) status.textContent = 'Loading tools...';
+      if (list) list.innerHTML = '';
+      try {
+        const r = await fetch(`/api/tools/list?guildId=${encodeURIComponent(SELECTED_GUILD_ID || '')}`);
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || 'Failed to load tools');
+        TOOL_MANAGER_DATA = d;
+        const siteErr = d.siteError ? ` | Site error: ${d.siteError}` : '';
+        if (status) status.textContent = `Loaded ${(d.siteTools||[]).length} site tool(s), ${(d.discordSources||[]).reduce((a,s)=>a+(s.tools||[]).length,0)} Discord post(s).${siteErr}`;
+        renderToolManager();
+      } catch (err) {
+        if (status) status.textContent = 'Error: ' + err.message;
+      }
+    }
+
+    function toolTargetsHtml(prefix) {
+      const d = TOOL_MANAGER_DATA || {};
+      const targets = [{id:'site', label:'CTFd site (/tools page)', kind:'site'}];
+      const discords = Array.isArray(d.discordTargets) ? d.discordTargets : [];
+      if (discords.length) {
+        discords.forEach(t => targets.push({id:`discord:${t.guildId}`, label:`Discord: ${t.guildName} (#${t.channelName || 'tool-repository'})`, kind:'discord', guildId:t.guildId}));
+      } else {
+        targets.push({id:'discord:all', label:'Discord tool-repository (all configured servers)', kind:'discord-all'});
+      }
+      return targets.map(t => `
+        <label class="check-item" style="margin:2px 0;">
+          <input type="checkbox" class="${escapeHtmlTM(prefix)}-target" data-kind="${escapeHtmlTM(t.kind)}" data-guild-id="${escapeHtmlTM(t.guildId||'')}" checked>
+          ${escapeHtmlTM(t.label)}
+        </label>
+      `).join('');
+    }
+
+    function renderToolManager() {
+      const list = document.getElementById('toolManagerList');
+      if (!list) return;
+      const d = TOOL_MANAGER_DATA || { siteTools: [], discordSources: [] };
+      const sections = [];
+
+      sections.push(`
+        <details class="sub-box" open style="margin-bottom:12px;">
+          <summary style="cursor:pointer;color:var(--gold);font-weight:700;">CTFd Site Tools (${(d.siteTools||[]).length})</summary>
+          <div style="margin-top:10px;">
+            ${d.siteError ? `<p style="color:#f3b7c1;font-size:0.84rem;margin-bottom:8px;">Site load error: ${escapeHtmlTM(d.siteError)}</p>` : ''}
+            ${(d.siteTools||[]).length ? (d.siteTools||[]).map((t, i) => toolRowHtml('site', i, t)).join('') : `<p style="color:var(--muted);font-size:0.84rem;">No site tools found.</p>`}
+          </div>
+        </details>
+      `);
+
+      (d.discordSources || []).forEach((src, si) => {
+        sections.push(`
+          <details class="sub-box" style="margin-bottom:12px;">
+            <summary style="cursor:pointer;color:var(--gold);font-weight:700;">Discord: ${escapeHtmlTM(src.guildName)} / #${escapeHtmlTM(src.channelName || 'tool-repository')} (${(src.tools||[]).length})</summary>
+            <div style="margin-top:10px;">
+              ${src.error ? `<p style="color:#f3b7c1;font-size:0.84rem;">${escapeHtmlTM(src.error)}</p>` : ''}
+              ${(src.tools||[]).length ? (src.tools||[]).map((t, i) => toolRowHtml(`discord_${si}`, i, t, src)).join('') : `<p style="color:var(--muted);font-size:0.84rem;">No Discord tool posts found.</p>`}
+            </div>
+          </details>
+        `);
+      });
+
+      list.innerHTML = sections.join('') || `<p style="color:var(--muted);">No tools loaded.</p>`;
+      resizeAllTextareas();
+    }
+
+    function toolRowHtml(scope, idx, t, src) {
+      const id = `tool_${scope}_${idx}`.replace(/[^a-zA-Z0-9_]/g,'_');
+      const cats = (t.categories || []).join(', ');
+      const meta = [cats ? `Categories: ${cats}` : '', t.submittedBy ? `By: ${t.submittedBy}` : ''].filter(Boolean).join(' • ');
+      return `
+        <div class="sub-box" style="margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap;">
+            <div style="min-width:0;flex:1;">
+              <div style="font-weight:700;color:var(--text-main);">${escapeHtmlTM(t.title || '')}</div>
+              <div style="color:var(--muted);font-size:0.8rem;margin-top:4px;white-space:pre-wrap;">${escapeHtmlTM(t.description || '')}</div>
+              ${meta ? `<div style="color:var(--text-dim);font-size:0.74rem;margin-top:6px;font-family:var(--font-mono);">${escapeHtmlTM(meta)}</div>` : ''}
+              ${t.url ? `<div style="margin-top:6px;font-size:0.78rem;"><a href="${escapeHtmlTM(t.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--gold-bright);text-decoration:underline;">${escapeHtmlTM(t.url)}</a></div>` : ''}
+            </div>
+            <div class="row" style="gap:6px;">
+              <button type="button" class="btn btn-sec btn-sm" onclick="toggleToolEditor('${escapeHtmlTM(id)}')">Edit</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="toggleToolRemove('${escapeHtmlTM(id)}')">Remove</button>
+            </div>
+          </div>
+
+          <div id="${escapeHtmlTM(id)}_edit" class="hidden" style="margin-top:12px;border-top:1px solid var(--border-subtle);padding-top:12px;">
+            <div class="grid">
+              <div><label>Title</label><input id="${escapeHtmlTM(id)}_title" value="${escapeHtmlTM(t.title || '')}"></div>
+              <div><label>URL</label><input id="${escapeHtmlTM(id)}_url" value="${escapeHtmlTM(t.url || '')}"></div>
+              <div style="grid-column:1/-1;">
+                <label>Categories (Discord tags)</label>
+                <div class="check-grid" id="${escapeHtmlTM(id)}_cats_wrap">
+                  ${(() => {
+                    const allCats = [...new Set([ ...((TOOL_MANAGER_DATA&&TOOL_MANAGER_DATA.availableCategories)||[]), ...((t.categories)||[]) ].filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+                    const selected = new Set((t.categories||[]).map(x=>String(x).toLowerCase()));
+                    if (!allCats.length) return '<p style="color:var(--muted);font-size:0.8rem;">No category tags found. Run tools sync or add tags in Discord.</p>';
+                    return allCats.map(c => '<label class="check-item" style="margin:2px 0;"><input type="checkbox" class="' + escapeHtmlTM(id) + '_catcb" value="' + escapeHtmlTM(c) + '" ' + (selected.has(String(c).toLowerCase()) ? 'checked' : '') + '> ' + escapeHtmlTM(c) + '</label>').join('');
+                  })()}
+                </div>
+              </div>
+              <div style="grid-column:1/-1;"><label>Description</label><textarea id="${escapeHtmlTM(id)}_desc">${escapeHtmlTM(t.description || '')}</textarea></div>
+            </div>
+            <div style="margin-top:10px;">
+              <label>Apply edit to:</label>
+              <div class="check-grid">${toolTargetsHtml(id + '_edit')}</div>
+            </div>
+            <div class="row" style="margin-top:10px;">
+              <button type="button" class="btn btn-sm" onclick="saveToolEdit('${escapeHtmlTM(id)}', decodeURIComponent('${encodeURIComponent(t.title||'')}'), decodeURIComponent('${encodeURIComponent(t.url||'')}'))">Save Edit</button>
+              <button type="button" class="btn btn-sec btn-sm" onclick="toggleToolEditor('${escapeHtmlTM(id)}')">Cancel</button>
+            </div>
+          </div>
+
+          <div id="${escapeHtmlTM(id)}_remove" class="hidden" style="margin-top:12px;border-top:1px solid var(--border-subtle);padding-top:12px;">
+            <label>Remove from:</label>
+            <div class="check-grid">${toolTargetsHtml(id + '_remove')}</div>
+            <p style="color:var(--muted);font-size:0.76rem;margin-top:8px;">If you remove from the site but keep it in Discord, a future sync may add it back.</p>
+            <div class="row" style="margin-top:10px;">
+              <button type="button" class="btn btn-danger btn-sm" onclick="confirmToolRemove('${escapeHtmlTM(id)}', decodeURIComponent('${encodeURIComponent(t.title||'')}'), decodeURIComponent('${encodeURIComponent(t.url||'')}'))">Confirm Remove</button>
+              <button type="button" class="btn btn-sec btn-sm" onclick="toggleToolRemove('${escapeHtmlTM(id)}')">Cancel</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleToolEditor(id) {
+      const el = document.getElementById(id + '_edit');
+      if (el) el.classList.toggle('hidden');
+      const rem = document.getElementById(id + '_remove');
+      if (rem) rem.classList.add('hidden');
+      resizeAllTextareas();
+    }
+    function toggleToolRemove(id) {
+      const el = document.getElementById(id + '_remove');
+      if (el) el.classList.toggle('hidden');
+      const ed = document.getElementById(id + '_edit');
+      if (ed) ed.classList.add('hidden');
+    }
+
+    function readTargetSelection(prefix) {
+      const checked = [...document.querySelectorAll(`.${CSS.escape(prefix)}-target:checked`)];
+      const removeFromSite = checked.some(cb => cb.dataset.kind === 'site');
+      const allDiscord = checked.some(cb => cb.dataset.kind === 'discord-all');
+      const guildIds = allDiscord ? [] : checked.filter(cb => cb.dataset.kind === 'discord' && cb.dataset.guildId).map(cb => cb.dataset.guildId);
+      return { removeFromSite, allDiscord, guildIds, any: removeFromSite || allDiscord || guildIds.length > 0 };
+    }
+
+    async function confirmToolRemove(id, title, url) {
+      const sel = readTargetSelection(id + '_remove');
+      if (!sel.any) return toast('Select at least one place to remove from.');
+      if (!confirm(`Remove "${title}" from the selected location(s)?`)) return;
+      try {
+        const r = await fetch('/api/tools/delete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            guildId: SELECTED_GUILD_ID || '',
+            title, url,
+            removeFromSite: sel.removeFromSite,
+            removeFromDiscordGuildIds: sel.guildIds,
+            removeFromAllDiscord: sel.allDiscord
+          })
+        });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || 'Failed to remove tool');
+        toast('Tool removal completed.');
+        await loadToolManager();
+      } catch (err) {
+        toast(err.message || 'Remove failed');
+      }
+    }
+
+    async function saveToolEdit(id, originalTitle, originalUrl) {
+      const sel = readTargetSelection(id + '_edit');
+      if (!sel.any) return toast('Select at least one place to apply the edit.');
+      const title = document.getElementById(id + '_title').value.trim();
+      const url = document.getElementById(id + '_url').value.trim();
+      const description = document.getElementById(id + '_desc').value.trim();
+      const catCbs = [...document.querySelectorAll(`.${CSS.escape(id)}_catcb:checked`)];
+      const categories = catCbs.map(cb => cb.value.trim()).filter(Boolean);
+      try {
+        const r = await fetch('/api/tools/update', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            guildId: SELECTED_GUILD_ID || '',
+            originalTitle, originalUrl,
+            title, url, description, categories,
+            updateSite: sel.removeFromSite,
+            updateAllDiscord: sel.allDiscord,
+            discordGuildIds: sel.guildIds
+          })
+        });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || 'Failed to update tool');
+        const parts = [];
+        if (d.site) parts.push('site');
+        if (Array.isArray(d.discord)) {
+          const ok = d.discord.filter(x=>x.updated).map(x=>x.guildName + (x.note ? ` [${x.note}]` : ''));
+          const bad = d.discord.filter(x=>x.updated===false).map(x=>x.guildName + (x.error ? ` (${x.error})` : (x.note ? ` [${x.note}]` : '')));
+          if (ok.length) parts.push('discord: ' + ok.join(', '));
+          if (bad.length) parts.push('discord failed: ' + bad.join(', '));
+        }
+        if (d.siteError) parts.push('site error: ' + d.siteError);
+        toast(parts.length ? ('Tool updated: ' + parts.join(' | ')) : 'Tool update completed (no targets changed).');
+        await loadToolManager();
+      } catch (err) {
+        toast(err.message || 'Update failed');
+      }
+    }
+
+    // --- Triggers ---
+    let TRIGGERS = [];
+    async function loadTriggers() {
+      const status = document.getElementById('triggerStatus');
+      const list = document.getElementById('triggerList');
+      if (status) status.textContent = 'Loading...';
+      try {
+        const r = await fetch('/api/triggers');
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || 'Failed');
+        TRIGGERS = d.triggers || [];
+        if (status) status.textContent = `Loaded ${TRIGGERS.length} trigger(s).`;
+        renderTriggers();
+      } catch (err) {
+        if (status) status.textContent = 'Error: ' + err.message;
+      }
+    }
+    function renderTriggers() {
+      const list = document.getElementById('triggerList');
+      if (!list) return;
+      if (!TRIGGERS.length) { list.innerHTML = '<p style="color:var(--muted);">No triggers defined.</p>'; return; }
+      list.innerHTML = TRIGGERS.map((t, i) => `
+        <div class="sub-box" style="margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div>
+              <div style="font-weight:700;color:var(--text-main);">${escapeHtml(t.name)} ${t.enabled ? '' : '<span style="color:var(--muted);font-size:0.75rem;">(disabled)</span>'}</div>
+              <div style="color:var(--muted);font-size:0.78rem;margin-top:2px;">Trigger: ${escapeHtml(t.trigger)}${t.conditionRoleId ? ' (role: ' + escapeHtml(t.conditionRoleId) + ')' : ''}</div>
+              <div style="color:var(--text-dim);font-size:0.74rem;margin-top:4px;font-family:var(--font-mono);">${(t.actions||[]).map(a=>escapeHtml(a.type + ': ' + (a.message||'').slice(0,40))).join(' | ')}</div>
+            </div>
+            <div class="row" style="gap:6px;">
+              <button type="button" class="btn btn-sec btn-sm" onclick="editTrigger(${i})">Edit</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteTrigger('${escapeHtml(t.id)}')">Delete</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+    let TRIGGER_FORM_ACTIONS = [];
+
+    function showTriggerForm(existing) {
+      const form = document.getElementById('triggerForm');
+      form.classList.remove('hidden');
+      document.getElementById('triggerFormTitle').textContent = existing ? 'Edit Trigger' : 'Add Trigger';
+      document.getElementById('trigId').value = existing ? existing.id : ('trig_' + Date.now());
+      document.getElementById('trigName').value = existing ? existing.name : '';
+      document.getElementById('trigType').value = existing ? existing.trigger : 'verified';
+      document.getElementById('trigRole').value = existing ? (existing.conditionRoleId || '') : '';
+      document.getElementById('trigEnabled').value = existing ? String(existing.enabled !== false) : 'true';
+      TRIGGER_FORM_ACTIONS = existing ? (existing.actions || []).map(a => ({...a})) : [];
+      renderTriggerActions();
+    }
+
+    function hideTriggerForm() {
+      document.getElementById('triggerForm').classList.add('hidden');
+      TRIGGER_FORM_ACTIONS = [];
+    }
+
+    function renderTriggerActions() {
+      const wrap = document.getElementById('trigActions');
+      if (!TRIGGER_FORM_ACTIONS.length) { wrap.innerHTML = '<p style="color:var(--muted);font-size:0.82rem;">No actions yet.</p>'; return; }
+      wrap.innerHTML = TRIGGER_FORM_ACTIONS.map((a, i) => `
+        <div class="sub-box" style="margin-bottom:8px;padding:8px;">
+          <div class="grid" style="gap:6px;">
+            <div>
+              <label>Type</label>
+              <select onchange="TRIGGER_FORM_ACTIONS[${i}].type=this.value; renderTriggerActions();">
+                <option value="dm" ${a.type==='dm'?'selected':''}>dm</option>
+                <option value="channel" ${a.type==='channel'?'selected':''}>channel</option>
+                <option value="role_add" ${a.type==='role_add'?'selected':''}>role_add</option>
+                <option value="role_remove" ${a.type==='role_remove'?'selected':''}>role_remove</option>
+              </select>
+            </div>
+            ${a.type === 'channel' ? `<div><label>Channel ID</label><input type="text" value="${escapeHtml(a.channelId||'')}" onchange="TRIGGER_FORM_ACTIONS[${i}].channelId=this.value" /></div>` : ''}
+            ${(a.type === 'role_add' || a.type === 'role_remove') ? `<div><label>Role ID</label><input type="text" value="${escapeHtml(a.roleId||'')}" onchange="TRIGGER_FORM_ACTIONS[${i}].roleId=this.value" /></div>` : ''}
+            <div style="grid-column:1/-1;">
+              <label>Message (use {user})</label>
+              <textarea onchange="TRIGGER_FORM_ACTIONS[${i}].message=this.value">${escapeHtml(a.message||'')}</textarea>
+            </div>
+            ${a.type === 'channel' ? `<div><label><input type="checkbox" ${a.mentionUser!==false?'checked':''} onchange="TRIGGER_FORM_ACTIONS[${i}].mentionUser=this.checked" /> Mention user</label></div>` : ''}
+          </div>
+          <button type="button" class="btn btn-danger btn-sm" style="margin-top:6px;" onclick="TRIGGER_FORM_ACTIONS.splice(${i},1); renderTriggerActions();">Remove action</button>
+        </div>
+      `).join('');
+    }
+
+    function addTriggerAction() {
+      TRIGGER_FORM_ACTIONS.push({ type: 'dm', message: '', mentionUser: true });
+      renderTriggerActions();
+    }
+
+    async function saveTriggerForm() {
+      const id = document.getElementById('trigId').value || ('trig_' + Date.now());
+      const name = document.getElementById('trigName').value.trim();
+      if (!name) return toast('Name is required.');
+      const trigger = document.getElementById('trigType').value;
+      const conditionRoleId = document.getElementById('trigRole').value.trim();
+      const enabled = document.getElementById('trigEnabled').value === 'true';
+      if (!TRIGGER_FORM_ACTIONS.length) return toast('Add at least one action.');
+      for (const a of TRIGGER_FORM_ACTIONS) { if (!a.message || !a.message.trim()) return toast('Action message required.'); }
+      const trig = { id, name, enabled, trigger, conditionRoleId, actions: TRIGGER_FORM_ACTIONS };
+      const idx = TRIGGERS.findIndex(t => t.id === id);
+      if (idx >= 0) TRIGGERS[idx] = trig; else TRIGGERS.push(trig);
+      await saveTriggers();
+      hideTriggerForm();
+    }
+
+    function editTrigger(i) {
+      const t = TRIGGERS[i];
+      if (!t) return;
+      showTriggerForm(t);
+    }
+
+    async function deleteTrigger(id) {
+      if (!confirm('Delete this trigger?')) return;
+      TRIGGERS = TRIGGERS.filter(t => t.id !== id);
+      await saveTriggers();
+    }
+
+    async function saveTriggers() {
+      try {
+        const r = await fetch('/api/triggers', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ triggers: TRIGGERS }) });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || 'Save failed');
+        TRIGGERS = d.triggers || TRIGGERS;
+        renderTriggers();
+        toast('Triggers saved.');
+      } catch (err) { toast(err.message || 'Save failed'); }
+    }
+
+    async function deployCtfdLinkPanel() {
+      const channelId = document.getElementById("cCtfdLinkCh").value;
+      if (!channelId) return toast("Select a channel first.");
+      await postAction("/api/deploy-ctfd-link", { channelId });
+    }
+
+    loadState();
+  </script>
+</body>
+</html>
