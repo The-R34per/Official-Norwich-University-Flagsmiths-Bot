@@ -878,6 +878,16 @@ async function evaluateTriggers(trigger, guild, member, context = {}) {
         } else if (act.type === "channel" && act.channelId) {
           let ch = guild.channels.cache.get(act.channelId);
           if (!ch) ch = await guild.channels.fetch(act.channelId).catch(() => null);
+          if (!ch) {
+            const needle = String(act.channelId).toLowerCase().replace(/^#/, "");
+            ch = guild.channels.cache.find((c) => c.isTextBased() && (c.name.toLowerCase() === needle || c.id === act.channelId)) || null;
+            if (!ch) {
+              try {
+                const fetched = await guild.channels.fetch().catch(() => null);
+                if (fetched) ch = fetched.find((c) => c.isTextBased() && c.name.toLowerCase() === needle) || null;
+              } catch {}
+            }
+          }
           if (ch && ch.isTextBased()) {
             const content = act.mentionUser ? `<@${member.id}> ${msg}` : msg;
             await ch.send({ content });
@@ -2198,252 +2208,186 @@ async function checkAutoMod(message) {
 
 
 async function runTestbotReport(interaction) {
-        const warnings = [];
-        const errors = [];
-        const ok = [];
-        const lines = [];
-        const add = (s) => lines.push(s);
-        const warn = (s) => { warnings.push(s); };
-        const err = (s) => { errors.push(s); };
-        const good = (s) => { ok.push(s); };
+  const warnings = [];
+  const errors = [];
+  const ok = [];
+  const lines = [];
+  const add = (s) => lines.push(s);
+  const warn = (s) => { warnings.push(s); };
+  const err = (s) => { errors.push(s); };
+  const good = (s) => { ok.push(s); };
 
-        add("=== Unit 1819 Bot Deep Self-Check Report ===");
-        add(`Generated: ${new Date().toISOString()}`);
-        add(`Node: ${process.version} | Platform: ${process.platform} ${process.arch}`);
-        add(`Uptime: ${Math.round(process.uptime())}s`);
-        const mem = process.memoryUsage();
-        add(`Memory: RSS ${Math.round(mem.rss/1024/1024)}MB, Heap ${Math.round(mem.heapUsed/1024/1024)}/${Math.round(mem.heapTotal/1024/1024)}MB`);
-        add("");
-
-        // --- Discord ---
-        add("--- Discord ---");
-        if (client.isReady()) good("Discord logged in"); else err("Discord NOT logged in");
-        add(`Logged in: ${client.isReady() ? "YES" : "NO"}`);
-        add(`Bot tag: ${client.user ? client.user.tag : "n/a"}`);
-        add(`Guilds: ${client.guilds.cache.size}`);
-        if (client.guilds.cache.size === 0) warn("Bot is in no guilds");
-        add(`Channels (cached): ${client.channels.cache.size}`);
-        add(`Users (cached): ${client.users.cache.size}`);
-        add(`WS ping: ${client.ws.ping}ms`);
-        if (client.ws.ping > 500) warn("High Discord latency (>500ms)");
-        add(`Intents: Guilds, GuildMembers, GuildMessages, MessageContent, DirectMessages, Reactions, Moderation`);
-        add("");
-
-        // --- Config ---
-        add("--- Config ---");
-        add(`Prefix: ${botConfig.prefix || "n/a"}`);
-        add(`CTFd enabled: ${Boolean(botConfig.ctfd?.enabled)}`);
-        add(`CTFd base URL: ${botConfig.ctfd?.baseUrl || "(not set)"}`);
-        if (botConfig.ctfd?.enabled && !botConfig.ctfd?.baseUrl) err("CTFd enabled but base URL missing");
-        add(`CTFd API token: ${botConfig.ctfd?.apiToken ? "SET" : "MISSING"}`);
-        if (botConfig.ctfd?.enabled && !botConfig.ctfd?.apiToken) err("CTFd enabled but API token missing");
-        add(`Tools sync enabled: ${botConfig.toolSync?.enabled !== false}`);
-        add(`Tools publicBotUrl: ${botConfig.toolSync?.publicBotUrl || "(not set)"}`);
-        if (botConfig.toolSync?.enabled !== false && !botConfig.toolSync?.publicBotUrl) warn("Tools sync enabled but publicBotUrl not set");
-        add(`Tools forum channel: ${botConfig.toolSync?.forumChannelId || "(default)"}`);
-        add(`Welcome channel: ${botConfig.welcomeChannelId || "(not set)"}`);
-        add(`Announce channel: ${botConfig.announceChannelId || "(not set)"}`);
-        add(`Mod log channel: ${botConfig.modLogChannelId || "(not set)"}`);
-        add(`Auto-mod enabled: ${Boolean(botConfig.autoMod?.enabled)}`);
-        add(`Tickets enabled: ${Boolean(botConfig.tickets?.enabled)}`);
-        add(`Verification enabled: ${Boolean(botConfig.verification?.enabled)}`);
-        add(`Custom commands: ${(botConfig.customCommands || []).length}`);
-        add(`Role rules: ${(botConfig.roleRules || []).length}`);
-        add(`Trigger rules: ${triggerRules.length}`);
-        add("");
-
-        // --- Files ---
-        add("--- Files ---");
-        const fs = require("fs");
-        const checkFile = (f) => fs.existsSync(path.join(__dirname, f)) ? "OK" : "MISSING";
-        const fChecks = [
-          ["config.json", "config.json"],
-          ["users.json", "users.json"],
-          ["triggerRules.json", "triggerRules.json"],
-          ["auditLogs.json", "auditLogs.json"],
-          ["tickets.json", "tickets.json"],
-          ["links.json", "links.json"],
-          ["userPrefs.json", "userPrefs.json"],
-          ["public/index.html", "public/index.html"],
-          ["tools.html", "tools.html"],
-          ["submit_tool.html", "submit_tool.html"],
-        ];
-        for (const [label, f] of fChecks) {
-          const status = checkFile(f);
-          add(`${label}: ${status}`);
-          if (status === "MISSING") warn(`Missing file: ${f}`);
-        }
-        add(`users.json: ${users.length} users`);
-        add(`auditLogs.json: ${auditLogs.length} entries`);
-        add("");
-
-        // --- Environment ---
-        add("--- Environment ---");
-        add(`DISCORD_TOKEN: ${process.env.DISCORD_TOKEN ? "SET" : "MISSING"}`);
-        if (!process.env.DISCORD_TOKEN) err("DISCORD_TOKEN missing");
-        add(`CONSOLE_PORT: ${process.env.CONSOLE_PORT || "3080 (default)"}`);
-        add(`ADMIN_USER: ${process.env.ADMIN_USER || "admin (default)"}`);
-        add(`ADMIN_PASS: ${process.env.ADMIN_PASS ? "SET" : "MISSING (default used)"}`);
-        if (!process.env.ADMIN_PASS) warn("ADMIN_PASS not set; default password in use");
-        add(`Sessions active: ${sessions.size}`);
-        add("");
-
-        // --- CTFd Connectivity ---
-        add("--- CTFd Connectivity ---");
-        try {
-          if (botConfig.ctfd?.enabled && botConfig.ctfd?.baseUrl && botConfig.ctfd?.apiToken) {
-            const r = await ctfdRequest("/api/v1/config", "GET").catch((e) => { throw e; });
-            add(`CTFd reachable: YES (name: ${r?.data?.ctf_name || "unknown"})`);
-            good("CTFd reachable");
-          } else {
-            add("CTFd: not configured or disabled");
-            if (botConfig.ctfd?.enabled) warn("CTFd enabled but not fully configured");
-          }
-        } catch (e) {
-          add(`CTFd reachable: NO (${e.message})`);
-          err(`CTFd not reachable: ${e.message}`);
-        }
-        add("");
-
-        // --- Tools Sync ---
-        add("--- Tools Sync ---");
-        try {
-          const forums = getToolRepoForums();
-          add(`Tool repo forums found: ${forums.length}`);
-          if (forums.length === 0) warn("No tool repo forums found");
-          for (const f of forums) add(`  - ${f.guildName} / #${f.channelName} (${f.channelId})`);
-        } catch (e) {
-          add(`Tool repo forums: error (${e.message})`);
-          err(`Tool repo forums error: ${e.message}`);
-        }
-        add("");
-
-        // --- Channels validity ---
-        add("--- Channel Checks ---");
-        const checkCh = (label, id) => {
-          if (!id) { add(`${label}: (not set)`); return; }
-          const ch = client.channels.cache.get(id);
-          if (ch) { add(`${label}: OK (#${ch.name})`); }
-          else { add(`${label}: NOT FOUND (${id})`); warn(`${label} channel not found: ${id}`); }
-        };
-        checkCh("Welcome channel", botConfig.welcomeChannelId);
-        checkCh("Announce channel", botConfig.announceChannelId);
-        checkCh("Mod log channel", botConfig.modLogChannelId);
-        checkCh("Top10 channel", botConfig.ctfd?.top10ChannelId);
-        add("");
-
-        // --- Roles ---
-        add("--- Role Checks ---");
-        for (const g of client.guilds.cache.values()) {
-          if (botConfig.ctfd?.top1RoleId) {
-            const r = g.roles.cache.get(botConfig.ctfd.top1RoleId);
-            add(`Top1 role (${g.name}): ${r ? r.name : "NOT FOUND"}`);
-            if (!r) warn(`Top1 role not found in ${g.name}`);
-          }
-          if (botConfig.ctfd?.top10RoleId) {
-            const r = g.roles.cache.get(botConfig.ctfd.top10RoleId);
-            add(`Top10 role (${g.name}): ${r ? r.name : "NOT FOUND"}`);
-            if (!r) warn(`Top10 role not found in ${g.name}`);
-          }
-          if (botConfig.autoRoleId) {
-            const r = g.roles.cache.get(botConfig.autoRoleId);
-            add(`Auto role (${g.name}): ${r ? r.name : "NOT FOUND"}`);
-            if (!r) warn(`Auto role not found in ${g.name}`);
-          }
-        }
-        add("");
-
-        // --- Permissions ---
-        add("--- Permissions ---");
-        add(`ALL_PERMISSIONS: ${ALL_PERMISSIONS.join(", ")}`);
-        add("");
-
-        // --- Warnings/Errors summary ---
-        add("=== WARNINGS ===");
-        if (warnings.length === 0) add("None");
-        else warnings.forEach((w) => add(`- ${w}`));
-        add("");
-        add("=== ERRORS ===");
-        if (errors.length === 0) add("None");
-        else errors.forEach((e) => add(`- ${e}`));
-        add("");
-        add("=== OK ===");
-        if (ok.length === 0) add("None");
-        else ok.forEach((o) => add(`- ${o}`));
-        add("");
-        add("=== End of Report ===");
-
-        const report = lines.join("\n");
-
-        // Brief summary for channel
-        let brief = `Self-check complete: **${errors.length} error(s)**, **${warnings.length} warning(s)**, **${ok.length} OK**. Full report sent via DM.`;
-        if (errors.length) brief += "\nErrors: " + errors.slice(0,5).map((e) => "• " + e).join("\n");
-        if (warnings.length) brief += "\nWarnings: " + warnings.slice(0,5).map((w) => "• " + w).join("\n");
-        await interaction.editReply({ content: brief });
-
-        // Send full report via DM in chunks
-        try {
-          const chunkSize = 1900;
-          const chunks = [];
-          for (let i = 0; i < report.length; i += chunkSize) chunks.push(report.slice(i, i + chunkSize));
-          for (let i = 0; i < chunks.length; i++) {
-            await interaction.user.send({ content: "```\n" + chunks[i] + "\n```" });
-          }
-        } catch (e) {
-          await interaction.followUp({ content: `Could not DM you the full report: ${e.message}`, ephemeral: true });
-        }
-        return;
-      }
-
-client.on(Events.InteractionCreate, async (interaction) => {
   try {
-      if (name === "runtrigger") {
-        if (
-          !interaction.member.permissions.has(PermissionFlagsBits.Administrator) &&
-          !interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)
-        ) {
-          return interaction.reply({ content: "Admin only.", ephemeral: true });
-        }
-        const nameFilter = interaction.options.getString("name");
-        await interaction.deferReply({ ephemeral: true });
-        const targets = triggerRules.filter((r) => r.enabled && (nameFilter ? r.name === nameFilter : r.trigger === "manual"));
-        if (targets.length === 0) return interaction.editReply("No matching triggers found.");
-        for (const rule of targets) {
-          for (const act of rule.actions || []) {
-            if (!act.message) continue;
-            const msg = act.message.replace(/\{user\}/g, `<@${interaction.user.id}>`).replace(/\{username\}/g, interaction.user.username);
-            try {
-              if (act.type === "dm") await interaction.user.send({ content: msg });
-              else if (act.type === "channel" && act.channelId) {
-                const ch = interaction.guild.channels.cache.get(act.channelId) || await interaction.guild.channels.fetch(act.channelId).catch(() => null);
-                if (ch && ch.isTextBased()) await ch.send({ content: act.mentionUser ? `<@${interaction.user.id}> ${msg}` : msg });
-              } else if (act.type === "role_add" && act.roleId) {
-                const role = interaction.guild.roles.cache.get(act.roleId) || await interaction.guild.roles.fetch(act.roleId).catch(() => null);
-                if (role) await interaction.member.roles.add(role).catch(() => {});
-              } else if (act.type === "role_remove" && act.roleId) {
-                const role = interaction.guild.roles.cache.get(act.roleId) || await interaction.guild.roles.fetch(act.roleId).catch(() => null);
-                if (role) await interaction.member.roles.remove(role).catch(() => {});
-              }
-            } catch (e) {
-              console.error("[RUNTRIGGER] action failed:", e.message);
-            }
-          }
-          addAuditLog("TRIGGER", interaction.user.tag, `Manual trigger "${rule.name}" ran`, "manual");
-        }
-        return interaction.editReply(`✅ Ran ${targets.length} trigger(s).`);
+    add("=== Unit 1819 Bot Deep Self-Check Report ===");
+    add(`Generated: ${new Date().toISOString()}`);
+    add(`Node: ${process.version} | Platform: ${process.platform} ${process.arch}`);
+    add(`Uptime: ${Math.round(process.uptime())}s`);
+    const mem = process.memoryUsage();
+    add(`Memory: RSS ${Math.round(mem.rss/1024/1024)}MB, Heap ${Math.round(mem.heapUsed/1024/1024)}/${Math.round(mem.heapTotal/1024/1024)}MB`);
+    add("");
+    add("--- Discord ---");
+    if (client.isReady()) good("Discord logged in"); else err("Discord NOT logged in");
+    add(`Logged in: ${client.isReady() ? "YES" : "NO"}`);
+    add(`Bot tag: ${client.user ? client.user.tag : "n/a"}`);
+    add(`Guilds: ${client.guilds.cache.size}`);
+    if (client.guilds.cache.size === 0) warn("Bot is in no guilds");
+    add(`Channels (cached): ${client.channels.cache.size}`);
+    add(`Users (cached): ${client.users.cache.size}`);
+    add(`WS ping: ${client.ws.ping}ms`);
+    if (client.ws.ping > 500) warn("High Discord latency (>500ms)");
+    add("");
+    add("--- Config ---");
+    add(`Prefix: ${botConfig.prefix || "n/a"}`);
+    add(`CTFd enabled: ${Boolean(botConfig.ctfd?.enabled)}`);
+    add(`CTFd base URL: ${botConfig.ctfd?.baseUrl || "(not set)"}`);
+    if (botConfig.ctfd?.enabled && !botConfig.ctfd?.baseUrl) err("CTFd enabled but base URL missing");
+    add(`CTFd API token: ${botConfig.ctfd?.apiToken ? "SET" : "MISSING"}`);
+    if (botConfig.ctfd?.enabled && !botConfig.ctfd?.apiToken) err("CTFd enabled but API token missing");
+    add(`Tools sync enabled: ${botConfig.toolSync?.enabled !== false}`);
+    add(`Tools publicBotUrl: ${botConfig.toolSync?.publicBotUrl || "(not set)"}`);
+    if (botConfig.toolSync?.enabled !== false && !botConfig.toolSync?.publicBotUrl) warn("Tools sync enabled but publicBotUrl not set");
+    add(`Welcome channel: ${botConfig.welcomeChannelId || "(not set)"}`);
+    add(`Announce channel: ${botConfig.announceChannelId || "(not set)"}`);
+    add(`Mod log channel: ${botConfig.modLogChannelId || "(not set)"}`);
+    add(`Auto-mod enabled: ${Boolean(botConfig.autoMod?.enabled)}`);
+    add(`Tickets enabled: ${Boolean(botConfig.tickets?.enabled)}`);
+    add(`Verification enabled: ${Boolean(botConfig.verification?.enabled)}`);
+    add(`Custom commands: ${(botConfig.customCommands || []).length}`);
+    add(`Role rules: ${(botConfig.roleRules || []).length}`);
+    add(`Trigger rules: ${triggerRules.length}`);
+    add("");
+    add("--- Files ---");
+    const fs = require("fs");
+    const checkFile = (f) => fs.existsSync(require("path").join(__dirname, f)) ? "OK" : "MISSING";
+    const fChecks = ["config.json","users.json","triggerRules.json","auditLogs.json","tickets.json","links.json","userPrefs.json","public/index.html","tools.html","submit_tool.html"];
+    for (const f of fChecks) {
+      const status = checkFile(f);
+      add(`${f}: ${status}`);
+      if (status === "MISSING") warn(`Missing file: ${f}`);
+    }
+    add(`users.json: ${users.length} users`);
+    add(`auditLogs.json: ${auditLogs.length} entries`);
+    add("");
+    add("--- Environment ---");
+    add(`DISCORD_TOKEN: ${process.env.DISCORD_TOKEN ? "SET" : "MISSING"}`);
+    if (!process.env.DISCORD_TOKEN) err("DISCORD_TOKEN missing");
+    add(`CONSOLE_PORT: ${process.env.CONSOLE_PORT || "3080 (default)"}`);
+    add(`ADMIN_USER: ${process.env.ADMIN_USER || "admin (default)"}`);
+    add(`ADMIN_PASS: ${process.env.ADMIN_PASS ? "SET" : "MISSING (default used)"}`);
+    if (!process.env.ADMIN_PASS) warn("ADMIN_PASS not set; default password in use");
+    add(`Sessions active: ${sessions.size}`);
+    add("");
+    add("--- CTFd Connectivity ---");
+    try {
+      if (botConfig.ctfd?.enabled && botConfig.ctfd?.baseUrl && botConfig.ctfd?.apiToken) {
+        const r = await ctfdRequest("/api/v1/config", "GET").catch((e) => { throw e; });
+        add(`CTFd reachable: YES (name: ${r?.data?.ctf_name || "unknown"})`);
+        good("CTFd reachable");
+      } else {
+        add("CTFd: not configured or disabled");
+        if (botConfig.ctfd?.enabled) warn("CTFd enabled but not fully configured");
       }
+    } catch (e) {
+      add(`CTFd reachable: NO (${e.message})`);
+      err(`CTFd not reachable: ${e.message}`);
+    }
+    add("");
+    add("--- Tools Sync ---");
+    try {
+      const forums = getToolRepoForums();
+      add(`Tool repo forums found: ${forums.length}`);
+      if (forums.length === 0) warn("No tool repo forums found");
+      for (const f of forums) add(`  - ${f.guildName} / #${f.channelName} (${f.channelId})`);
+    } catch (e) {
+      add(`Tool repo forums: error (${e.message})`);
+      err(`Tool repo forums error: ${e.message}`);
+    }
+    add("");
+    add("--- Channels ---");
+    const checkCh = (label, id) => {
+      if (!id) { add(`${label}: (not set)`); return; }
+      const ch = client.channels.cache.get(id);
+      if (ch) add(`${label}: OK (#${ch.name})`);
+      else { add(`${label}: NOT FOUND (${id})`); warn(`${label} channel not found: ${id}`); }
+    };
+    checkCh("Welcome channel", botConfig.welcomeChannelId);
+    checkCh("Announce channel", botConfig.announceChannelId);
+    checkCh("Mod log channel", botConfig.modLogChannelId);
+    checkCh("Top10 channel", botConfig.ctfd?.top10ChannelId);
+    add("");
+    add("--- Roles ---");
+    for (const g of client.guilds.cache.values()) {
+      if (botConfig.ctfd?.top1RoleId) {
+        const r = g.roles.cache.get(botConfig.ctfd.top1RoleId);
+        add(`Top1 role (${g.name}): ${r ? r.name : "NOT FOUND"}`);
+        if (!r) warn(`Top1 role not found in ${g.name}`);
+      }
+      if (botConfig.ctfd?.top10RoleId) {
+        const r = g.roles.cache.get(botConfig.ctfd.top10RoleId);
+        add(`Top10 role (${g.name}): ${r ? r.name : "NOT FOUND"}`);
+        if (!r) warn(`Top10 role not found in ${g.name}`);
+      }
+      if (botConfig.autoRoleId) {
+        const r = g.roles.cache.get(botConfig.autoRoleId);
+        add(`Auto role (${g.name}): ${r ? r.name : "NOT FOUND"}`);
+        if (!r) warn(`Auto role not found in ${g.name}`);
+      }
+    }
+    add("");
+    add("--- Warnings ---");
+    if (warnings.length === 0) add("None");
+    else warnings.forEach((w) => add(`- ${w}`));
+    add("");
+    add("--- Errors ---");
+    if (errors.length === 0) add("None");
+    else errors.forEach((e) => add(`- ${e}`));
+    add("");
+    add("--- OK ---");
+    if (ok.length === 0) add("None");
+    else ok.forEach((o) => add(`- ${o}`));
+    add("");
+    add("=== End of Report ===");
+
+    const report = lines.join("\n");
+    let brief = `Self-check complete: **${errors.length} error(s)**, **${warnings.length} warning(s)**, **${ok.length} OK**. Full report sent via DM.`;
+    if (errors.length) brief += "\nErrors: " + errors.slice(0,5).map((e) => "• " + e).join("\n");
+    if (warnings.length) brief += "\nWarnings: " + warnings.slice(0,5).map((w) => "• " + w).join("\n");
+    await interaction.editReply({ content: brief });
+
+    try {
+      const chunkSize = 1900;
+      const chunks = [];
+      for (let i = 0; i < report.length; i += chunkSize) chunks.push(report.slice(i, i + chunkSize));
+      for (let i = 0; i < chunks.length; i++) {
+        await interaction.user.send({ content: "```\n" + chunks[i] + "\n```" });
+      }
+    } catch (e) {
+      await interaction.followUp({ content: `Could not DM you the full report: ${e.message}`, ephemeral: true });
+    }
+    return;
+  } catch (e) {
+    console.error("[TESTBOT] Error:", e);
+    try { await interaction.editReply({ content: `TestBot error: ${e && e.message ? e.message : String(e)}`.slice(0,1900) }); } catch {}
+    try { await interaction.user.send({ content: `TestBot error: ${e && e.message ? e.message : String(e)}` }); } catch {}
+  }
+}
+
 
 // --- Discord Event Handlers ---
 client.once(Events.ClientReady, async (readyClient) => {
-  console.log(`[BOT] Logged in as ${readyClient.user.tag}`);
+  try {
+    console.log(`[BOT] Logged in as ${readyClient.user.tag}`);
+      // Fetch members in background (don't block startup / slash registration)
   for (const guild of readyClient.guilds.cache.values()) {
-    await guild.members.fetch().catch(() => {});
+    guild.members.fetch().catch(() => {});
   }
   applyPresence();
   scheduleCtfdSync();
   scheduleLeaderboardRoleSync();
-  await registerSlashCommands();
-  if (botConfig.ctfd.enabled) runCtfdSync();
+  registerSlashCommands().catch((e) => console.error("[SLASH] Registration error:", e && e.message ? e.message : e));
+  if (botConfig.ctfd.enabled) runCtfdSync().catch((e) => console.error("[CTFD] Sync error:", e && e.message ? e.message : e));
+  console.log("[BOT] Startup tasks dispatched.");
+  } catch (e) { console.error("[READY HANDLER ERROR]", e); }
 });
 
 client.on(Events.GuildMemberAdd, async (member) => {
@@ -2637,6 +2581,44 @@ client.on(Events.GuildBanRemove, async (ban) => {
   await sendModLog(ban.guild, `[AUDIT] **${ban.user.tag}** was unbanned.`);
 });
 
+
+client.on(Events.InteractionCreate, async (interaction) => {
+  try {
+      if (name === "runtrigger") {
+        if (
+          !interaction.member.permissions.has(PermissionFlagsBits.Administrator) &&
+          !interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)
+        ) {
+          return interaction.reply({ content: "Admin only.", ephemeral: true });
+        }
+        const nameFilter = interaction.options.getString("name");
+        await interaction.deferReply({ ephemeral: true });
+        const targets = triggerRules.filter((r) => r.enabled && (nameFilter ? r.name === nameFilter : r.trigger === "manual"));
+        if (targets.length === 0) return interaction.editReply("No matching triggers found.");
+        for (const rule of targets) {
+          for (const act of rule.actions || []) {
+            if (!act.message) continue;
+            const msg = act.message.replace(/\{user\}/g, `<@${interaction.user.id}>`).replace(/\{username\}/g, interaction.user.username);
+            try {
+              if (act.type === "dm") await interaction.user.send({ content: msg });
+              else if (act.type === "channel" && act.channelId) {
+                const ch = interaction.guild.channels.cache.get(act.channelId) || await interaction.guild.channels.fetch(act.channelId).catch(() => null);
+                if (ch && ch.isTextBased()) await ch.send({ content: act.mentionUser ? `<@${interaction.user.id}> ${msg}` : msg });
+              } else if (act.type === "role_add" && act.roleId) {
+                const role = interaction.guild.roles.cache.get(act.roleId) || await interaction.guild.roles.fetch(act.roleId).catch(() => null);
+                if (role) await interaction.member.roles.add(role).catch(() => {});
+              } else if (act.type === "role_remove" && act.roleId) {
+                const role = interaction.guild.roles.cache.get(act.roleId) || await interaction.guild.roles.fetch(act.roleId).catch(() => null);
+                if (role) await interaction.member.roles.remove(role).catch(() => {});
+              }
+            } catch (e) {
+              console.error("[RUNTRIGGER] action failed:", e.message);
+            }
+          }
+          addAuditLog("TRIGGER", interaction.user.tag, `Manual trigger "${rule.name}" ran`, "manual");
+        }
+        return interaction.editReply(`✅ Ran ${targets.length} trigger(s).`);
+      }
     if (interaction.isButton() && interaction.customId.startsWith("u1819_priv_resp:")) {
       const token = interaction.customId.slice("u1819_priv_resp:".length);
       const entry = privateResponses.get(token);
@@ -3236,9 +3218,14 @@ client.on(Events.GuildBanRemove, async (ban) => {
     }
   } catch (err) {
     console.error("[INTERACTION] Error:", err);
-    if (interaction.isRepliable() && !interaction.replied && !interaction.deferred) {
-      await interaction.reply({ content: "An unexpected error occurred.", ephemeral: true }).catch(() => {});
-    }
+    const msg = `An unexpected error occurred: ${err && err.message ? err.message : String(err)}`.slice(0, 1900);
+    try {
+      if (interaction.deferred || interaction.replied) {
+        await interaction.editReply({ content: msg }).catch(() => {});
+      } else if (interaction.isRepliable()) {
+        await interaction.reply({ content: msg, ephemeral: true }).catch(() => {});
+      }
+    } catch {}
   }
 });
 
@@ -4619,5 +4606,11 @@ app.listen(PORT, () => {
 if (!process.env.DISCORD_TOKEN || process.env.DISCORD_TOKEN === "your_discord_bot_token_here") {
   console.warn("[WARN] Set DISCORD_TOKEN in .env to connect the Discord bot.");
 } else {
-  client.login(process.env.DISCORD_TOKEN);
+  client.on(Events.Error, (err) => console.error("[DISCORD ERROR]", err));
+  client.on(Events.ShardError, (err) => console.error("[SHARD ERROR]", err));
+  process.on("unhandledRejection", (err) => console.error("[UNHANDLED]", err));
+  client.login(process.env.DISCORD_TOKEN).catch((err) => {
+    console.error("[LOGIN FAILED]", err && err.message ? err.message : err);
+    process.exit(1);
+  });
 }
