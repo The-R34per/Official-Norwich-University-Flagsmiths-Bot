@@ -1603,7 +1603,9 @@ async function syncToolRepositoryToCtfd() {
     if (tsCfg.allowSiteSubmissions !== false) {
       const addRoute = String(tsCfg.addToolPageRoute || "add-tool").trim().toLowerCase();
       const addTitle = String(tsCfg.addToolPageTitle || "Submit Tool").trim();
-      const existingAdd = pages.find(
+      const pagesPayloadAdd = await ctfdRequest("/api/v1/pages", "GET").catch(() => ({ data: [] }));
+      const pagesAdd = Array.isArray(pagesPayloadAdd?.data) ? pagesPayloadAdd.data : [];
+      const existingAdd = pagesAdd.find(
         (p) => String(p.route || "").toLowerCase() === addRoute
       );
       const localAddPath = path.join(__dirname, "add-tool.html");
@@ -2584,6 +2586,36 @@ client.on(Events.GuildBanRemove, async (ban) => {
 
 client.on(Events.InteractionCreate, async (interaction) => {
   try {
+    if (interaction.isButton() && interaction.customId.startsWith("u1819_priv_resp:")) {
+      const token = interaction.customId.slice("u1819_priv_resp:".length);
+      const entry = privateResponses.get(token);
+      if (!entry || Date.now() > entry.expiresAt) {
+        return interaction.reply({ content: "This private response has expired. Run the command again.", ephemeral: true });
+      }
+      if (entry.userId !== interaction.user.id) {
+        return interaction.reply({ content: "Only the user who ran that command can view this response.", ephemeral: true });
+      }
+      return interaction.reply({ ...entry.payload, ephemeral: true });
+    }
+
+    if (interaction.isModalSubmit() && interaction.customId === "u1819_testbot_auth") {
+      const username = String(interaction.fields.getTextInputValue("tb_user") || "").trim().toLowerCase();
+      const password = String(interaction.fields.getTextInputValue("tb_pass") || "");
+      const user = users.find((u) => u.username === username);
+      if (!user || !user.enabled || !verifyPassword(password, user.passwordHash)) {
+        return interaction.reply({ content: "Invalid credentials.", ephemeral: true });
+      }
+      if (!user.isOwner && !(user.permissions && user.permissions.manageUsers)) {
+        return interaction.reply({ content: "Admin only.", ephemeral: true });
+      }
+      await interaction.deferReply({ ephemeral: true });
+      await runTestbotReport(interaction);
+      return;
+    }
+
+    if (interaction.isChatInputCommand()) {
+      const name = interaction.commandName;
+
       if (name === "runtrigger") {
         if (
           !interaction.member.permissions.has(PermissionFlagsBits.Administrator) &&
@@ -2619,35 +2651,6 @@ client.on(Events.InteractionCreate, async (interaction) => {
         }
         return interaction.editReply(`✅ Ran ${targets.length} trigger(s).`);
       }
-    if (interaction.isButton() && interaction.customId.startsWith("u1819_priv_resp:")) {
-      const token = interaction.customId.slice("u1819_priv_resp:".length);
-      const entry = privateResponses.get(token);
-      if (!entry || Date.now() > entry.expiresAt) {
-        return interaction.reply({ content: "This private response has expired. Run the command again.", ephemeral: true });
-      }
-      if (entry.userId !== interaction.user.id) {
-        return interaction.reply({ content: "Only the user who ran that command can view this response.", ephemeral: true });
-      }
-      return interaction.reply({ ...entry.payload, ephemeral: true });
-    }
-
-    if (interaction.isModalSubmit() && interaction.customId === "u1819_testbot_auth") {
-      const username = String(interaction.fields.getTextInputValue("tb_user") || "").trim().toLowerCase();
-      const password = String(interaction.fields.getTextInputValue("tb_pass") || "");
-      const user = users.find((u) => u.username === username);
-      if (!user || !user.enabled || !verifyPassword(password, user.passwordHash)) {
-        return interaction.reply({ content: "Invalid credentials.", ephemeral: true });
-      }
-      if (!user.isOwner && !(user.permissions && user.permissions.manageUsers)) {
-        return interaction.reply({ content: "Admin only.", ephemeral: true });
-      }
-      await interaction.deferReply({ ephemeral: true });
-      await runTestbotReport(interaction);
-      return;
-    }
-
-    if (interaction.isChatInputCommand()) {
-      const name = interaction.commandName;
 
       if (name === "ping") {
         return interaction.reply({
