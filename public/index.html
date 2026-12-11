@@ -428,6 +428,31 @@
           </div>
         </div>
 
+        <div class="card" data-card="leaderboard-roles">
+          <div class="card-header" onclick="toggleCard(this)">
+            <h2>Leaderboard Role Sync (Top 1 / Top 10)</h2><span class="card-chevron">▾</span>
+          </div>
+          <div class="card-body">
+            <p style="color:var(--muted);font-size:0.86rem;margin-top:0;">
+              Polls the CTFd scoreboard on an interval and grants/removes the Top 1 and Top 10 roles.
+            </p>
+            <div class="grid">
+              <div>
+                <label>Leaderboard Role Sync Enabled</label>
+                <select id="cLbRoleSyncEnabled"><option value="true">Enabled</option><option value="false">Disabled</option></select>
+              </div>
+              <div><label>Role Sync Interval (Minutes)</label><input id="cLbRoleSyncInterval" type="number" min="1" /></div>
+              <div style="grid-column:1/-1;color:var(--muted);font-size:0.84rem;">
+                Uses the <strong>Top 1 Role</strong> and <strong>Top 10 Role</strong> configured in the CTFd Integration card above.
+              </div>
+            </div>
+            <div class="row" style="margin-top:14px;">
+              <button class="btn" onclick="saveConfig()">Save Settings</button>
+              <button class="btn btn-sec" onclick="postAction('/api/ctfd/role-sync-now', {})">Sync Roles Now</button>
+            </div>
+          </div>
+        </div>
+
         <div class="card" data-card="ctfd-links">
           <div class="card-header" onclick="toggleCard(this)">
             <h2>Manual CTFd Links &amp; Nickname Override</h2><span class="card-chevron">▾</span>
@@ -717,9 +742,12 @@
                   <select id="trigType">
                     <option value="verified">verified</option>
                     <option value="member_join">member_join</option>
+                    <option value="member_leave">member_leave</option>
                     <option value="role_added">role_added</option>
+                    <option value="role_removed">role_removed</option>
                     <option value="ctfd_linked">ctfd_linked</option>
                     <option value="ctfd_max_points">ctfd_max_points</option>
+                    <option value="manual">manual (run via /runtrigger)</option>
                   </select>
                 </div>
                 <div id="trigRoleWrap">
@@ -1295,6 +1323,8 @@
       document.getElementById("cMode").value = c.ctfd?.mode || "users";
       document.getElementById("cInterval").value = c.ctfd?.syncIntervalMinutes || 5;
       document.getElementById("cSyncNick").value = String(c.ctfd?.syncNicknames !== false);
+      document.getElementById("cLbRoleSyncEnabled").value = String(c.ctfd?.leaderboardRoleSyncEnabled !== false);
+      document.getElementById("cLbRoleSyncInterval").value = c.ctfd?.leaderboardRoleSyncIntervalMinutes || 5;
       document.getElementById("cNickFmt").value = c.ctfd?.nicknameFormat || "{name} [{points} pts]";
       fillSelect("cTop10Ch", g.channels, c.ctfd?.top10ChannelId);
       fillSelect("cTop1Role", g.roles, c.ctfd?.top1RoleId);
@@ -2015,6 +2045,8 @@
           mode: document.getElementById("cMode").value,
           syncIntervalMinutes: Number(document.getElementById("cInterval").value || 5),
           syncNicknames: document.getElementById("cSyncNick").value === "true",
+          leaderboardRoleSyncEnabled: document.getElementById("cLbRoleSyncEnabled").value === "true",
+          leaderboardRoleSyncIntervalMinutes: Number(document.getElementById("cLbRoleSyncInterval").value || 5),
           nicknameFormat: document.getElementById("cNickFmt").value,
           top10ChannelId: document.getElementById("cTop10Ch").value,
           top1RoleId: document.getElementById("cTop1Role").value,
@@ -2396,9 +2428,12 @@
               <select onchange="TRIGGER_FORM_ACTIONS[${i}].type=this.value; renderTriggerActions();">
                 <option value="dm" ${a.type==='dm'?'selected':''}>dm</option>
                 <option value="channel" ${a.type==='channel'?'selected':''}>channel</option>
+                <option value="role_add" ${a.type==='role_add'?'selected':''}>role_add</option>
+                <option value="role_remove" ${a.type==='role_remove'?'selected':''}>role_remove</option>
               </select>
             </div>
             ${a.type === 'channel' ? `<div><label>Channel ID</label><input type="text" value="${escapeHtml(a.channelId||'')}" onchange="TRIGGER_FORM_ACTIONS[${i}].channelId=this.value" /></div>` : ''}
+            ${(a.type === 'role_add' || a.type === 'role_remove') ? `<div><label>Role ID</label><input type="text" value="${escapeHtml(a.roleId||'')}" onchange="TRIGGER_FORM_ACTIONS[${i}].roleId=this.value" /></div>` : ''}
             <div style="grid-column:1/-1;">
               <label>Message (use {user})</label>
               <textarea onchange="TRIGGER_FORM_ACTIONS[${i}].message=this.value">${escapeHtml(a.message||'')}</textarea>

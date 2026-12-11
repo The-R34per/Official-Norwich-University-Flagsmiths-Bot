@@ -129,6 +129,8 @@ const DEFAULT_CONFIG = {
     top10MessageId: "",
     top1RoleId: "",
     top10RoleId: "",
+    leaderboardRoleSyncEnabled: true,
+    leaderboardRoleSyncIntervalMinutes: 5,
     requireUserTokenOnLink: false
   },
   toolSync: {
@@ -434,7 +436,7 @@ function sanitizeTicketPerms(list, fallback) {
 function loadUsers() {
   if (!fs.existsSync(USERS_PATH)) {
     const adminUser = (process.env.ADMIN_USER || "admin").trim().toLowerCase();
-    const adminPass = process.env.ADMIN_PASS || "Unit1819!ChangeMe";
+    const adminPass = process.env.ADMIN_PASS || "Unit1819Flagsmiths#!";
     const initial = [
       {
         username: adminUser,
@@ -470,7 +472,9 @@ function loadConfig() {
     },
     ctfd: {
       ...DEFAULT_CONFIG.ctfd,
-      ...(raw.ctfd || {})
+      ...(raw.ctfd || {}),
+      leaderboardRoleSyncEnabled: raw.ctfd?.leaderboardRoleSyncEnabled !== false,
+      leaderboardRoleSyncIntervalMinutes: Math.max(1, Number(raw.ctfd?.leaderboardRoleSyncIntervalMinutes || 5))
     },
     toolSync: {
       ...DEFAULT_CONFIG.toolSync,
@@ -835,7 +839,7 @@ async function grantVerificationRoles(guild, userId) {
 
 function sanitizeTriggerRule(r) {
   const t = String(r?.trigger || "").trim();
-  const allowedTriggers = ["verified", "member_join", "role_added", "ctfd_linked", "ctfd_max_points"];
+  const allowedTriggers = ["verified", "member_join", "member_leave", "role_added", "role_removed", "ctfd_linked", "ctfd_max_points", "manual"];
   return {
     id: String(r?.id || crypto.randomUUID()),
     name: String(r?.name || "").trim().slice(0, 60) || "Unnamed Trigger",
@@ -863,7 +867,7 @@ async function evaluateTriggers(trigger, guild, member, context = {}) {
   if (matching.length === 0) return;
   console.log(`[TRIGGER] Firing trigger "${trigger}" for ${member.user.tag} (${matching.length} rule(s))`);
   for (const rule of matching) {
-    if (trigger === "role_added" && rule.conditionRoleId && rule.conditionRoleId !== context.roleId) continue;
+    if ((trigger === "role_added" || trigger === "role_removed") && rule.conditionRoleId && rule.conditionRoleId !== context.roleId) continue;
     for (const act of rule.actions || []) {
       if (!act.message) continue;
       const msg = act.message.replace(/\{user\}/g, `<@${member.id}>`).replace(/\{username\}/g, member.user.username);
@@ -872,7 +876,8 @@ async function evaluateTriggers(trigger, guild, member, context = {}) {
           await member.send({ content: msg });
           console.log(`[TRIGGER] DM sent to ${member.user.tag}`);
         } else if (act.type === "channel" && act.channelId) {
-          const ch = guild.channels.cache.get(act.channelId);
+          let ch = guild.channels.cache.get(act.channelId);
+          if (!ch) ch = await guild.channels.fetch(act.channelId).catch(() => null);
           if (ch && ch.isTextBased()) {
             const content = act.mentionUser ? `<@${member.id}> ${msg}` : msg;
             await ch.send({ content });
@@ -880,6 +885,12 @@ async function evaluateTriggers(trigger, guild, member, context = {}) {
           } else {
             console.error(`[TRIGGER] Channel ${act.channelId} not found or not text-based`);
           }
+        } else if (act.type === "role_add" && act.roleId) {
+          const role = guild.roles.cache.get(act.roleId) || await guild.roles.fetch(act.roleId).catch(() => null);
+          if (role && !member.roles.cache.has(act.roleId)) await member.roles.add(role).catch((e)=>console.error("[TRIGGER] role_add failed:",e.message));
+        } else if (act.type === "role_remove" && act.roleId) {
+          const role = guild.roles.cache.get(act.roleId) || await guild.roles.fetch(act.roleId).catch(() => null);
+          if (role && member.roles.cache.has(act.roleId)) await member.roles.remove(role).catch((e)=>console.error("[TRIGGER] role_remove failed:",e.message));
         }
       } catch (e) {
         console.error("[TRIGGER] Failed action:", e.message);
@@ -1869,6 +1880,72 @@ async function runCtfdSync() {
   }
 }
 
+async function runLeaderboardRoleSync() {
+  const cfg = botConfig.ctfd;
+  if (!cfg?.enabled || !cfg?.baseUrl || !cfg?.apiToken) return { ok: false, error: "CTFd not configured." };
+  if (cfg.leaderboardRoleSyncEnabled === false) return { ok: false, error: "Leaderboard role sync disabled." };
+  if (!cfg.top1RoleId && !cfg.top10RoleId) return { ok: false, error: "No role IDs configured." };
+  try {
+    const scoreboardPayload = await ctfdFetch("/api/v1/scoreboard");
+    const standings = Array.isArray(scoreboardPayload?.data) ? scoreboardPayload.data : [];
+    const top10 = standings.slice(0, 10);
+    const top1Id = top10.length ? String(top10[0].account_id) : null;
+    const top10Ids = new Set(top10.map((r) => String(r.account_id)));
+
+    const byId = new Map();
+    for (const entry of standings) {
+      if (entry.account_id != null) byId.set(String(entry.account_id), entry);
+    }
+
+    for (const guild of client.guilds.cache.values()) {
+      await guild.members.fetch().catch(() => {});
+      for (const member of guild.members.cache.values()) {
+        if (member.user.bot) continue;
+        // find linked ctfd account
+        let linked = null;
+        for (const [did, link] of Object.entries(ctfdLinks || {})) {
+          if (did === member.id && link?.ctfdId) { linked = link; break; }
+        }
+        // also check by account_id match via ctfdLinks values
+        const accountKey = linked ? String(linked.ctfdId) : null;
+        if (!accountKey) continue;
+
+        const isTop1 = top1Id && accountKey === top1Id;
+        const isTop10 = top10Ids.has(accountKey);
+
+        if (cfg.top1RoleId) {
+          const role = guild.roles.cache.get(cfg.top1RoleId);
+          if (role) {
+            if (isTop1 && !member.roles.cache.has(cfg.top1RoleId)) await member.roles.add(cfg.top1RoleId).catch(() => {});
+            if (!isTop1 && member.roles.cache.has(cfg.top1RoleId)) await member.roles.remove(cfg.top1RoleId).catch(() => {});
+          }
+        }
+        if (cfg.top10RoleId) {
+          const role = guild.roles.cache.get(cfg.top10RoleId);
+          if (role) {
+            if (isTop10 && !member.roles.cache.has(cfg.top10RoleId)) await member.roles.add(cfg.top10RoleId).catch(() => {});
+            if (!isTop10 && member.roles.cache.has(cfg.top10RoleId)) await member.roles.remove(cfg.top10RoleId).catch(() => {});
+          }
+        }
+      }
+    }
+    return { ok: true, topCount: top10.length };
+  } catch (err) {
+    console.error("[LEADERBOARD_ROLE_SYNC] Error:", err.message);
+    return { ok: false, error: err.message };
+  }
+}
+
+let leaderboardRoleSyncTimer = null;
+function scheduleLeaderboardRoleSync() {
+  if (leaderboardRoleSyncTimer) clearInterval(leaderboardRoleSyncTimer);
+  const mins = Math.max(1, Number(botConfig.ctfd?.leaderboardRoleSyncIntervalMinutes || 5));
+  if (botConfig.ctfd?.leaderboardRoleSyncEnabled === false) return;
+  leaderboardRoleSyncTimer = setInterval(() => {
+    if (botConfig.ctfd?.enabled) runLeaderboardRoleSync().catch(() => {});
+  }, mins * 60 * 1000);
+}
+
 let ctfdSyncTimer = null;
 function scheduleCtfdSync() {
   if (ctfdSyncTimer) clearInterval(ctfdSyncTimer);
@@ -1956,7 +2033,11 @@ async function registerSlashCommands() {
       .setDescription("Award the #1 player role + announce (Admin only)"),
     new SlashCommandBuilder()
       .setName("testbot")
-      .setDescription("Run a deep self-check and print a report (Admin only)")
+      .setDescription("Run a deep self-check and print a report (Admin only)"),
+    new SlashCommandBuilder()
+      .setName("runtrigger")
+      .setDescription("Manually fire trigger rules (Admin only)")
+      .addStringOption((opt) => opt.setName("name").setDescription("Trigger name (optional; fires all manual triggers if omitted)").setRequired(false))
   ];
 
   for (const c of botConfig.customCommands || []) {
@@ -2115,276 +2196,8 @@ async function checkAutoMod(message) {
   return true;
 }
 
-// --- Discord Event Handlers ---
-client.once(Events.ClientReady, async (readyClient) => {
-  console.log(`[BOT] Logged in as ${readyClient.user.tag}`);
-  for (const guild of readyClient.guilds.cache.values()) {
-    await guild.members.fetch().catch(() => {});
-  }
-  applyPresence();
-  scheduleCtfdSync();
-  await registerSlashCommands();
-  if (botConfig.ctfd.enabled) runCtfdSync();
-});
 
-client.on(Events.GuildMemberAdd, async (member) => {
-  if (botConfig.autoRoleId) {
-    await member.roles.add(botConfig.autoRoleId).catch(() => {});
-  }
-  await evaluateRoleRules("member_join", member.guild, member);
-  await evaluateTriggers("member_join", member.guild, member);
-  addAuditLog("MEMBER", member.user.tag, "Joined the server");
-
-client.on(Events.GuildMemberUpdate, async (oldMember, newMember) => {
-  try {
-    const added = newMember.roles.cache.filter((r) => !oldMember.roles.cache.has(r.id));
-    for (const role of added.values()) {
-      await evaluateTriggers("role_added", newMember.guild, newMember, { roleId: role.id, roleName: role.name });
-    }
-  } catch (e) {
-    console.error("[TRIGGER] guildMemberUpdate error:", e.message);
-  }
-});
-
-  if (!botConfig.welcomeChannelId) return;
-  const channel = member.guild.channels.cache.get(botConfig.welcomeChannelId);
-  if (!channel || !channel.isTextBased()) return;
-
-  const text = applyMessageVars(botConfig.welcomeMessage || "", {
-    user: member.user,
-    guild: member.guild
-  });
-
-  if (text.trim()) {
-    await channel.send(text).catch(() => {});
-  }
-});
-
-client.on(Events.GuildMemberRemove, async (member) => {
-  addAuditLog("MEMBER", member.user?.tag || member.id, "Left the server");
-  if (!botConfig.leaveChannelId) return;
-  const channel = member.guild.channels.cache.get(botConfig.leaveChannelId);
-  if (!channel || !channel.isTextBased()) return;
-
-  const text = applyMessageVars(botConfig.leaveMessage || "", {
-    user: member.user,
-    guild: member.guild
-  });
-
-  if (text.trim()) {
-    await channel.send(text).catch(() => {});
-  }
-});
-
-client.on(Events.MessageDelete, async (message) => {
-  if (!message.guild || message.author?.bot) return;
-  const author = message.author?.tag || "Unknown User";
-  const content = message.content ? message.content.slice(0, 200) : "[Uncached message]";
-  addAuditLog("MSG_DELETE", author, `Message deleted in #${message.channel?.name || message.channelId}`, content);
-});
-
-client.on(Events.ThreadCreate, async (thread) => {
-  if (isToolRepoForum(thread.parent)) {
-    setTimeout(() => {
-      syncToolRepositoryToCtfd().catch(() => {});
-    }, 2500);
-  }
-});
-
-client.on(Events.ThreadUpdate, async (oldThread, newThread) => {
-  if (isToolRepoForum(newThread.parent)) {
-    syncToolRepositoryToCtfd().catch(() => {});
-  }
-});
-
-client.on(Events.ThreadDelete, async (thread) => {
-  if (isToolRepoForum(thread.parent)) {
-    syncToolRepositoryToCtfd().catch(() => {});
-  }
-});
-
-client.on(Events.MessageUpdate, async (oldMsg, newMsg) => {
-  if (!newMsg.guild || newMsg.author?.bot) return;
-  if (oldMsg.content === newMsg.content) return;
-  if (newMsg.channel?.isThread() && isToolRepoForum(newMsg.channel.parent) && newMsg.id === newMsg.channel.id) {
-    syncToolRepositoryToCtfd().catch(() => {});
-  }
-  await checkAutoMod(newMsg);
-  addAuditLog(
-    "MSG_EDIT",
-    newMsg.author?.tag || "Unknown",
-    `Edited message in #${newMsg.channel?.name || newMsg.channelId}`,
-    `Before: ${(oldMsg.content || "[uncached]").slice(0, 100)} -> After: ${(newMsg.content || "").slice(0, 100)}`
-  );
-});
-
-client.on(Events.GuildMemberUpdate, async (oldMember, newMember) => {
-  if (oldMember.nickname !== newMember.nickname) {
-    addAuditLog(
-      "NICKNAME",
-      newMember.user.tag,
-      `Nickname changed`,
-      `"${oldMember.nickname || oldMember.user.username}" -> "${newMember.nickname || newMember.user.username}"`
-    );
-  }
-  const addedRoles = newMember.roles.cache.filter((r) => !oldMember.roles.cache.has(r.id));
-  const removedRoles = oldMember.roles.cache.filter((r) => !newMember.roles.cache.has(r.id));
-  for (const r of addedRoles.values()) {
-    addAuditLog("ROLE_ADD", newMember.user.tag, `Role added: @${r.name}`);
-  }
-  for (const r of removedRoles.values()) {
-    addAuditLog("ROLE_REMOVE", newMember.user.tag, `Role removed: @${r.name}`);
-  }
-});
-
-client.on(Events.GuildBanAdd, async (ban) => {
-  addAuditLog("BAN", ban.user.tag, "User banned from server", ban.reason || "");
-  await sendModLog(ban.guild, `[AUDIT] **${ban.user.tag}** was banned. Reason: ${ban.reason || "None"}`);
-});
-
-function matchReactionMapping(panel, reaction) {
-  const rId = reaction.emoji.id;
-  const rName = reaction.emoji.name;
-  const rStr = reaction.emoji.toString();
-  return (panel.mappings || []).find((m) => {
-    const e = String(m.emoji || "").trim();
-    if (!e) return false;
-    if (e === rStr || e === rName || (rId && (e === rId || e.includes(`:${rId}>`)))) return true;
-    return false;
-  });
-}
-
-client.on(Events.MessageReactionAdd, async (reaction, user) => {
-  try {
-    if (user.bot) return;
-    if (reaction.partial) await reaction.fetch().catch(() => null);
-    if (!reaction.message?.guild) return;
-
-    const panel = (botConfig.reactionPanels || []).find((p) => p.messageId === reaction.message.id);
-    if (!panel) return;
-    const mapping = matchReactionMapping(panel, reaction);
-    if (!mapping || !mapping.roleId) return;
-
-    const member = await reaction.message.guild.members.fetch(user.id).catch(() => null);
-    if (!member) return;
-    if (!member.roles.cache.has(mapping.roleId)) {
-      await member.roles.add(mapping.roleId).catch(() => {});
-      const role = reaction.message.guild.roles.cache.get(mapping.roleId);
-      addAuditLog("REACTION_ROLE", user.tag, `Added @${role?.name || mapping.roleId} via reaction (${panel.title})`);
-    }
-  } catch (err) {
-    console.error("[REACTION_ADD] Error:", err.message);
-  }
-});
-
-client.on(Events.MessageReactionRemove, async (reaction, user) => {
-  try {
-    if (user.bot) return;
-    if (reaction.partial) await reaction.fetch().catch(() => null);
-    if (!reaction.message?.guild) return;
-
-    const panel = (botConfig.reactionPanels || []).find((p) => p.messageId === reaction.message.id);
-    if (!panel || panel.mode === "add_only") return;
-    const mapping = matchReactionMapping(panel, reaction);
-    if (!mapping || !mapping.roleId) return;
-
-    const member = await reaction.message.guild.members.fetch(user.id).catch(() => null);
-    if (!member) return;
-    if (member.roles.cache.has(mapping.roleId)) {
-      await member.roles.remove(mapping.roleId).catch(() => {});
-      const role = reaction.message.guild.roles.cache.get(mapping.roleId);
-      addAuditLog("REACTION_ROLE", user.tag, `Removed @${role?.name || mapping.roleId} via reaction (${panel.title})`);
-    }
-  } catch (err) {
-    console.error("[REACTION_REMOVE] Error:", err.message);
-  }
-});
-
-client.on(Events.GuildBanRemove, async (ban) => {
-  addAuditLog("UNBAN", ban.user.tag, "User unbanned from server");
-  await sendModLog(ban.guild, `[AUDIT] **${ban.user.tag}** was unbanned.`);
-});
-
-client.on(Events.InteractionCreate, async (interaction) => {
-  try {
-    if (interaction.isButton() && interaction.customId.startsWith("u1819_priv_resp:")) {
-      const token = interaction.customId.slice("u1819_priv_resp:".length);
-      const entry = privateResponses.get(token);
-      if (!entry || Date.now() > entry.expiresAt) {
-        return interaction.reply({ content: "This private response has expired. Run the command again.", ephemeral: true });
-      }
-      if (entry.userId !== interaction.user.id) {
-        return interaction.reply({ content: "Only the user who ran that command can view this response.", ephemeral: true });
-      }
-      return interaction.reply({ ...entry.payload, ephemeral: true });
-    }
-
-    if (interaction.isChatInputCommand()) {
-      const name = interaction.commandName;
-
-      if (name === "ping") {
-        return interaction.reply({
-          content: `Unit 1819 online — latency: **${Math.round(client.ws.ping)}ms**`,
-          ephemeral: true
-        });
-      }
-
-      if (name === "message") {
-        if (
-          !interaction.member.permissions.has(PermissionFlagsBits.Administrator) &&
-          !interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)
-        ) {
-          return interaction.reply({ content: "Admin only.", ephemeral: true });
-        }
-        const target = interaction.options.getUser("user", true);
-        const msgText = interaction.options.getString("text", true);
-        await interaction.deferReply({ ephemeral: true });
-        try {
-          await target.send({ content: msgText });
-          return interaction.editReply(`✅ Anonymous message sent to <@${target.id}>.`);
-        } catch (err) {
-          return interaction.editReply(`Could not DM <@${target.id}>: ${err.message}`);
-        }
-      }
-
-      if (name === "awardtop1") {
-        if (
-          !interaction.member.permissions.has(PermissionFlagsBits.Administrator) &&
-          !interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)
-        ) {
-          return interaction.reply({ content: "Admin only.", ephemeral: true });
-        }
-        await interaction.deferReply({ ephemeral: true });
-        try {
-          const cfg = botConfig;
-          if (!cfg.ctfd?.enabled || !cfg.ctfd?.baseUrl || !cfg.ctfd?.apiToken) {
-            return interaction.editReply("CTFd is not configured.");
-          }
-          await runCtfdSync();
-          // find top1 member
-          // announce in announce channel if set
-          if (cfg.announceChannelId) {
-            const ch = interaction.guild.channels.cache.get(cfg.announceChannelId);
-            if (ch && ch.isTextBased()) {
-              await ch.send({ content: "🏆 **#1 Player Awarded!** Congratulations to our current top operator." }).catch(() => {});
-            }
-          }
-          return interaction.editReply("✅ Top player awarded (sync + role update complete).");
-        } catch (err) {
-          return interaction.editReply(`Error: ${err.message}`);
-        }
-      }
-
-
-      if (name === "testbot") {
-        if (
-          !interaction.member.permissions.has(PermissionFlagsBits.Administrator) &&
-          !interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)
-        ) {
-          return interaction.reply({ content: "Admin only.", ephemeral: true });
-        }
-        await interaction.deferReply({ ephemeral: true });
-
+async function runTestbotReport(interaction) {
         const warnings = [];
         const errors = [];
         const ok = [];
@@ -2563,7 +2376,9 @@ client.on(Events.InteractionCreate, async (interaction) => {
         const report = lines.join("\n");
 
         // Brief summary for channel
-        const brief = `Self-check complete: **${errors.length} error(s)**, **${warnings.length} warning(s)**, **${ok.length} OK**. Full report sent via DM.`;
+        let brief = `Self-check complete: **${errors.length} error(s)**, **${warnings.length} warning(s)**, **${ok.length} OK**. Full report sent via DM.`;
+        if (errors.length) brief += "\nErrors: " + errors.slice(0,5).map((e) => "• " + e).join("\n");
+        if (warnings.length) brief += "\nWarnings: " + warnings.slice(0,5).map((w) => "• " + w).join("\n");
         await interaction.editReply({ content: brief });
 
         // Send full report via DM in chunks
@@ -2578,6 +2393,353 @@ client.on(Events.InteractionCreate, async (interaction) => {
           await interaction.followUp({ content: `Could not DM you the full report: ${e.message}`, ephemeral: true });
         }
         return;
+      }
+
+client.on(Events.InteractionCreate, async (interaction) => {
+  try {
+      if (name === "runtrigger") {
+        if (
+          !interaction.member.permissions.has(PermissionFlagsBits.Administrator) &&
+          !interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)
+        ) {
+          return interaction.reply({ content: "Admin only.", ephemeral: true });
+        }
+        const nameFilter = interaction.options.getString("name");
+        await interaction.deferReply({ ephemeral: true });
+        const targets = triggerRules.filter((r) => r.enabled && (nameFilter ? r.name === nameFilter : r.trigger === "manual"));
+        if (targets.length === 0) return interaction.editReply("No matching triggers found.");
+        for (const rule of targets) {
+          for (const act of rule.actions || []) {
+            if (!act.message) continue;
+            const msg = act.message.replace(/\{user\}/g, `<@${interaction.user.id}>`).replace(/\{username\}/g, interaction.user.username);
+            try {
+              if (act.type === "dm") await interaction.user.send({ content: msg });
+              else if (act.type === "channel" && act.channelId) {
+                const ch = interaction.guild.channels.cache.get(act.channelId) || await interaction.guild.channels.fetch(act.channelId).catch(() => null);
+                if (ch && ch.isTextBased()) await ch.send({ content: act.mentionUser ? `<@${interaction.user.id}> ${msg}` : msg });
+              } else if (act.type === "role_add" && act.roleId) {
+                const role = interaction.guild.roles.cache.get(act.roleId) || await interaction.guild.roles.fetch(act.roleId).catch(() => null);
+                if (role) await interaction.member.roles.add(role).catch(() => {});
+              } else if (act.type === "role_remove" && act.roleId) {
+                const role = interaction.guild.roles.cache.get(act.roleId) || await interaction.guild.roles.fetch(act.roleId).catch(() => null);
+                if (role) await interaction.member.roles.remove(role).catch(() => {});
+              }
+            } catch (e) {
+              console.error("[RUNTRIGGER] action failed:", e.message);
+            }
+          }
+          addAuditLog("TRIGGER", interaction.user.tag, `Manual trigger "${rule.name}" ran`, "manual");
+        }
+        return interaction.editReply(`✅ Ran ${targets.length} trigger(s).`);
+      }
+
+// --- Discord Event Handlers ---
+client.once(Events.ClientReady, async (readyClient) => {
+  console.log(`[BOT] Logged in as ${readyClient.user.tag}`);
+  for (const guild of readyClient.guilds.cache.values()) {
+    await guild.members.fetch().catch(() => {});
+  }
+  applyPresence();
+  scheduleCtfdSync();
+  scheduleLeaderboardRoleSync();
+  await registerSlashCommands();
+  if (botConfig.ctfd.enabled) runCtfdSync();
+});
+
+client.on(Events.GuildMemberAdd, async (member) => {
+  if (botConfig.autoRoleId) {
+    await member.roles.add(botConfig.autoRoleId).catch(() => {});
+  }
+  await evaluateRoleRules("member_join", member.guild, member);
+  await evaluateTriggers("member_join", member.guild, member);
+  addAuditLog("MEMBER", member.user.tag, "Joined the server");
+
+client.on(Events.GuildMemberUpdate, async (oldMember, newMember) => {
+  try {
+    const added = newMember.roles.cache.filter((r) => !oldMember.roles.cache.has(r.id));
+    for (const role of added.values()) {
+      await evaluateTriggers("role_added", newMember.guild, newMember, { roleId: role.id, roleName: role.name });
+    }
+    const removed = oldMember.roles.cache.filter((r) => !newMember.roles.cache.has(r.id));
+    for (const role of removed.values()) {
+      await evaluateTriggers("role_removed", newMember.guild, newMember, { roleId: role.id, roleName: role.name });
+    }
+  } catch (e) {
+    console.error("[TRIGGER] guildMemberUpdate error:", e.message);
+  }
+});
+
+client.on(Events.GuildMemberRemove, async (member) => {
+  try {
+    await evaluateTriggers("member_leave", member.guild, member);
+    addAuditLog("MEMBER", member.user?.tag || member.id, "Left the server");
+  } catch (e) {
+    console.error("[TRIGGER] member_leave error:", e.message);
+  }
+});
+
+  if (!botConfig.welcomeChannelId) return;
+  const channel = member.guild.channels.cache.get(botConfig.welcomeChannelId);
+  if (!channel || !channel.isTextBased()) return;
+
+  const text = applyMessageVars(botConfig.welcomeMessage || "", {
+    user: member.user,
+    guild: member.guild
+  });
+
+  if (text.trim()) {
+    await channel.send(text).catch(() => {});
+  }
+});
+
+client.on(Events.GuildMemberRemove, async (member) => {
+  addAuditLog("MEMBER", member.user?.tag || member.id, "Left the server");
+  if (!botConfig.leaveChannelId) return;
+  const channel = member.guild.channels.cache.get(botConfig.leaveChannelId);
+  if (!channel || !channel.isTextBased()) return;
+
+  const text = applyMessageVars(botConfig.leaveMessage || "", {
+    user: member.user,
+    guild: member.guild
+  });
+
+  if (text.trim()) {
+    await channel.send(text).catch(() => {});
+  }
+});
+
+client.on(Events.MessageDelete, async (message) => {
+  if (!message.guild || message.author?.bot) return;
+  const author = message.author?.tag || "Unknown User";
+  const content = message.content ? message.content.slice(0, 200) : "[Uncached message]";
+  addAuditLog("MSG_DELETE", author, `Message deleted in #${message.channel?.name || message.channelId}`, content);
+});
+
+client.on(Events.ThreadCreate, async (thread) => {
+  if (isToolRepoForum(thread.parent)) {
+    setTimeout(() => {
+      syncToolRepositoryToCtfd().catch(() => {});
+    }, 2500);
+  }
+});
+
+client.on(Events.ThreadUpdate, async (oldThread, newThread) => {
+  if (isToolRepoForum(newThread.parent)) {
+    syncToolRepositoryToCtfd().catch(() => {});
+  }
+});
+
+client.on(Events.ThreadDelete, async (thread) => {
+  if (isToolRepoForum(thread.parent)) {
+    syncToolRepositoryToCtfd().catch(() => {});
+  }
+});
+
+client.on(Events.MessageUpdate, async (oldMsg, newMsg) => {
+  if (!newMsg.guild || newMsg.author?.bot) return;
+  if (oldMsg.content === newMsg.content) return;
+  if (newMsg.channel?.isThread() && isToolRepoForum(newMsg.channel.parent) && newMsg.id === newMsg.channel.id) {
+    syncToolRepositoryToCtfd().catch(() => {});
+  }
+  await checkAutoMod(newMsg);
+  addAuditLog(
+    "MSG_EDIT",
+    newMsg.author?.tag || "Unknown",
+    `Edited message in #${newMsg.channel?.name || newMsg.channelId}`,
+    `Before: ${(oldMsg.content || "[uncached]").slice(0, 100)} -> After: ${(newMsg.content || "").slice(0, 100)}`
+  );
+});
+
+client.on(Events.GuildMemberUpdate, async (oldMember, newMember) => {
+  if (oldMember.nickname !== newMember.nickname) {
+    addAuditLog(
+      "NICKNAME",
+      newMember.user.tag,
+      `Nickname changed`,
+      `"${oldMember.nickname || oldMember.user.username}" -> "${newMember.nickname || newMember.user.username}"`
+    );
+  }
+  const addedRoles = newMember.roles.cache.filter((r) => !oldMember.roles.cache.has(r.id));
+  const removedRoles = oldMember.roles.cache.filter((r) => !newMember.roles.cache.has(r.id));
+  for (const r of addedRoles.values()) {
+    addAuditLog("ROLE_ADD", newMember.user.tag, `Role added: @${r.name}`);
+  }
+  for (const r of removedRoles.values()) {
+    addAuditLog("ROLE_REMOVE", newMember.user.tag, `Role removed: @${r.name}`);
+  }
+});
+
+client.on(Events.GuildBanAdd, async (ban) => {
+  addAuditLog("BAN", ban.user.tag, "User banned from server", ban.reason || "");
+  await sendModLog(ban.guild, `[AUDIT] **${ban.user.tag}** was banned. Reason: ${ban.reason || "None"}`);
+});
+
+function matchReactionMapping(panel, reaction) {
+  const rId = reaction.emoji.id;
+  const rName = reaction.emoji.name;
+  const rStr = reaction.emoji.toString();
+  return (panel.mappings || []).find((m) => {
+    const e = String(m.emoji || "").trim();
+    if (!e) return false;
+    if (e === rStr || e === rName || (rId && (e === rId || e.includes(`:${rId}>`)))) return true;
+    return false;
+  });
+}
+
+client.on(Events.MessageReactionAdd, async (reaction, user) => {
+  try {
+    if (user.bot) return;
+    if (reaction.partial) await reaction.fetch().catch(() => null);
+    if (!reaction.message?.guild) return;
+
+    const panel = (botConfig.reactionPanels || []).find((p) => p.messageId === reaction.message.id);
+    if (!panel) return;
+    const mapping = matchReactionMapping(panel, reaction);
+    if (!mapping || !mapping.roleId) return;
+
+    const member = await reaction.message.guild.members.fetch(user.id).catch(() => null);
+    if (!member) return;
+    if (!member.roles.cache.has(mapping.roleId)) {
+      await member.roles.add(mapping.roleId).catch(() => {});
+      const role = reaction.message.guild.roles.cache.get(mapping.roleId);
+      addAuditLog("REACTION_ROLE", user.tag, `Added @${role?.name || mapping.roleId} via reaction (${panel.title})`);
+    }
+  } catch (err) {
+    console.error("[REACTION_ADD] Error:", err.message);
+  }
+});
+
+client.on(Events.MessageReactionRemove, async (reaction, user) => {
+  try {
+    if (user.bot) return;
+    if (reaction.partial) await reaction.fetch().catch(() => null);
+    if (!reaction.message?.guild) return;
+
+    const panel = (botConfig.reactionPanels || []).find((p) => p.messageId === reaction.message.id);
+    if (!panel || panel.mode === "add_only") return;
+    const mapping = matchReactionMapping(panel, reaction);
+    if (!mapping || !mapping.roleId) return;
+
+    const member = await reaction.message.guild.members.fetch(user.id).catch(() => null);
+    if (!member) return;
+    if (member.roles.cache.has(mapping.roleId)) {
+      await member.roles.remove(mapping.roleId).catch(() => {});
+      const role = reaction.message.guild.roles.cache.get(mapping.roleId);
+      addAuditLog("REACTION_ROLE", user.tag, `Removed @${role?.name || mapping.roleId} via reaction (${panel.title})`);
+    }
+  } catch (err) {
+    console.error("[REACTION_REMOVE] Error:", err.message);
+  }
+});
+
+client.on(Events.GuildBanRemove, async (ban) => {
+  addAuditLog("UNBAN", ban.user.tag, "User unbanned from server");
+  await sendModLog(ban.guild, `[AUDIT] **${ban.user.tag}** was unbanned.`);
+});
+
+    if (interaction.isButton() && interaction.customId.startsWith("u1819_priv_resp:")) {
+      const token = interaction.customId.slice("u1819_priv_resp:".length);
+      const entry = privateResponses.get(token);
+      if (!entry || Date.now() > entry.expiresAt) {
+        return interaction.reply({ content: "This private response has expired. Run the command again.", ephemeral: true });
+      }
+      if (entry.userId !== interaction.user.id) {
+        return interaction.reply({ content: "Only the user who ran that command can view this response.", ephemeral: true });
+      }
+      return interaction.reply({ ...entry.payload, ephemeral: true });
+    }
+
+    if (interaction.isModalSubmit() && interaction.customId === "u1819_testbot_auth") {
+      const username = String(interaction.fields.getTextInputValue("tb_user") || "").trim().toLowerCase();
+      const password = String(interaction.fields.getTextInputValue("tb_pass") || "");
+      const user = users.find((u) => u.username === username);
+      if (!user || !user.enabled || !verifyPassword(password, user.passwordHash)) {
+        return interaction.reply({ content: "Invalid credentials.", ephemeral: true });
+      }
+      if (!user.isOwner && !(user.permissions && user.permissions.manageUsers)) {
+        return interaction.reply({ content: "Admin only.", ephemeral: true });
+      }
+      await interaction.deferReply({ ephemeral: true });
+      await runTestbotReport(interaction);
+      return;
+    }
+
+    if (interaction.isChatInputCommand()) {
+      const name = interaction.commandName;
+
+      if (name === "ping") {
+        return interaction.reply({
+          content: `Unit 1819 online — latency: **${Math.round(client.ws.ping)}ms**`,
+          ephemeral: true
+        });
+      }
+
+      if (name === "message") {
+        if (
+          !interaction.member.permissions.has(PermissionFlagsBits.Administrator) &&
+          !interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)
+        ) {
+          return interaction.reply({ content: "Admin only.", ephemeral: true });
+        }
+        const target = interaction.options.getUser("user", true);
+        const msgText = interaction.options.getString("text", true);
+        await interaction.deferReply({ ephemeral: true });
+        try {
+          await target.send({ content: msgText });
+          return interaction.editReply(`✅ Anonymous message sent to <@${target.id}>.`);
+        } catch (err) {
+          return interaction.editReply(`Could not DM <@${target.id}>: ${err.message}`);
+        }
+      }
+
+      if (name === "awardtop1") {
+        if (
+          !interaction.member.permissions.has(PermissionFlagsBits.Administrator) &&
+          !interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)
+        ) {
+          return interaction.reply({ content: "Admin only.", ephemeral: true });
+        }
+        await interaction.deferReply({ ephemeral: true });
+        try {
+          const cfg = botConfig;
+          if (!cfg.ctfd?.enabled || !cfg.ctfd?.baseUrl || !cfg.ctfd?.apiToken) {
+            return interaction.editReply("CTFd is not configured.");
+          }
+          await runCtfdSync();
+          // find top1 member
+          // announce in announce channel if set
+          if (cfg.announceChannelId) {
+            const ch = interaction.guild.channels.cache.get(cfg.announceChannelId);
+            if (ch && ch.isTextBased()) {
+              await ch.send({ content: "🏆 **#1 Player Awarded!** Congratulations to our current top operator." }).catch(() => {});
+            }
+          }
+          return interaction.editReply("✅ Top player awarded (sync + role update complete).");
+        } catch (err) {
+          return interaction.editReply(`Error: ${err.message}`);
+        }
+      }
+
+
+      if (name === "testbot") {
+        if (
+          !interaction.member.permissions.has(PermissionFlagsBits.Administrator) &&
+          !interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)
+        ) {
+          return interaction.reply({ content: "Admin only.", ephemeral: true });
+        }
+        const modal = new ModalBuilder()
+          .setCustomId("u1819_testbot_auth")
+          .setTitle("TestBot Authentication");
+        modal.addComponents(
+          new ActionRowBuilder().addComponents(
+            new TextInputBuilder().setCustomId("tb_user").setLabel("Admin username").setStyle(TextInputStyle.Short).setRequired(true)
+          ),
+          new ActionRowBuilder().addComponents(
+            new TextInputBuilder().setCustomId("tb_pass").setLabel("Admin password").setStyle(TextInputStyle.Short).setRequired(true)
+          )
+        );
+        return interaction.showModal(modal);
       }
 
       if (name === "customize") {
@@ -4038,6 +4200,8 @@ app.post("/api/config", requireAuth, async (req, res) => {
       top10MessageId: channelChanged ? "" : next.ctfd.top10MessageId,
       top1RoleId: String(c.top1RoleId || "").trim(),
       top10RoleId: String(c.top10RoleId || "").trim(),
+      leaderboardRoleSyncEnabled: c.leaderboardRoleSyncEnabled !== false,
+      leaderboardRoleSyncIntervalMinutes: Math.max(1, Number(c.leaderboardRoleSyncIntervalMinutes || 5)),
       requireUserTokenOnLink: Boolean(c.requireUserTokenOnLink)
     };
   }
@@ -4309,6 +4473,11 @@ app.post("/api/deploy-ctfd-link", requireAuth, requirePerm("ctfd"), async (req, 
   } catch (err) {
     res.status(403).json({ error: `Discord rejected post (${err.message}). Check bot channel permissions.` });
   }
+});
+
+app.post("/api/ctfd/role-sync-now", requireAuth, requirePerm("ctfd"), async (req, res) => {
+  const r = await runLeaderboardRoleSync();
+  res.json(r);
 });
 
 app.post("/api/ctfd/sync-now", requireAuth, requirePerm("ctfd"), async (req, res) => {
