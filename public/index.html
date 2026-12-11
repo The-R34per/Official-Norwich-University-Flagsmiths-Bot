@@ -721,8 +721,16 @@
           </div>
           <div class="card-body">
             <p style="color:var(--muted);font-size:0.86rem;margin-top:0;">
-              Define rules that fire when an event happens (e.g. a member gets the verified role). Actions can DM the member or post in a channel.
+              Define rules that fire when an event happens. Actions can DM the member, post in a channel, or add/remove roles.
             </p>
+            <div style="background:var(--bg-elevated);border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:12px;font-size:0.82rem;color:var(--muted);">
+              <strong style="color:var(--gold);">How triggers work:</strong><br/>
+              1. Choose a <strong>Trigger type</strong> (e.g. <code>role_added</code> fires when any role is added to a member).<br/>
+              2. For <code>role_added</code>/<code>role_removed</code>, optionally set a <strong>Role ID</strong> to only fire for that specific role (leave empty to match any).<br/>
+              3. Add one or more <strong>Actions</strong>: DM the user, post in a channel (with optional @mention), or add/remove a role.<br/>
+              4. Use <code>{user}</code> in messages to mention the member, <code>{username}</code> for their name.<br/>
+              <strong style="color:var(--gold);">Important:</strong> The bot needs <strong>Server Members Intent</strong> enabled in the Discord Developer Portal for role changes to be detected. Without it, role_added/role_removed triggers will not fire.
+            </div>
             <div class="row" style="margin-bottom:12px;">
               <button class="btn btn-sec" onclick="loadTriggers()">Refresh</button>
               <button class="btn" onclick="showTriggerForm()">+ Add Trigger</button>
@@ -955,17 +963,20 @@
         const name = g.name || "Unnamed Server";
         const initials = escapeHtml(name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "?");
         const icon = g.icon
-          ? `<img src="${escapeHtml(g.icon)}" alt="" style="width:52px;height:52px;border-radius:14px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;background:#0d1016;">`
-          : `<div style="width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#1e2636;border:1px solid var(--border);color:var(--gold);font-weight:700;font-size:0.95rem;flex-shrink:0;">${initials}</div>`;
+          ? `<img src="${escapeHtml(g.icon)}" alt="" style="width:64px;height:64px;border-radius:16px;object-fit:cover;border:2px solid var(--border-strong);flex-shrink:0;background:#0d1016;box-shadow:0 4px 16px rgba(0,0,0,0.4);">`
+          : `<div style="width:64px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1e2636,#0d1016);border:2px solid var(--border-strong);color:var(--gold);font-weight:700;font-size:1.1rem;flex-shrink:0;box-shadow:0 4px 16px rgba(0,0,0,0.4);">${initials}</div>`;
         return `
-        <button class="card" style="text-align:left;cursor:pointer;border:1px solid var(--border);background:#11151d;padding:16px;" onclick="selectServer('${g.id}')">
-          <div style="display:flex;gap:14px;align-items:center;">
+        <button class="card" style="text-align:left;cursor:pointer;border:1px solid var(--border);background:linear-gradient(135deg,#11151d,#0d1016);padding:20px;border-radius:12px;transition:all 0.2s ease;" onmouseover="this.style.borderColor='var(--gold)';this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 24px rgba(201,162,75,0.15)';" onmouseout="this.style.borderColor='var(--border)';this.style.transform='none';this.style.boxShadow='none';" onclick="selectServer('${g.id}')">
+          <div style="display:flex;gap:16px;align-items:center;">
             ${icon}
-            <div style="min-width:0;">
-              <div style="font-weight:700;color:var(--gold);font-size:1rem;margin-bottom:4px;">${escapeHtml(name)}</div>
-              <div style="color:var(--muted);font-size:0.84rem;">${Number(g.memberCount || 0).toLocaleString()} members</div>
-              <div style="color:var(--muted);font-size:0.76rem;margin-top:6px;">ID: ${escapeHtml(g.id)}</div>
+            <div style="min-width:0;flex:1;">
+              <div style="font-weight:700;color:var(--gold-bright);font-size:1.05rem;margin-bottom:4px;font-family:var(--font-display);letter-spacing:0.02em;">${escapeHtml(name)}</div>
+              <div style="color:var(--muted);font-size:0.84rem;display:flex;align-items:center;gap:8px;">
+                <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:6px;height:6px;border-radius:50%;background:var(--success);display:inline-block;"></span>${Number(g.memberCount || 0).toLocaleString()} members</span>
+              </div>
+              <div style="color:var(--text-dim);font-size:0.72rem;margin-top:6px;font-family:var(--font-mono);">ID: ${escapeHtml(g.id)}</div>
             </div>
+            <div style="color:var(--gold);font-size:1.2rem;opacity:0.6;">→</div>
           </div>
         </button>`;
       }).join("");
@@ -981,7 +992,7 @@
       document.getElementById("appView").classList.remove("hidden");
       document.getElementById("changeServerBtn").classList.remove("hidden");
       const label = document.getElementById("selectedServerLabel");
-      label.textContent = `Managing: ${g.name}`;
+      label.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;background:var(--gold-glow);border:1px solid var(--border-strong);color:var(--gold-bright);font-size:0.84rem;font-weight:600;"><span style="width:8px;height:8px;border-radius:50%;background:var(--success);display:inline-block;"></span>Managing: ${escapeHtml(g.name)}</span>`;
       label.classList.remove("hidden");
       renderDashboard();
     }
@@ -1281,7 +1292,7 @@
       document.getElementById("appView").classList.remove("hidden");
       document.getElementById("changeServerBtn").classList.remove("hidden");
       const label = document.getElementById("selectedServerLabel");
-      label.textContent = `Managing: ${selected.name}`;
+      label.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;background:var(--gold-glow);border:1px solid var(--border-strong);color:var(--gold-bright);font-size:0.84rem;font-weight:600;"><span style="width:8px;height:8px;border-radius:50%;background:var(--success);display:inline-block;"></span>Managing: ${escapeHtml(selected.name)}</span>`;
       label.classList.remove("hidden");
       renderDashboard();
     }
@@ -1916,14 +1927,20 @@
 
       const list = STATE.users || [];
       document.getElementById("adminUsersList").innerHTML = list.map((u, idx) => `
-        <div class="sub-box">
-          <div class="row" style="justify-content:space-between;margin-bottom:8px;">
-            <div>
+        <details class="sub-box" style="margin-bottom:10px;">
+          <summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:4px 0;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="color:var(--gold-bright);font-size:1.05rem;">▸</span>
               <strong>${escapeHtml(u.username)}</strong>
               <span class="badge">${u.isOwner ? "Owner (Full Access)" : "Admin"}</span>
               ${!u.enabled ? '<span class="badge" style="background:var(--danger);">Disabled</span>' : ""}
               ${u.mustChangePassword ? '<span class="badge" style="background:var(--gold);color:#000;">Must change password</span>' : ""}
             </div>
+            <span style="color:var(--muted);font-size:0.78rem;">click to expand</span>
+          </summary>
+          <div style="margin-top:10px;">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+            <div></div>
             <div class="row">
               ${!u.isOwner ? `
                 <label class="check-item" style="padding:4px 8px;">
@@ -1947,7 +1964,8 @@
             <button class="btn btn-sm" onclick="updateAdminUser('${escapeHtml(u.username)}', ${idx}, ${Boolean(u.isOwner)})">Save User</button>
             ${!u.isOwner ? `<button class="btn btn-danger btn-sm" onclick="deleteAdminUser('${escapeHtml(u.username)}')">Delete</button>` : ""}
           </div>
-        </div>
+          </div>
+        </details>
       `).join("") || `<p style="color:var(--muted)">No users visible (requires Manage Users permission).</p>`;
     }
 

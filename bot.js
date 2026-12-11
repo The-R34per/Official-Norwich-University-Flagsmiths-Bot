@@ -2351,10 +2351,11 @@ async function runTestbotReport(interaction) {
     add("=== End of Report ===");
 
     const report = lines.join("\n");
-    let brief = `Self-check complete: **${errors.length} error(s)**, **${warnings.length} warning(s)**, **${ok.length} OK**. Full report sent via DM.`;
-    if (errors.length) brief += "\nErrors: " + errors.slice(0,5).map((e) => "• " + e).join("\n");
-    if (warnings.length) brief += "\nWarnings: " + warnings.slice(0,5).map((w) => "• " + w).join("\n");
-    await interaction.editReply({ content: brief });
+    let brief = `**Self-Check Complete**\n\n✅ OK: ${ok.length}  ⚠️ Warnings: ${warnings.length}  ❌ Errors: ${errors.length}\n\nFull detailed report has been sent to your DMs.`;
+    if (errors.length) brief += "\n\n**Errors:**\n" + errors.map((e) => "• " + e).join("\n");
+    if (warnings.length) brief += "\n\n**Warnings:**\n" + warnings.map((w) => "• " + w).join("\n");
+    if (!errors.length && !warnings.length) brief += "\n\nAll checks passed! No issues found.";
+    await interaction.editReply({ content: brief.slice(0, 1900) });
 
     try {
       const chunkSize = 1900;
