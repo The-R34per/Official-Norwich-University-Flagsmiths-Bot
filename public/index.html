@@ -75,11 +75,13 @@
     }
     .container { max-width: 1220px; margin: 24px auto; padding: 0 16px 40px; }
 
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .tabs { display: flex; flex-wrap: nowrap; gap: 6px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+    .tabs::-webkit-scrollbar { height: 6px; }
+    .tabs::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
     .tab-btn {
       background: var(--panel); color: var(--muted); border: 1px solid var(--border-subtle);
-      padding: 8px 13px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.84rem;
-      transition: all 0.15s ease;
+      padding: 7px 11px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.78rem;
+      transition: all 0.15s ease; white-space: nowrap; flex-shrink: 0;
     }
     .tab-btn:hover { color: var(--text); border-color: var(--border-strong); }
     .tab-btn.active {
@@ -427,10 +429,16 @@
                 <select id="cReqToken"><option value="false">Optional</option><option value="true">Required</option></select>
               </div>
             </div>
-            <div class="row" style="margin-top:14px;">
+            <div class="row" style="margin-top:14px;flex-wrap:wrap;gap:8px;">
               <button class="btn" onclick="saveConfig()">Save Settings</button>
               <button class="btn btn-sec" onclick="postAction('/api/ctfd/sync-now', {})">Sync Now</button>
-              <button class="btn btn-sec" onclick="postAction('/api/deploy-ctfd-link', {})">Deploy CTFd Link Panel</button>
+            </div>
+            <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border-subtle);">
+              <label style="margin-bottom:6px;">Deploy CTFd Link Panel to Channel</label>
+              <div class="row" style="gap:8px;flex-wrap:wrap;">
+                <select id="cCtfdLinkCh" style="flex:1;min-width:200px;"></select>
+                <button class="btn btn-sec" onclick="deployCtfdLinkPanel()">Deploy CTFd Link Panel</button>
+              </div>
             </div>
           </div>
         </div>
@@ -1349,6 +1357,7 @@
       fillSelect("cTop1Role", g.roles, c.ctfd?.top1RoleId);
       fillSelect("cTop10Role", g.roles, c.ctfd?.top10RoleId);
       fillSelect("cTestbotReportCh", g.channels.filter(c=>c.isTextBased?true:true), c.ctfd?.testbotReportChannelId);
+      fillSelect("cCtfdLinkCh", g.channels.filter(c=>c.isTextBased?true:true), c.ctfd?.top10ChannelId);
       document.getElementById("cReqToken").value = String(Boolean(c.ctfd?.requireUserTokenOnLink));
 
       // Member selects & links
@@ -1868,9 +1877,6 @@
         <label class="check-item">
           <input type="checkbox" value="${p.key}" ${set[p.key] ? "checked" : ""} /> ${p.label}
         </label>
-          </div>
-          </div>
-        </details>
       `).join("");
     }
 
@@ -2548,6 +2554,12 @@
       _origShowTab(name, btn);
       if (name === 'triggers' && !TRIGGERS.length) loadTriggers();
     };
+
+    async function deployCtfdLinkPanel() {
+      const channelId = document.getElementById("cCtfdLinkCh").value;
+      if (!channelId) return toast("Select a channel first.");
+      await postAction("/api/deploy-ctfd-link", { channelId });
+    }
 
     loadState();
   </script>

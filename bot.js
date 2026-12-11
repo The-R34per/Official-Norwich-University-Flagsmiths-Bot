@@ -1859,18 +1859,30 @@ async function runCtfdSync() {
 
         const accountKey = entry ? String(entry.account_id) : null;
         if (cfg.top1RoleId) {
-          if (accountKey && accountKey === top1Id) {
-            await member.roles.add(cfg.top1RoleId).catch(() => {});
+          const top1Role = guild.roles.cache.get(cfg.top1RoleId);
+          if (!top1Role) {
+            console.error(`[CTFD_SYNC] Top1 role ${cfg.top1RoleId} not found in guild ${guild.name}`);
+          } else if (guild.members.me.roles.highest.position <= top1Role.position) {
+            console.error(`[CTFD_SYNC] Bot role is not high enough to manage Top1 role (bot: ${guild.members.me.roles.highest.name}, top1: ${top1Role.name})`);
+          } else if (accountKey && accountKey === top1Id) {
+            await member.roles.add(cfg.top1RoleId).catch((e) => console.error(`[CTFD_SYNC] Failed to add Top1 role to ${member.user.tag}: ${e.message}`));
+            console.log(`[CTFD_SYNC] Granted Top1 role to ${member.user.tag}`);
           } else if (member.roles.cache.has(cfg.top1RoleId)) {
-            await member.roles.remove(cfg.top1RoleId).catch(() => {});
+            await member.roles.remove(cfg.top1RoleId).catch((e) => console.error(`[CTFD_SYNC] Failed to remove Top1 role from ${member.user.tag}: ${e.message}`));
           }
         }
 
         if (cfg.top10RoleId) {
-          if (accountKey && top10Ids.has(accountKey)) {
-            await member.roles.add(cfg.top10RoleId).catch(() => {});
+          const top10Role = guild.roles.cache.get(cfg.top10RoleId);
+          if (!top10Role) {
+            console.error(`[CTFD_SYNC] Top10 role ${cfg.top10RoleId} not found in guild ${guild.name}`);
+          } else if (guild.members.me.roles.highest.position <= top10Role.position) {
+            console.error(`[CTFD_SYNC] Bot role is not high enough to manage Top10 role (bot: ${guild.members.me.roles.highest.name}, top10: ${top10Role.name})`);
+          } else if (accountKey && top10Ids.has(accountKey)) {
+            await member.roles.add(cfg.top10RoleId).catch((e) => console.error(`[CTFD_SYNC] Failed to add Top10 role to ${member.user.tag}: ${e.message}`));
+            console.log(`[CTFD_SYNC] Granted Top10 role to ${member.user.tag}`);
           } else if (member.roles.cache.has(cfg.top10RoleId)) {
-            await member.roles.remove(cfg.top10RoleId).catch(() => {});
+            await member.roles.remove(cfg.top10RoleId).catch((e) => console.error(`[CTFD_SYNC] Failed to remove Top10 role from ${member.user.tag}: ${e.message}`));
           }
         }
 
@@ -1931,7 +1943,11 @@ async function runLeaderboardRoleSync() {
 
         if (cfg.top1RoleId) {
           const role = guild.roles.cache.get(cfg.top1RoleId);
-          if (role) {
+          if (!role) {
+            console.error("[LEADERBOARD_ROLE_SYNC] top1 role not found in guild:", cfg.top1RoleId);
+          } else if (guild.members.me.roles.highest.position <= role.position) {
+            console.error(`[LEADERBOARD_ROLE_SYNC] Bot role is not high enough to manage Top1 role (bot: ${guild.members.me.roles.highest.name}, top1: ${role.name}). Move the bot's role above the Top1 role in Discord.`);
+          } else {
             if (isTop1 && !member.roles.cache.has(cfg.top1RoleId)) {
               await member.roles.add(cfg.top1RoleId).catch((e) => console.error("[LEADERBOARD_ROLE_SYNC] add top1 failed:", e.message));
               console.log("[LEADERBOARD_ROLE_SYNC] granted top1 to", member.user.tag);
@@ -1939,21 +1955,21 @@ async function runLeaderboardRoleSync() {
             if (!isTop1 && member.roles.cache.has(cfg.top1RoleId)) {
               await member.roles.remove(cfg.top1RoleId).catch((e) => console.error("[LEADERBOARD_ROLE_SYNC] remove top1 failed:", e.message));
             }
-          } else {
-            console.error("[LEADERBOARD_ROLE_SYNC] top1 role not found in guild:", cfg.top1RoleId);
           }
         }
         if (cfg.top10RoleId) {
           const role = guild.roles.cache.get(cfg.top10RoleId);
-          if (role) {
+          if (!role) {
+            console.error("[LEADERBOARD_ROLE_SYNC] top10 role not found in guild:", cfg.top10RoleId);
+          } else if (guild.members.me.roles.highest.position <= role.position) {
+            console.error(`[LEADERBOARD_ROLE_SYNC] Bot role is not high enough to manage Top10 role (bot: ${guild.members.me.roles.highest.name}, top10: ${role.name}). Move the bot's role above the Top10 role in Discord.`);
+          } else {
             if (isTop10 && !member.roles.cache.has(cfg.top10RoleId)) {
               await member.roles.add(cfg.top10RoleId).catch((e) => console.error("[LEADERBOARD_ROLE_SYNC] add top10 failed:", e.message));
             }
             if (!isTop10 && member.roles.cache.has(cfg.top10RoleId)) {
               await member.roles.remove(cfg.top10RoleId).catch((e) => console.error("[LEADERBOARD_ROLE_SYNC] remove top10 failed:", e.message));
             }
-          } else {
-            console.error("[LEADERBOARD_ROLE_SYNC] top10 role not found in guild:", cfg.top10RoleId);
           }
         }
       }
@@ -2299,8 +2315,8 @@ async function runTestbotReport(interaction) {
     add("--- CTFd Connectivity ---");
     try {
       if (botConfig.ctfd?.enabled && botConfig.ctfd?.baseUrl && botConfig.ctfd?.apiToken) {
-        const r = await ctfdRequest("/api/v1/config", "GET").catch((e) => { throw e; });
-        add(`CTFd reachable: YES (name: ${r?.data?.ctf_name || "unknown"})`);
+        const r = await ctfdRequest("/api/v1/scoreboard", "GET").catch((e) => { throw e; });
+        add(`CTFd reachable: YES (scoreboard entries: ${Array.isArray(r?.data) ? r.data.length : "unknown"})`);
         good("CTFd reachable");
       } else {
         add("CTFd: not configured or disabled");
@@ -2426,6 +2442,7 @@ client.once(Events.ClientReady, async (readyClient) => {
   registerSlashCommands().catch((e) => console.error("[SLASH] Registration error:", e && e.message ? e.message : e));
   if (botConfig.ctfd.enabled) runCtfdSync().catch((e) => console.error("[CTFD] Sync error:", e && e.message ? e.message : e));
   console.log("[BOT] Startup tasks dispatched.");
+  scheduleAuditLogFetch();
   } catch (e) { console.error("[READY HANDLER ERROR]", e); }
 });
 
@@ -2619,6 +2636,175 @@ client.on(Events.GuildBanRemove, async (ban) => {
   addAuditLog("UNBAN", ban.user.tag, "User unbanned from server");
   await sendModLog(ban.guild, `[AUDIT] **${ban.user.tag}** was unbanned.`);
 });
+
+// --- Discord Audit Log Replication (mirrors Discord's audit log) ---
+client.on(Events.ChannelCreate, async (channel) => {
+  if (!channel.guild) return;
+  addAuditLog("CHANNEL_CREATE", "System", `Channel created: #${channel.name}`, `Type: ${channel.type}, ID: ${channel.id}`);
+  await sendModLog(channel.guild, `[AUDIT] Channel **#${channel.name}** created.`);
+});
+
+client.on(Events.ChannelDelete, async (channel) => {
+  if (!channel.guild) return;
+  addAuditLog("CHANNEL_DELETE", "System", `Channel deleted: #${channel.name || channel.id}`, `ID: ${channel.id}`);
+  await sendModLog(channel.guild, `[AUDIT] Channel **#${channel.name || channel.id}** deleted.`);
+});
+
+client.on(Events.ChannelUpdate, async (oldChannel, newChannel) => {
+  if (!newChannel.guild) return;
+  const changes = [];
+  if (oldChannel.name !== newChannel.name) changes.push(`Name: "${oldChannel.name}" -> "${newChannel.name}"`);
+  if (oldChannel.topic !== newChannel.topic) changes.push("Topic changed");
+  if (oldChannel.nsfw !== newChannel.nsfw) changes.push(`NSFW: ${oldChannel.nsfw} -> ${newChannel.nsfw}`);
+  if (oldChannel.rateLimitPerUser !== newChannel.rateLimitPerUser) changes.push(`Slowmode: ${oldChannel.rateLimitPerUser}s -> ${newChannel.rateLimitPerUser}s`);
+  if (oldChannel.parentId !== newChannel.parentId) changes.push("Category moved");
+  if (changes.length === 0) return;
+  addAuditLog("CHANNEL_UPDATE", "System", `Channel updated: #${newChannel.name}`, changes.join("; "));
+  await sendModLog(newChannel.guild, `[AUDIT] Channel **#${newChannel.name}** updated: ${changes.join(", ")}`);
+});
+
+client.on(Events.RoleCreate, async (role) => {
+  if (!role.guild) return;
+  addAuditLog("ROLE_CREATE", "System", `Role created: @${role.name}`, `ID: ${role.id}, Color: ${role.hexColor}`);
+  await sendModLog(role.guild, `[AUDIT] Role **@${role.name}** created.`);
+});
+
+client.on(Events.RoleDelete, async (role) => {
+  if (!role.guild) return;
+  addAuditLog("ROLE_DELETE", "System", `Role deleted: @${role.name}`, `ID: ${role.id}`);
+  await sendModLog(role.guild, `[AUDIT] Role **@${role.name}** deleted.`);
+});
+
+client.on(Events.RoleUpdate, async (oldRole, newRole) => {
+  if (!newRole.guild) return;
+  const changes = [];
+  if (oldRole.name !== newRole.name) changes.push(`Name: "${oldRole.name}" -> "${newRole.name}"`);
+  if (oldRole.color !== newRole.color) changes.push("Color changed");
+  if (oldRole.hoist !== newRole.hoist) changes.push(`Hoist: ${oldRole.hoist} -> ${newRole.hoist}`);
+  if (oldRole.mentionable !== newRole.mentionable) changes.push(`Mentionable: ${oldRole.mentionable} -> ${newRole.mentionable}`);
+  if (oldRole.permissions.bitfield !== newRole.permissions.bitfield) changes.push("Permissions changed");
+  if (changes.length === 0) return;
+  addAuditLog("ROLE_UPDATE", "System", `Role updated: @${newRole.name}`, changes.join("; "));
+  await sendModLog(newRole.guild, `[AUDIT] Role **@${newRole.name}** updated: ${changes.join(", ")}`);
+});
+
+client.on(Events.GuildUpdate, async (oldGuild, newGuild) => {
+  const changes = [];
+  if (oldGuild.name !== newGuild.name) changes.push(`Name: "${oldGuild.name}" -> "${newGuild.name}"`);
+  if (oldGuild.icon !== newGuild.icon) changes.push("Icon changed");
+  if (oldGuild.banner !== newGuild.banner) changes.push("Banner changed");
+  if (oldGuild.description !== newGuild.description) changes.push("Description changed");
+  if (oldGuild.verificationLevel !== newGuild.verificationLevel) changes.push(`Verification level: ${oldGuild.verificationLevel} -> ${newGuild.verificationLevel}`);
+  if (oldGuild.defaultMessageNotifications !== newGuild.defaultMessageNotifications) changes.push("Default notifications changed");
+  if (changes.length === 0) return;
+  addAuditLog("GUILD_UPDATE", "System", `Server settings updated: ${newGuild.name}`, changes.join("; "));
+  await sendModLog(newGuild, `[AUDIT] Server settings updated: ${changes.join(", ")}`);
+});
+
+client.on(Events.InviteCreate, async (invite) => {
+  if (!invite.guild) return;
+  addAuditLog("INVITE_CREATE", invite.inviter?.tag || "Unknown", `Invite created: ${invite.code}`, `Channel: #${invite.channel?.name || invite.channelId}, Max uses: ${invite.maxUses || "unlimited"}, Expires: ${invite.expiresAt || "never"}`);
+  await sendModLog(invite.guild, `[AUDIT] Invite \`${invite.code}\` created by **${invite.inviter?.tag || "Unknown"}** in #${invite.channel?.name || "unknown"}.`);
+});
+
+client.on(Events.InviteDelete, async (invite) => {
+  if (!invite.guild) return;
+  addAuditLog("INVITE_DELETE", "System", `Invite deleted: ${invite.code}`, `Channel: #${invite.channel?.name || invite.channelId}`);
+  await sendModLog(invite.guild, `[AUDIT] Invite \`${invite.code}\` deleted.`);
+});
+
+client.on(Events.WebhooksUpdate, async (channel) => {
+  if (!channel.guild) return;
+  addAuditLog("WEBHOOK_UPDATE", "System", `Webhooks updated in #${channel.name}`, `Channel ID: ${channel.id}`);
+  await sendModLog(channel.guild, `[AUDIT] Webhooks updated in **#${channel.name}**.`);
+});
+
+client.on(Events.VoiceStateUpdate, async (oldState, newState) => {
+  const member = newState.member || oldState.member;
+  if (!member || member.user.bot) return;
+  const guild = newState.guild || oldState.guild;
+  if (!guild) return;
+  if (oldState.channelId && newState.channelId && oldState.channelId !== newState.channelId) {
+    addAuditLog("VOICE_MOVE", member.user.tag, `Moved from #${oldState.channel?.name || oldState.channelId} to #${newState.channel?.name || newState.channelId}`, "");
+    await sendModLog(guild, `[AUDIT] **${member.user.tag}** moved from voice #${oldState.channel?.name || "?"} to #${newState.channel?.name || "?"}.`);
+  }
+  if (oldState.channelId && !newState.channelId) {
+    addAuditLog("VOICE_LEAVE", member.user.tag, `Left voice channel #${oldState.channel?.name || oldState.channelId}`, "");
+  }
+  if (!oldState.channelId && newState.channelId) {
+    addAuditLog("VOICE_JOIN", member.user.tag, `Joined voice channel #${newState.channel?.name || newState.channelId}`, "");
+  }
+  if (oldState.selfMute !== newState.selfMute) {
+    addAuditLog("VOICE_MUTE", member.user.tag, `Self-mute: ${oldState.selfMute} -> ${newState.selfMute}`, `Channel: #${newState.channel?.name || "?"}`);
+  }
+  if (oldState.selfDeaf !== newState.selfDeaf) {
+    addAuditLog("VOICE_DEAFEN", member.user.tag, `Self-deafen: ${oldState.selfDeaf} -> ${newState.selfDeaf}`, `Channel: #${newState.channel?.name || "?"}`);
+  }
+  if (oldState.serverMute !== newState.serverMute) {
+    addAuditLog("VOICE_SERVER_MUTE", member.user.tag, `Server mute: ${oldState.serverMute} -> ${newState.serverMute} by moderator`, `Channel: #${newState.channel?.name || "?"}`);
+    await sendModLog(guild, `[AUDIT] **${member.user.tag}** server ${newState.serverMute ? "muted" : "unmuted"} in #${newState.channel?.name || "?"}.`);
+  }
+  if (oldState.serverDeaf !== newState.serverDeaf) {
+    addAuditLog("VOICE_SERVER_DEAFEN", member.user.tag, `Server deafen: ${oldState.serverDeaf} -> ${newState.serverDeaf} by moderator`, `Channel: #${newState.channel?.name || "?"}`);
+  }
+});
+
+client.on(Events.MessageBulkDelete, async (messages, channel) => {
+  if (!channel.guild) return;
+  addAuditLog("MSG_BULK_DELETE", "System", `Bulk deleted ${messages.size} messages in #${channel.name}`, `Channel ID: ${channel.id}`);
+  await sendModLog(channel.guild, `[AUDIT] ${messages.size} messages bulk-deleted in **#${channel.name}**.`);
+});
+
+client.on(Events.ThreadMembersUpdate, async (addedMembers, removedMembers, thread) => {
+  if (!thread.guild) return;
+  if (addedMembers && addedMembers.size > 0) {
+    for (const m of addedMembers.values()) {
+      addAuditLog("THREAD_MEMBER_ADD", m.user?.tag || m.id, `Added to thread #${thread.name}`, `Thread ID: ${thread.id}`);
+    }
+  }
+  if (removedMembers && removedMembers.size > 0) {
+    for (const m of removedMembers.values()) {
+      addAuditLog("THREAD_MEMBER_REMOVE", m.user?.tag || m.id, `Removed from thread #${thread.name}`, `Thread ID: ${thread.id}`);
+    }
+  }
+});
+
+// Periodic Discord Audit Log fetcher (catches actions we can't via events: permission overwrites, integrations, etc.)
+let auditLogFetchTimer = null;
+function scheduleAuditLogFetch() {
+  if (auditLogFetchTimer) clearInterval(auditLogFetchTimer);
+  auditLogFetchTimer = setInterval(async () => {
+    for (const guild of client.guilds.cache.values()) {
+      try {
+        const lastId = lastAuditLogFetch.get(guild.id);
+        const logs = await guild.fetchAuditLogs({ limit: 20 }).catch(() => null);
+        if (!logs) continue;
+        const entries = [...logs.entries.values()];
+        const newEntries = lastId
+          ? entries.filter((e) => BigInt(e.id) > BigInt(lastId))
+          : entries.slice(0, 5);
+        for (const entry of newEntries.reverse()) {
+          const actionName = String(entry.action || "UNKNOWN");
+          const actor = entry.executor?.tag || entry.executor?.username || "Unknown";
+          const target = entry.target?.tag || entry.target?.name || entry.target?.id || "Unknown";
+          const reason = entry.reason || "";
+          addAuditLog(
+            `DISCORD_AUDIT:${actionName}`,
+            actor,
+            `${actionName}: ${target}`,
+            reason ? `Reason: ${reason}` : `Action ID: ${entry.id}`
+          );
+        }
+        if (entries.length > 0) {
+          lastAuditLogFetch.set(guild.id, entries[0].id);
+        }
+      } catch (e) {
+        // silently ignore (missing permissions etc.)
+      }
+    }
+  }, 60 * 1000);
+}
+
 
 
 client.on(Events.InteractionCreate, async (interaction) => {
