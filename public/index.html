@@ -206,13 +206,19 @@
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">UNIT 1819 // FLAGSMITHS BOT CONSOLE</div>
-    <div class="row">
-      <span id="selectedServerLabel" class="status-bar hidden"></span>
-      <span id="botStatus" class="status-bar">Checking...</span>
-      <button id="changeServerBtn" class="btn btn-sec hidden" onclick="showServerSelect()">Change Server</button>
-      <button id="logoutBtn" class="btn btn-sec hidden" onclick="logout()">Logout</button>
+  <header style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;background:linear-gradient(135deg,#0d1016,#08080a);border-bottom:1px solid var(--border);box-shadow:0 2px 12px rgba(0,0,0,0.3);flex-wrap:wrap;">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--gold-bright),var(--gold));display:flex;align-items:center;justify-content:center;font-weight:800;color:#0b0a07;font-size:0.9rem;font-family:var(--font-display);box-shadow:0 2px 8px rgba(201,162,75,0.3);">19</div>
+      <div>
+        <div class="brand" style="font-family:var(--font-display);font-size:1.05rem;letter-spacing:0.08em;color:var(--gold-bright);">UNIT 1819</div>
+        <div style="font-size:0.7rem;color:var(--muted);font-family:var(--font-mono);letter-spacing:0.1em;">BOT CONSOLE</div>
+      </div>
+    </div>
+    <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap;">
+      <span id="selectedServerLabel" class="hidden"></span>
+      <span id="botStatus" class="status-bar" style="padding:4px 10px;border-radius:6px;background:var(--bg-elevated);border:1px solid var(--border-subtle);">Checking...</span>
+      <button id="changeServerBtn" class="btn btn-sec hidden btn-sm" onclick="showServerSelect()">Change Server</button>
+      <button id="logoutBtn" class="btn btn-sec hidden btn-sm" onclick="logout()">Logout</button>
     </div>
   </header>
 
@@ -729,7 +735,8 @@
               2. For <code>role_added</code>/<code>role_removed</code>, optionally set a <strong>Role ID</strong> to only fire for that specific role (leave empty to match any).<br/>
               3. Add one or more <strong>Actions</strong>: DM the user, post in a channel (with optional @mention), or add/remove a role.<br/>
               4. Use <code>{user}</code> in messages to mention the member, <code>{username}</code> for their name.<br/>
-              <strong style="color:var(--gold);">Important:</strong> The bot needs <strong>Server Members Intent</strong> enabled in the Discord Developer Portal for role changes to be detected. Without it, role_added/role_removed triggers will not fire.
+              <strong style="color:var(--gold);">Important:</strong> The bot needs <strong>Server Members Intent</strong> enabled in the Discord Developer Portal for role changes to be detected. Without it, role_added/role_removed triggers will not fire.<br/>
+              <strong style="color:var(--gold);">Privacy note:</strong> "DM" actions are only visible to that member. "Channel" actions are public in the channel. For a message only the member can see, use <strong>DM</strong> action type.
             </div>
             <div class="row" style="margin-bottom:12px;">
               <button class="btn btn-sec" onclick="loadTriggers()">Refresh</button>
