@@ -129,6 +129,7 @@ const DEFAULT_CONFIG = {
     top10MessageId: "",
     top1RoleId: "",
     top10RoleId: "",
+    testbotReportChannelId: "",
     leaderboardRoleSyncEnabled: true,
     leaderboardRoleSyncIntervalMinutes: 5,
     requireUserTokenOnLink: false
@@ -474,7 +475,8 @@ function loadConfig() {
       ...DEFAULT_CONFIG.ctfd,
       ...(raw.ctfd || {}),
       leaderboardRoleSyncEnabled: raw.ctfd?.leaderboardRoleSyncEnabled !== false,
-      leaderboardRoleSyncIntervalMinutes: Math.max(1, Number(raw.ctfd?.leaderboardRoleSyncIntervalMinutes || 5))
+      leaderboardRoleSyncIntervalMinutes: Math.max(1, Number(raw.ctfd?.leaderboardRoleSyncIntervalMinutes || 5)),
+      testbotReportChannelId: String(raw.ctfd?.testbotReportChannelId || "").trim()
     },
     toolSync: {
       ...DEFAULT_CONFIG.toolSync,
@@ -1903,6 +1905,7 @@ async function runLeaderboardRoleSync() {
     const top10 = standings.slice(0, 10);
     const top1Id = top10.length ? String(top10[0].account_id) : null;
     const top10Ids = new Set(top10.map((r) => String(r.account_id)));
+    console.log("[LEADERBOARD_ROLE_SYNC] top1Id=", top1Id, "top10=", [...top10Ids], "linked=", Object.keys(ctfdLinks || {}).length);
 
     const byId = new Map();
     for (const entry of standings) {
@@ -1924,19 +1927,33 @@ async function runLeaderboardRoleSync() {
 
         const isTop1 = top1Id && accountKey === top1Id;
         const isTop10 = top10Ids.has(accountKey);
+        console.log("[LEADERBOARD_ROLE_SYNC] member", member.user.tag, "accountKey", accountKey, "isTop1", isTop1, "isTop10", isTop10);
 
         if (cfg.top1RoleId) {
           const role = guild.roles.cache.get(cfg.top1RoleId);
           if (role) {
-            if (isTop1 && !member.roles.cache.has(cfg.top1RoleId)) await member.roles.add(cfg.top1RoleId).catch(() => {});
-            if (!isTop1 && member.roles.cache.has(cfg.top1RoleId)) await member.roles.remove(cfg.top1RoleId).catch(() => {});
+            if (isTop1 && !member.roles.cache.has(cfg.top1RoleId)) {
+              await member.roles.add(cfg.top1RoleId).catch((e) => console.error("[LEADERBOARD_ROLE_SYNC] add top1 failed:", e.message));
+              console.log("[LEADERBOARD_ROLE_SYNC] granted top1 to", member.user.tag);
+            }
+            if (!isTop1 && member.roles.cache.has(cfg.top1RoleId)) {
+              await member.roles.remove(cfg.top1RoleId).catch((e) => console.error("[LEADERBOARD_ROLE_SYNC] remove top1 failed:", e.message));
+            }
+          } else {
+            console.error("[LEADERBOARD_ROLE_SYNC] top1 role not found in guild:", cfg.top1RoleId);
           }
         }
         if (cfg.top10RoleId) {
           const role = guild.roles.cache.get(cfg.top10RoleId);
           if (role) {
-            if (isTop10 && !member.roles.cache.has(cfg.top10RoleId)) await member.roles.add(cfg.top10RoleId).catch(() => {});
-            if (!isTop10 && member.roles.cache.has(cfg.top10RoleId)) await member.roles.remove(cfg.top10RoleId).catch(() => {});
+            if (isTop10 && !member.roles.cache.has(cfg.top10RoleId)) {
+              await member.roles.add(cfg.top10RoleId).catch((e) => console.error("[LEADERBOARD_ROLE_SYNC] add top10 failed:", e.message));
+            }
+            if (!isTop10 && member.roles.cache.has(cfg.top10RoleId)) {
+              await member.roles.remove(cfg.top10RoleId).catch((e) => console.error("[LEADERBOARD_ROLE_SYNC] remove top10 failed:", e.message));
+            }
+          } else {
+            console.error("[LEADERBOARD_ROLE_SYNC] top10 role not found in guild:", cfg.top10RoleId);
           }
         }
       }
@@ -2317,23 +2334,26 @@ async function runTestbotReport(interaction) {
     checkCh("Mod log channel", botConfig.modLogChannelId);
     checkCh("Top10 channel", botConfig.ctfd?.top10ChannelId);
     add("");
-    add("--- Roles ---");
-    for (const g of client.guilds.cache.values()) {
+    add("--- Roles (this server) ---");
+    const g = interaction.guild;
+    if (g) {
       if (botConfig.ctfd?.top1RoleId) {
         const r = g.roles.cache.get(botConfig.ctfd.top1RoleId);
-        add(`Top1 role (${g.name}): ${r ? r.name : "NOT FOUND"}`);
+        add(`Top1 role: ${r ? r.name : "NOT FOUND"}`);
         if (!r) warn(`Top1 role not found in ${g.name}`);
       }
       if (botConfig.ctfd?.top10RoleId) {
         const r = g.roles.cache.get(botConfig.ctfd.top10RoleId);
-        add(`Top10 role (${g.name}): ${r ? r.name : "NOT FOUND"}`);
+        add(`Top10 role: ${r ? r.name : "NOT FOUND"}`);
         if (!r) warn(`Top10 role not found in ${g.name}`);
       }
       if (botConfig.autoRoleId) {
         const r = g.roles.cache.get(botConfig.autoRoleId);
-        add(`Auto role (${g.name}): ${r ? r.name : "NOT FOUND"}`);
+        add(`Auto role: ${r ? r.name : "NOT FOUND"}`);
         if (!r) warn(`Auto role not found in ${g.name}`);
       }
+    } else {
+      add("No guild context (DM).");
     }
     add("");
     add("--- Warnings ---");
@@ -2357,15 +2377,31 @@ async function runTestbotReport(interaction) {
     if (!errors.length && !warnings.length) brief += "\n\nAll checks passed! No issues found.";
     await interaction.editReply({ content: brief.slice(0, 1900) });
 
-    try {
+    const reportChunks = [];
+    {
       const chunkSize = 1900;
-      const chunks = [];
-      for (let i = 0; i < report.length; i += chunkSize) chunks.push(report.slice(i, i + chunkSize));
-      for (let i = 0; i < chunks.length; i++) {
-        await interaction.user.send({ content: "```\n" + chunks[i] + "\n```" });
+      for (let i = 0; i < report.length; i += chunkSize) reportChunks.push(report.slice(i, i + chunkSize));
+    }
+    try {
+      for (let i = 0; i < reportChunks.length; i++) {
+        await interaction.user.send({ content: "```\n" + reportChunks[i] + "\n```" });
       }
     } catch (e) {
       await interaction.followUp({ content: `Could not DM you the full report: ${e.message}`, ephemeral: true });
+    }
+    // Send to configured report channel if set
+    const reportChId = botConfig.ctfd?.testbotReportChannelId;
+    if (reportChId) {
+      try {
+        const ch = interaction.guild?.channels.cache.get(reportChId) || await client.channels.fetch(reportChId).catch(() => null);
+        if (ch && ch.isTextBased()) {
+          for (let i = 0; i < reportChunks.length; i++) {
+            await ch.send({ content: "```\n" + reportChunks[i] + "\n```" }).catch(() => {});
+          }
+        }
+      } catch (e) {
+        console.error("[TESTBOT] channel report failed:", e.message);
+      }
     }
     return;
   } catch (e) {
@@ -4191,6 +4227,7 @@ app.post("/api/config", requireAuth, async (req, res) => {
       top10MessageId: channelChanged ? "" : next.ctfd.top10MessageId,
       top1RoleId: String(c.top1RoleId || "").trim(),
       top10RoleId: String(c.top10RoleId || "").trim(),
+      testbotReportChannelId: String(c.testbotReportChannelId || "").trim(),
       leaderboardRoleSyncEnabled: c.leaderboardRoleSyncEnabled !== false,
       leaderboardRoleSyncIntervalMinutes: Math.max(1, Number(c.leaderboardRoleSyncIntervalMinutes || 5)),
       requireUserTokenOnLink: Boolean(c.requireUserTokenOnLink)

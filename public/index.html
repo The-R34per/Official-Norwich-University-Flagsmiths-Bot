@@ -210,8 +210,8 @@
     <div style="display:flex;align-items:center;gap:12px;">
       <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--gold-bright),var(--gold));display:flex;align-items:center;justify-content:center;font-weight:800;color:#0b0a07;font-size:0.9rem;font-family:var(--font-display);box-shadow:0 2px 8px rgba(201,162,75,0.3);">19</div>
       <div>
-        <div class="brand" style="font-family:var(--font-display);font-size:1.05rem;letter-spacing:0.08em;color:var(--gold-bright);">UNIT 1819</div>
-        <div style="font-size:0.7rem;color:var(--muted);font-family:var(--font-mono);letter-spacing:0.1em;">BOT CONSOLE</div>
+        <div class="brand" style="font-family:var(--font-display);font-size:1.05rem;letter-spacing:0.08em;color:var(--gold-bright);">FLAGSMITH'S BOT</div>
+        <div style="font-size:0.7rem;color:var(--muted);font-family:var(--font-mono);letter-spacing:0.1em;">ADMIN CONSOLE</div>
       </div>
     </div>
     <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap;">
@@ -421,6 +421,7 @@
               <div><label>Top 10 Channel</label><select id="cTop10Ch"></select></div>
               <div><label>Top 1 Role</label><select id="cTop1Role"></select></div>
               <div><label>Top 10 Role</label><select id="cTop10Role"></select></div>
+              <div><label>TestBot Report Channel</label><select id="cTestbotReportCh"></select></div>
               <div>
                 <label>Require User Access Token on Link</label>
                 <select id="cReqToken"><option value="false">Optional</option><option value="true">Required</option></select>
@@ -1347,6 +1348,7 @@
       fillSelect("cTop10Ch", g.channels, c.ctfd?.top10ChannelId);
       fillSelect("cTop1Role", g.roles, c.ctfd?.top1RoleId);
       fillSelect("cTop10Role", g.roles, c.ctfd?.top10RoleId);
+      fillSelect("cTestbotReportCh", g.channels.filter(c=>c.isTextBased?true:true), c.ctfd?.testbotReportChannelId);
       document.getElementById("cReqToken").value = String(Boolean(c.ctfd?.requireUserTokenOnLink));
 
       // Member selects & links
@@ -1479,7 +1481,16 @@
       const g = getSelectedGuild();
       const cmds = STATE.config.customCommands || [];
       document.getElementById("commandsList").innerHTML = cmds.map((cmd, i) => `
-        <div class="sub-box">
+        <details class="sub-box" style="margin-bottom:10px;">
+          <summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:4px 0;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="color:var(--gold-bright);font-size:1.05rem;">▸</span>
+              <strong>/${escapeHtml(cmd.trigger || "unnamed")}</strong>
+              <span class="badge">${(cmd.buttons||[]).length} button(s)</span>
+            </div>
+            <span style="color:var(--muted);font-size:0.78rem;">click to expand</span>
+          </summary>
+          <div style="margin-top:10px;">
           <div class="grid">
             <div><label>Trigger</label><input value="${cmd.trigger}" onchange="STATE.config.customCommands[${i}].trigger=this.value" /></div>
             <div>
@@ -1530,7 +1541,8 @@
               <button class="btn btn-danger btn-sm" onclick="STATE.config.customCommands.splice(${i},1);renderCommands()">Delete Command</button>
             </div>
           </div>
-        </div>
+          </div>
+        </details>
       `).join("");
     }
 
@@ -1699,7 +1711,17 @@
       document.getElementById("reactionPanelsList").innerHTML = panels.map((p, i) => {
         p.mappings = Array.isArray(p.mappings) ? p.mappings : [];
         return `
-        <div class="sub-box">
+        <details class="sub-box" style="margin-bottom:10px;">
+          <summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:4px 0;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="color:var(--gold-bright);font-size:1.05rem;">▸</span>
+              <strong>${escapeHtml(p.title || "Untitled Panel")}</strong>
+              <span class="badge">${(p.mappings||[]).length} mapping(s)</span>
+              <span class="badge">${p.channelId ? "Channel set" : "No channel"}</span>
+            </div>
+            <span style="color:var(--muted);font-size:0.78rem;">click to expand</span>
+          </summary>
+          <div style="margin-top:10px;">
           <div class="grid">
             <div><label>Panel Title</label><input value="${p.title}" onchange="STATE.config.reactionPanels[${i}].title=this.value" /></div>
             <div>
@@ -1740,7 +1762,8 @@
               <button class="btn btn-danger btn-sm" onclick="STATE.config.reactionPanels.splice(${i},1);renderReactionPanels()">Delete Panel</button>
             </div>
           </div>
-        </div>`;
+          </div>
+        </details>`;
       }).join("") || `<p style="color:var(--muted);font-size:0.86rem;">No reaction role panels configured yet.</p>`;
     }
 
@@ -1845,6 +1868,9 @@
         <label class="check-item">
           <input type="checkbox" value="${p.key}" ${set[p.key] ? "checked" : ""} /> ${p.label}
         </label>
+          </div>
+          </div>
+        </details>
       `).join("");
     }
 
@@ -2076,6 +2102,7 @@
           top10ChannelId: document.getElementById("cTop10Ch").value,
           top1RoleId: document.getElementById("cTop1Role").value,
           top10RoleId: document.getElementById("cTop10Role").value,
+          testbotReportChannelId: document.getElementById("cTestbotReportCh").value,
           requireUserTokenOnLink: document.getElementById("cReqToken").value === "true"
         },
         toolSync: {
