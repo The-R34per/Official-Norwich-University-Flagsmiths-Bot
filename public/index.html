@@ -58,26 +58,20 @@
     button, input, select, textarea { font-family: inherit; }
 
     header {
-      display: flex; flex-wrap: wrap; align-items: center;
-      column-gap: 22px; row-gap: 12px;
-      padding: 14px 28px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 14px 24px;
       background: rgba(8, 8, 10, 0.96);
       border-bottom: 1px solid rgba(201, 162, 75, 0.24);
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
       position: sticky; top: 0; z-index: 20;
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(6px);
     }
-    .brand-block { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     .brand {
       font-family: var(--font-display);
       font-weight: 800;
       letter-spacing: 0.06em;
       color: var(--gold-bright);
-      font-size: 1.02rem; line-height: 1.2; white-space: nowrap;
-    }
-    .brand-sub {
-      font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.18em;
-      text-transform: uppercase; color: var(--text-dim); white-space: nowrap;
+      font-size: 1rem;
     }
     .container { max-width: 1220px; margin: 24px auto; padding: 0 16px 40px; }
 
@@ -183,58 +177,7 @@
       margin-bottom: 16px; font-size: 0.88rem;
     }
 
-    .status-bar { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.06); font-size: 0.76rem; color: var(--muted); font-family: var(--font-mono); white-space: nowrap; }
-    .header-context { display: flex; align-items: center; gap: 14px; flex: 1 1 auto; min-width: 0; flex-wrap: wrap; }
-    .header-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; flex-shrink: 0; }
-    @media (max-width: 1180px) {
-      .header-context { order: 3; flex: 1 1 100%; }
-    }
-
-    .server-picker {
-      display: inline-flex; align-items: center; gap: 10px;
-      padding: 7px 12px 7px 8px; border-radius: 12px;
-      background: linear-gradient(160deg, rgba(201,162,75,0.12), rgba(201,162,75,0.04));
-      border: 1px solid rgba(201,162,75,0.32);
-      color: var(--text); cursor: pointer; text-align: left; min-width: 0;
-      max-width: min(44vw, 520px);
-      transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
-    }
-    .server-picker:hover, .server-picker:focus-visible {
-      border-color: var(--gold); box-shadow: 0 0 0 1px rgba(201,162,75,0.18);
-      transform: translateY(-1px); outline: none;
-    }
-    .server-picker-avatar {
-      width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
-      display: flex; align-items: center; justify-content: center;
-      background: #1e2636; border: 1px solid var(--border);
-      color: var(--gold); font-family: var(--font-mono); font-size: 0.7rem;
-      font-weight: 700; overflow: hidden;
-    }
-    .server-picker-avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .server-picker-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
-    .server-picker-label {
-      font-family: var(--font-mono); font-size: 0.58rem; letter-spacing: 0.16em;
-      text-transform: uppercase; color: var(--text-dim);
-    }
-    .server-picker-name {
-      font-family: var(--font-display); font-size: 0.88rem; color: var(--gold-bright);
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    }
-    .server-picker-caret { color: var(--muted); font-size: 0.7rem; margin-left: 2px; }
-
-    .status-cluster { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
-    .stat-pill {
-      display: inline-flex; align-items: center; gap: 7px;
-      padding: 5px 11px; border-radius: 999px;
-      background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.07);
-      font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); white-space: nowrap;
-    }
-    .stat-pill strong { color: var(--text); font-weight: 600; }
-    .stat-pill .stat-dot {
-      width: 7px; height: 7px; border-radius: 50%; background: var(--ok);
-      box-shadow: 0 0 8px rgba(56, 183, 120, 0.7); flex-shrink: 0;
-    }
-    .stat-pill.warn .stat-dot { background: var(--gold); box-shadow: 0 0 8px rgba(201,162,75,0.7); }
+    .status-bar { font-size: 0.82rem; color: var(--muted); font-family: var(--font-mono); }
 
     .var-hint {
       margin-top: 8px; padding: 9px 11px; border-radius: 8px;
@@ -256,187 +199,30 @@
     details.sub-box > summary::-webkit-details-marker { display: none; }
     details.sub-box[open] { border-color: rgba(201,162,75,0.30); }
 
-    details.user-card { padding: 0; overflow: hidden; }
-    details.user-card > summary {
-      cursor: pointer; list-style: none; display: flex; align-items: center;
-      flex-wrap: wrap; gap: 10px; padding: 12px 14px;
-    }
-    details.user-card > summary::-webkit-details-marker { display: none; }
-    details.user-card > summary .user-caret {
-      color: var(--muted); font-size: 0.7rem; transition: transform 0.15s ease;
-    }
-    details.user-card[open] > summary .user-caret { transform: rotate(90deg); }
-    details.user-card[open] > summary { border-bottom: 1px solid var(--border-subtle); }
-    details.user-card > summary:hover .user-name { color: var(--gold-bright); }
-    details.user-card > summary .ar-rule-meta { margin-left: auto; max-width: 220px; }
-    .user-name {
-      font-family: var(--font-display); font-size: 0.95rem; font-weight: 700;
-      color: var(--gold); letter-spacing: 0.03em;
-    }
-    .user-card-body { padding: 14px; }
-
-    details.ar-server { padding: 10px 12px; }
-    details.ar-server > summary {
-      cursor: pointer; list-style: none; display: flex; align-items: center; gap: 9px;
-      font-family: var(--font-display); font-size: 0.9rem; color: var(--gold-bright); letter-spacing: 0.03em;
-    }
-    details.ar-server > summary::-webkit-details-marker { display: none; }
-    details.ar-server > summary .ar-caret { color: var(--muted); font-size: 0.7rem; transition: transform 0.15s ease; }
-    details.ar-server[open] > summary .ar-caret { transform: rotate(90deg); }
-    details.ar-server > summary .ar-count {
-      margin-left: auto; font-family: var(--font-mono); font-size: 0.68rem; color: var(--muted);
-      text-transform: uppercase; letter-spacing: 0.08em;
-    }
-    details.ar-server > summary .ar-actions { display: flex; gap: 6px; margin-left: 10px; }
-    details.ar-server > summary .ar-actions .btn { padding: 2px 8px; font-size: 0.68rem; }
-
-    details.ar-rule { padding: 0; overflow: hidden; }
-    details.ar-rule > summary {
-      cursor: pointer; list-style: none; display: flex; align-items: center; flex-wrap: wrap;
-      gap: 10px; padding: 12px 14px;
-    }
-    details.ar-rule > summary::-webkit-details-marker { display: none; }
-    details.ar-rule > summary .ar-caret { color: var(--muted); font-size: 0.7rem; transition: transform 0.15s ease; }
-    details.ar-rule[open] > summary .ar-caret { transform: rotate(90deg); }
-    details.ar-rule[open] > summary { border-bottom: 1px solid var(--border-subtle); }
-    details.ar-rule > summary:hover .ar-rule-title { color: var(--gold-bright); }
-    .ar-rule-title {
-      font-family: var(--font-display); font-size: 0.92rem; font-weight: 700;
-      color: var(--gold); letter-spacing: 0.03em;
-    }
-    .ar-rule-badge {
-      font-family: var(--font-mono); font-size: 0.62rem; text-transform: uppercase;
-      letter-spacing: 0.1em; padding: 2px 8px; border-radius: 999px; border: 1px solid;
-    }
-    .ar-rule-badge.on { color: var(--ok); border-color: rgba(56, 183, 120, 0.45); background: rgba(56, 183, 120, 0.10); }
-    .ar-rule-badge.off { color: var(--muted); border-color: var(--border-subtle); background: rgba(255, 255, 255, 0.02); }
-    .ar-rule-keys {
-      font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted);
-      max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    }
-    .ar-rule-remove { margin-left: auto; }
-    .ar-rule-meta {
-      font-family: var(--font-mono); font-size: 0.68rem; color: var(--muted);
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    }
-    .ar-rule-body { padding: 14px; }
-
-    .scroll-area {
-      max-height: 360px; overflow-y: auto; overflow-x: auto;
-      border: 1px solid var(--border-subtle); border-radius: 10px;
-      scrollbar-width: thin; scrollbar-color: rgba(201,162,75,0.35) transparent;
-    }
-    .scroll-area table { margin: 0; }
-    .scroll-area thead th { position: sticky; top: 0; z-index: 1; background: #101014; }
-    .scroll-area::-webkit-scrollbar { width: 9px; height: 9px; }
-    .scroll-area::-webkit-scrollbar-thumb { background: rgba(201,162,75,0.28); border-radius: 999px; }
-    .scroll-area::-webkit-scrollbar-track { background: transparent; }
-
-    .server-select-card { padding: 22px 24px; }
-    .server-select-head h2 { margin: 0; color: var(--gold); font-family: var(--font-display); letter-spacing: 0.03em; }
-    .server-select-head p { color: var(--muted); margin: 4px 0 0; font-size: 0.88rem; }
-    .server-select-toolbar {
-      display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px;
-    }
-    .server-search { position: relative; flex: 1 1 240px; min-width: 200px; }
-    .server-search input { padding-left: 34px; }
-    .server-search svg {
-      position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
-      color: var(--text-dim); pointer-events: none;
-    }
-    .server-board {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 16px; margin-top: 18px;
-    }
-    .server-card {
-      position: relative; display: flex; flex-direction: column; gap: 14px; overflow: hidden;
-      text-align: left; cursor: pointer; padding: 16px; font-family: inherit;
-      background: linear-gradient(160deg, #14141a, #0f0f13);
-      border: 1px solid var(--border-subtle); border-radius: 14px; color: var(--text);
-      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
-    }
-    .server-card::after {
-      content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-      background: radial-gradient(circle at 15% 0%, var(--gold-glow), transparent 65%);
-      opacity: 0; transition: opacity 0.16s ease;
-    }
-    .server-card:hover, .server-card:focus-visible {
-      transform: translateY(-2px); border-color: var(--border-strong);
-      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45); outline: none;
-    }
-    .server-card:hover::after, .server-card:focus-visible::after { opacity: 1; }
-    .server-card-top { display: flex; align-items: center; gap: 12px; min-width: 0; }
-    .server-icon, .server-icon-fallback {
-      width: 52px; height: 52px; border-radius: 13px; flex-shrink: 0;
-      border: 1px solid var(--border); background: #0d1016;
-    }
-    .server-icon { object-fit: cover; }
-    .server-icon-fallback {
-      display: flex; align-items: center; justify-content: center;
-      background: #1e2636; color: var(--gold); font-weight: 700; font-size: 0.95rem;
-      font-family: var(--font-mono);
-    }
-    .server-card-name {
-      font-family: var(--font-display); font-weight: 700; color: var(--gold);
-      font-size: 1rem; line-height: 1.3; overflow: hidden; text-overflow: ellipsis;
-      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-    }
-    .server-card-id {
-      font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-dim);
-      letter-spacing: 0.04em; margin-top: 5px;
-    }
-    .server-card-meta {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.05); padding-top: 12px; margin-top: auto;
-    }
-    .server-card-members { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 0.8rem; }
-    .server-card-go {
-      display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-mono);
-      font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em;
-      color: var(--gold-bright); opacity: 0.72; transition: gap 0.16s ease, opacity 0.16s ease;
-    }
-    .server-card:hover .server-card-go { opacity: 1; gap: 9px; }
-
     @media (max-width: 780px) {
-      header { padding: 12px 14px; flex-direction: column; align-items: stretch; }
-      .header-context { width: 100%; }
-      .header-actions { margin-left: 0; width: 100%; flex-wrap: wrap; }
-      .server-picker { max-width: 100%; width: 100%; }
+      header { padding: 12px 14px; flex-direction: column; align-items: flex-start; }
       .container { padding: 0 12px 30px; }
     }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand-block">
-      <div class="brand">UNIT 1819 // FLAGSMITHS BOT CONSOLE</div>
-      <div class="brand-sub">Norwich University Flagsmiths</div>
-    </div>
-    <div class="header-context">
-      <button type="button" id="selectedServerLabel" class="server-picker hidden" onclick="showServerSelect()" title="Change server">
-        <span class="server-picker-avatar" id="serverPickerAvatar">?</span>
-        <span class="server-picker-text">
-          <span class="server-picker-label">Managing</span>
-          <span class="server-picker-name" id="serverPickerName">Select a server</span>
-        </span>
-        <span class="server-picker-caret">&#9662;</span>
-      </button>
-      <div id="botStatus" class="status-cluster">Checking...</div>
-    </div>
-    <div class="header-actions">
+    <div class="brand">UNIT 1819 // FLAGSMITHS BOT CONSOLE</div>
+    <div class="row">
+      <span id="selectedServerLabel" class="status-bar hidden"></span>
+      <span id="botStatus" class="status-bar">Checking...</span>
       <button id="changeServerBtn" class="btn btn-sec hidden" onclick="showServerSelect()">Change Server</button>
-      <button id="changePasswordBtn" class="btn btn-sec hidden" onclick="showPasswordChangeView(false)">Change Password</button>
       <button id="logoutBtn" class="btn btn-sec hidden" onclick="logout()">Logout</button>
     </div>
   </header>
 
   <div class="container">
     <div id="previewBanner" class="preview-banner hidden">
-      <strong>UI Preview Mode:</strong> No live bot backend detected at <code>${API_BASE}/api/state</code>. Showing sample server data. If the console is hosted separately from the bot, open <strong>Connection settings</strong> on the login screen and set the Bot API URL, or append <code>?api=https://your-bot-host</code> to this page URL.
+      <strong>UI Preview Mode:</strong> No live bot backend detected at <code>/api/state</code>. Showing sample server data so you can inspect all tabs and collapsible panes. Place this file at <code>public/index.html</code> and run <code>node bot.js</code> to connect live.
     </div>
 
     <!-- Login View -->
-    <div id="loginView" class="card hidden" style="max-width:460px;margin:60px auto;">
+    <div id="loginView" class="card hidden" style="max-width:420px;margin:60px auto;">
       <h2 style="margin-top:0;color:var(--gold);">Operator Console Login</h2>
       <div style="margin-bottom:12px;">
         <label>Username</label>
@@ -447,61 +233,16 @@
         <input id="loginPass" type="password" placeholder="••••••••" />
       </div>
       <button class="btn" style="width:100%;" onclick="login()">Sign In</button>
-      <details style="margin-top:14px;">
-        <summary style="cursor:pointer;color:var(--muted);font-size:0.82rem;">Connection settings</summary>
-        <div style="margin-top:10px;">
-          <label>Bot API URL (leave blank if console is served by the bot)</label>
-          <input id="apiBaseUrl" placeholder="https://your-bot-host.example.com" />
-          <div class="row" style="margin-top:8px;">
-            <button class="btn btn-sec btn-sm" onclick="saveApiBaseUrl()">Save &amp; Reload</button>
-            <button class="btn btn-sec btn-sm" onclick="clearApiBaseUrl()">Use Same Origin</button>
-          </div>
-          <div class="var-hint">Set this when the console is hosted separately from the bot (e.g. GitHub Pages). Current: <code id="apiBaseCurrent"></code></div>
-        </div>
-      </details>
-    </div>
-
-    <!-- Forced / voluntary password change -->
-    <div id="passwordView" class="card hidden" style="max-width:460px;margin:60px auto;">
-      <h2 style="margin-top:0;color:var(--gold);">Change Password</h2>
-      <p id="pwForcedNote" class="hidden" style="color:var(--gold-bright);font-size:0.88rem;margin-top:-4px;">
-        Your password was reset. Set a new password to continue to the console.
-      </p>
-      <div style="margin-bottom:12px;">
-        <label>Current Password</label>
-        <input id="pwCurrent" type="password" autocomplete="current-password" />
-      </div>
-      <div style="margin-bottom:12px;">
-        <label>New Password (min 6 chars)</label>
-        <input id="pwNew" type="password" autocomplete="new-password" />
-      </div>
-      <div style="margin-bottom:16px;">
-        <label>Confirm New Password</label>
-        <input id="pwConfirm" type="password" autocomplete="new-password" />
-      </div>
-      <div class="row">
-        <button class="btn" onclick="submitPasswordChange()">Update Password</button>
-        <button id="pwCancelBtn" class="btn btn-sec" onclick="hidePasswordChangeView()">Cancel</button>
-      </div>
     </div>
 
     <!-- Server Select View -->
-    <div id="serverSelectView" class="hidden" style="max-width:980px;margin:40px auto;">
-      <div class="card server-select-card">
-        <div class="server-select-head">
-          <h2>Select a Server</h2>
-          <p>Choose which server you want to manage. Your selection is remembered on this device.</p>
-        </div>
-        <div class="server-select-toolbar">
-          <div class="server-search">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-            <input id="serverSearch" placeholder="Search servers..." oninput="renderServerSelect()" />
-          </div>
-          <span id="serverCount" class="status-bar"></span>
-        </div>
-        <div id="serverSelectList" class="server-board"></div>
+    <div id="serverSelectView" class="hidden" style="max-width:760px;margin:40px auto;">
+      <div class="card">
+        <h2 style="margin-top:0;color:var(--gold);">Select a Server</h2>
+        <p style="color:var(--muted);margin-top:-4px;">Choose which server you want to manage in the admin panel.</p>
+        <div id="serverSelectList" class="grid" style="margin-top:14px;"></div>
         <div id="serverSelectEmpty" class="hidden" style="color:var(--muted);padding:10px 0;">
-          No servers available. The bot must be in a server, and your account needs at least one permission on it.
+          No servers found. Make sure the bot is in at least one server.
         </div>
       </div>
     </div>
@@ -510,27 +251,20 @@
     <div id="appView" class="hidden">
       <div class="row" style="justify-content:space-between;margin-bottom:14px;">
         <div class="tabs" style="margin-bottom:0;">
-          <button class="tab-btn active" data-tab="general" onclick="showTab('general', this)">General, Welcome &amp; Verify</button>
-          <button class="tab-btn" data-tab="ctfd" onclick="showTab('ctfd', this)">CTFd &amp; /customize</button>
-          <button class="tab-btn" data-tab="tools" onclick="showTab('tools', this)">Tools Sync</button>
-          <button class="tab-btn" data-tab="commands" onclick="showTab('commands', this)">Custom Commands</button>
-          <button class="tab-btn" data-tab="tickets" onclick="showTab('tickets', this)">Tickets</button>
-          <button class="tab-btn" data-tab="rules" onclick="showTab('rules', this)">Role Rules</button>
-          <button class="tab-btn" data-tab="automod" onclick="showTab('automod', this)">Auto-Mod &amp; Audit Logs</button>
-          <button class="tab-btn" data-tab="admin" onclick="showTab('admin', this)">Announce &amp; Admins</button>
+          <button class="tab-btn active" onclick="showTab('general', this)">General, Welcome &amp; Verify</button>
+          <button class="tab-btn" onclick="showTab('ctfd', this)">CTFd &amp; /customize</button>
+          <button class="tab-btn" onclick="showTab('tools', this)">Tools Sync</button>
+          <button class="tab-btn" onclick="showTab('commands', this)">Custom Commands</button>
+          <button class="tab-btn" onclick="showTab('tickets', this)">Tickets</button>
+          <button class="tab-btn" onclick="showTab('rules', this)">Role Rules</button>
+          <button class="tab-btn" onclick="showTab('triggers', this)">Triggers</button>
+          <button class="tab-btn" onclick="showTab('automod', this)">Auto-Mod &amp; Audit Logs</button>
+          <button class="tab-btn" onclick="showTab('admin', this)">Announce &amp; Admins</button>
         </div>
         <div class="row">
           <button class="btn btn-sec btn-sm" onclick="setAllCollapsed(false)">Expand All</button>
           <button class="btn btn-sec btn-sm" onclick="setAllCollapsed(true)">Collapse All</button>
         </div>
-      </div>
-
-      <div id="noPermsNote" class="card hidden" style="max-width:560px;margin:30px auto;text-align:center;">
-        <h2 style="margin-top:0;color:var(--gold);">No Access on This Server</h2>
-        <p style="color:var(--muted);margin-bottom:0;">
-          Your account has no permissions on the selected server. Use <strong>Change Server</strong>,
-          or ask an owner to grant permissions for this server.
-        </p>
       </div>
 
       <!-- TAB 1: General, Welcome & Verification -->
@@ -668,25 +402,6 @@
                 <select id="cReqToken"><option value="false">Optional</option><option value="true">Required</option></select>
               </div>
             </div>
-            <div class="grid" style="margin-top:12px;">
-              <div>
-                <label>Alumni Role (assigned on CTFd link)</label>
-                <select id="cAlumniRole"></select>
-                <div class="var-hint">Leave blank to disable.</div>
-              </div>
-              <div>
-                <label>CTFd Field Name for Alumni Check</label>
-                <input id="cAlumniField" placeholder="Academic Year" />
-              </div>
-              <div>
-                <label>Alumni Field Value</label>
-                <input id="cAlumniValue" placeholder="Alumni" />
-              </div>
-              <div>
-                <label>Remove Alumni Role on Unlink</label>
-                <select id="cRemoveAlumni"><option value="true">Yes</option><option value="false">No</option></select>
-              </div>
-            </div>
             <div class="row" style="margin-top:14px;">
               <button class="btn" onclick="saveConfig()">Save Settings</button>
               <button class="btn btn-sec" onclick="postAction('/api/ctfd/sync-now', {})">Sync Now</button>
@@ -714,12 +429,10 @@
                 <button class="btn btn-sec" onclick="setMemberNickname()">Apply Nickname</button>
               </div>
             </div>
-            <div class="scroll-area">
-              <table>
-                <thead><tr><th>Discord User</th><th>CTFd Username</th><th>Team</th><th>Actions</th></tr></thead>
-                <tbody id="ctfdLinksBody"></tbody>
-              </table>
-            </div>
+            <table>
+              <thead><tr><th>Discord User</th><th>CTFd Username</th><th>Team</th><th>Actions</th></tr></thead>
+              <tbody id="ctfdLinksBody"></tbody>
+            </table>
           </div>
         </div>
 
@@ -800,16 +513,6 @@
               <label>Public Bot API URL (for /add-tool submissions from CTFd)</label>
               <input id="tsBotUrl" placeholder="https://your-bot-host.com" />
             </div>
-            <div class="grid" style="margin-top:12px;">
-              <div>
-                <label>Tool Submit Rate Limit (max per window)</label>
-                <input id="tsSubmitMax" type="number" min="1" />
-              </div>
-              <div>
-                <label>Tool Submit Rate Limit Window (minutes)</label>
-                <input id="tsSubmitWindow" type="number" min="1" />
-              </div>
-            </div>
             <div class="row" style="margin-top:14px;">
               <button class="btn" onclick="saveConfig()">Save Tools Sync Settings</button>
               <button class="btn btn-sec" onclick="postAction('/api/tools/sync-now', {})">Sync Tools Now</button>
@@ -848,58 +551,6 @@
             <div class="row" style="margin-top:12px;">
               <button class="btn btn-sec" onclick="addCommandRow()">+ Add Custom Command</button>
               <button class="btn" onclick="saveConfig()">Save Commands</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="card" data-card="autoreply">
-          <div class="card-header" onclick="toggleCard(this)">
-            <h2>Auto-Help Replies</h2><span class="card-chevron">▾</span>
-          </div>
-          <div class="card-body">
-            <p style="color:var(--muted);font-size:0.86rem;margin-top:0;">
-              Each rule has its own keywords and its own reply. Rules are checked top to bottom, and the first match replies once.
-              Replies are direct replies to the member (optional ping) and rate-limited per member/channel.
-            </p>
-            <div class="grid">
-              <div>
-                <label>Auto-Help Master Switch</label>
-                <select id="arEnabled"><option value="true">Enabled</option><option value="false">Disabled</option></select>
-              </div>
-              <div>
-                <label>Default Cooldown (seconds)</label>
-                <input id="arCooldown" type="number" min="0" max="3600" />
-                <div class="var-hint">Used by any rule that leaves its own cooldown blank.</div>
-              </div>
-              <div>
-                <label>Ignore Staff</label>
-                <select id="arIgnoreStaff"><option value="false">Reply to everyone</option><option value="true">Skip admins/moderators</option></select>
-              </div>
-            </div>
-
-            <div class="row" style="justify-content:space-between;margin:18px 0 8px;">
-              <label style="margin:0;">Reply Rules</label>
-              <button class="btn btn-sec btn-sm" onclick="addAutoReplyRule()">+ Add Auto-Help Rule</button>
-            </div>
-            <div id="arRules"></div>
-
-            <div style="margin-top:16px;">
-              <label>Test a Message</label>
-              <div class="row">
-                <input id="arTestInput" placeholder="e.g. how do I set up MFA?" style="flex:1;min-width:200px;" oninput="testAutoReply()" />
-                <button class="btn btn-sec" onclick="testAutoReply()">Test</button>
-              </div>
-              <div id="arTestOut" class="var-hint">Type a message to see which rule would answer.</div>
-            </div>
-
-            <div style="margin-top:16px;">
-              <label>Channels Auto-Help Works In</label>
-              <div id="arChannels"></div>
-              <div class="var-hint" id="arMutedSummary"></div>
-            </div>
-
-            <div class="row" style="margin-top:14px;">
-              <button class="btn" onclick="saveConfig()">Save Auto-Help</button>
             </div>
           </div>
         </div>
@@ -1020,6 +671,25 @@
       </div>
 
       <!-- TAB 6: Auto-Mod & Audit Logs -->
+      <div id="tab-triggers" class="tab-pane hidden">
+        <div class="card" data-card="triggers">
+          <div class="card-header" onclick="toggleCard(this)">
+            <h2>Custom Triggers (actions on events)</h2><span class="card-chevron">▾</span>
+          </div>
+          <div class="card-body">
+            <p style="color:var(--muted);font-size:0.86rem;margin-top:0;">
+              Define rules that fire when an event happens (e.g. a member gets the verified role). Actions can DM the member or post in a channel.
+            </p>
+            <div class="row" style="margin-bottom:12px;">
+              <button class="btn btn-sec" onclick="loadTriggers()">Refresh</button>
+              <button class="btn" onclick="addTrigger()">+ Add Trigger</button>
+              <span id="triggerStatus" class="status-bar"></span>
+            </div>
+            <div id="triggerList"></div>
+          </div>
+        </div>
+      </div>
+
       <div id="tab-automod" class="tab-pane hidden">
         <div class="card" data-card="automod">
           <div class="card-header" onclick="toggleCard(this)">
@@ -1118,19 +788,11 @@
             <h2>Console Admin Users &amp; Granular Permissions</h2><span class="card-chevron">▾</span>
           </div>
           <div class="card-body">
-            <p style="color:var(--muted);font-size:0.84rem;margin-top:0;">
-              Owners can edit every field below, including usernames, passwords, and owner status.
-              The last enabled owner is protected from being disabled or demoted.
-            </p>
             <div class="sub-box">
               <div class="grid" style="margin-bottom:10px;">
                 <div><label>New Username (3-24 chars)</label><input id="newAdminUser" placeholder="operator2" /></div>
                 <div><label>Password (min 6 chars)</label><input id="newAdminPass" type="password" /></div>
               </div>
-              <div id="newAdminOwnerWrap" class="row" style="gap:16px;flex-wrap:wrap;margin-bottom:8px;">
-                <label class="check-item"><input type="checkbox" id="newAdminOwner" /> Owner (full access)</label>
-              </div>
-              <label class="check-item" style="margin-bottom:8px;"><input type="checkbox" id="newAdminMustChange" checked /> Require password change at first login</label>
               <div class="row" style="justify-content:space-between;align-items:center;">
                 <label style="margin:0;">Permissions for New User</label>
                 <div class="row" style="gap:6px;">
@@ -1169,25 +831,8 @@
     });
     function resizeAllTextareas() { document.querySelectorAll('textarea').forEach(autoResizeTextarea); }
     document.addEventListener('DOMContentLoaded', resizeAllTextareas);
-    document.addEventListener('DOMContentLoaded', () => {
-      const inp = document.getElementById("apiBaseUrl");
-      const cur = document.getElementById("apiBaseCurrent");
-      if (inp) inp.value = API_BASE;
-      if (cur) cur.textContent = API_BASE || "(same origin)";
-    });
     window.addEventListener('load', resizeAllTextareas);
 
-    const API_BASE = (new URLSearchParams(location.search).get("api") || localStorage.getItem("u1819_api_base") || "").replace(/\/+$/, "");
-    // Ensure cookies (session) are sent on cross-origin requests when the console is hosted separately from the bot.
-    const _origFetch = window.fetch.bind(window);
-    window.fetch = (input, init) => {
-      init = init || {};
-      const url = typeof input === "string" ? input : (input && input.url) || "";
-      if (url.startsWith(API_BASE || "/") && (url.includes("/api/") || url.startsWith("/api"))) {
-        if (!init.credentials) init.credentials = "include";
-      }
-      return _origFetch(input, init);
-    };
     let STATE = null;
     let IS_PREVIEW = false;
     let SELECTED_GUILD_ID = localStorage.getItem("u1819_selected_guild_id") || "";
@@ -1209,52 +854,30 @@
     }
 
     function renderServerSelect() {
-      const allGuilds = (STATE && STATE.guilds) || [];
-      const query = String(document.getElementById("serverSearch")?.value || "").trim().toLowerCase();
-      const guilds = query
-        ? allGuilds.filter((g) => String(g.name || "").toLowerCase().includes(query))
-        : allGuilds;
+      const guilds = (STATE && STATE.guilds) || [];
       const list = document.getElementById("serverSelectList");
       const empty = document.getElementById("serverSelectEmpty");
-      const count = document.getElementById("serverCount");
-      if (count) {
-        count.textContent = allGuilds.length
-          ? `${guilds.length} of ${allGuilds.length} server${allGuilds.length === 1 ? "" : "s"}`
-          : "No servers";
-      }
       if (!guilds.length) {
         list.innerHTML = "";
-        empty.textContent = allGuilds.length
-          ? "No servers match your search."
-          : "No servers available. The bot must be in a server, and your account needs at least one permission on it.";
         empty.classList.remove("hidden");
         return;
       }
       empty.classList.add("hidden");
-      list.innerHTML = guilds.map((g) => {
+      list.innerHTML = guilds.map(g => {
         const name = g.name || "Unnamed Server";
-        const initials = escapeHtml(
-          name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?"
-        );
+        const initials = escapeHtml(name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "?");
         const icon = g.icon
-          ? `<img class="server-icon" src="${escapeHtml(g.icon)}" alt="" loading="lazy" />`
-          : `<div class="server-icon-fallback">${initials}</div>`;
-        const members = Number(g.memberCount || 0).toLocaleString();
+          ? `<img src="${escapeHtml(g.icon)}" alt="" style="width:52px;height:52px;border-radius:14px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;background:#0d1016;">`
+          : `<div style="width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#1e2636;border:1px solid var(--border);color:var(--gold);font-weight:700;font-size:0.95rem;flex-shrink:0;">${initials}</div>`;
         return `
-        <button type="button" class="server-card" data-guild="${escapeHtml(g.id)}" onclick="selectServer(this.dataset.guild)">
-          <div class="server-card-top">
+        <button class="card" style="text-align:left;cursor:pointer;border:1px solid var(--border);background:#11151d;padding:16px;" onclick="selectServer('${g.id}')">
+          <div style="display:flex;gap:14px;align-items:center;">
             ${icon}
             <div style="min-width:0;">
-              <div class="server-card-name">${escapeHtml(name)}</div>
-              <div class="server-card-id">ID ${escapeHtml(g.id)}</div>
+              <div style="font-weight:700;color:var(--gold);font-size:1rem;margin-bottom:4px;">${escapeHtml(name)}</div>
+              <div style="color:var(--muted);font-size:0.84rem;">${Number(g.memberCount || 0).toLocaleString()} members</div>
+              <div style="color:var(--muted);font-size:0.76rem;margin-top:6px;">ID: ${escapeHtml(g.id)}</div>
             </div>
-          </div>
-          <div class="server-card-meta">
-            <span class="server-card-members">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-              ${members} members
-            </span>
-            <span class="server-card-go">Manage <span aria-hidden="true">&#8594;</span></span>
           </div>
         </button>`;
       }).join("");
@@ -1269,8 +892,9 @@
       document.getElementById("serverSelectView").classList.add("hidden");
       document.getElementById("appView").classList.remove("hidden");
       document.getElementById("changeServerBtn").classList.remove("hidden");
-      setManagingLabel(g);
-      document.getElementById("selectedServerLabel").classList.remove("hidden");
+      const label = document.getElementById("selectedServerLabel");
+      label.textContent = `Managing: ${g.name}`;
+      label.classList.remove("hidden");
       renderDashboard();
     }
 
@@ -1282,66 +906,6 @@
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
     }
-    function setManagingLabel(guildOrName) {
-      const guild = guildOrName && typeof guildOrName === "object" ? guildOrName : null;
-      const name = guild ? (guild.name || "") : String(guildOrName || "");
-      const nameEl = document.getElementById("serverPickerName");
-      const avatar = document.getElementById("serverPickerAvatar");
-      if (nameEl) nameEl.textContent = name || "Select a server";
-      if (avatar) {
-        if (guild && guild.icon) {
-          avatar.innerHTML = `<img src="${escapeHtml(guild.icon)}" alt="" loading="lazy" />`;
-        } else {
-          const initials = name
-            .split(/\s+/)
-            .filter(Boolean)
-            .slice(0, 2)
-            .map((w) => w[0])
-            .join("")
-            .toUpperCase() || "?";
-          avatar.textContent = initials;
-        }
-      }
-    }
-
-    const TAB_PERMS = {
-      general: ["presence", "welcome", "verification"],
-      ctfd: ["ctfd"],
-      tools: ["tools", "ctfd"],
-      commands: ["commands"],
-      tickets: ["tickets"],
-      rules: ["rules"],
-      automod: ["moderation"],
-      admin: ["announce", "manageUsers"]
-    };
-
-    function applyPermissionUI() {
-      const me = (STATE && STATE.me) || null;
-      // Preview mode has no `me`; show everything.
-      const isOwner = !me || Boolean(me.isOwner);
-      const serverPerms = (me && me.serverPermissions) || {};
-      const eff = isOwner ? null : (serverPerms[SELECTED_GUILD_ID] || me.permissions || {});
-      const can = (perm) => isOwner || Boolean(eff && eff[perm]);
-
-      let firstVisible = null;
-      document.querySelectorAll(".tab-btn[data-tab]").forEach((btn) => {
-        const allowed = (TAB_PERMS[btn.dataset.tab] || []).some(can);
-        btn.classList.toggle("hidden", !allowed);
-        if (allowed && !firstVisible) firstVisible = btn.dataset.tab;
-      });
-
-      const active = document.querySelector(".tab-btn.active[data-tab]");
-      if (!active || active.classList.contains("hidden")) {
-        document.querySelectorAll(".tab-pane").forEach((pane) => pane.classList.add("hidden"));
-        if (firstVisible) {
-          showTab(firstVisible, document.querySelector(`.tab-btn[data-tab="${firstVisible}"]`));
-        }
-      }
-
-      const note = document.getElementById("noPermsNote");
-      if (note) note.classList.toggle("hidden", Boolean(firstVisible));
-    }
-
     const ALL_TICKET_PERMS = [
       "ViewChannel", "SendMessages", "ReadMessageHistory",
       "AttachFiles", "EmbedLinks", "AddReactions", "ManageMessages", "ManageChannels"
@@ -1375,8 +939,7 @@
           { id: "ch3", name: "mod-logs" },
           { id: "ch4", name: "ctfd-top10" },
           { id: "ch5", name: "announcements" },
-          { id: "ch6", name: "welcome" },
-          { id: "ch7", name: "staff-only", canPost: false }
+          { id: "ch6", name: "welcome" }
         ],
         categories: [
           { id: "cat1", name: "SUPPORT TICKETS" },
@@ -1405,34 +968,6 @@
         autoRoleId: "r5",
         leaveChannelId: "ch6",
         leaveMessage: "{username} has left the range.",
-        autoReply: {
-          enabled: true,
-          ignoreStaff: false,
-          cooldownSeconds: 30,
-          disabledChannelIds: ["ch2"],
-          rules: [
-            {
-              id: "demo_mfa",
-              enabled: true,
-              label: "MFA help",
-              keywords: ["mfa", "2fa", "authenticator"],
-              matchMode: "any",
-              replyText: "Hi {user}, the MFA guide is pinned in #announcements. If you're still stuck, open a ticket in #support-tickets. (Matched: {keywords})",
-              mentionUser: true,
-              cooldownSeconds: 30
-            },
-            {
-              id: "demo_vpn",
-              enabled: true,
-              label: "VPN access",
-              keywords: ["vpn", "off campus"],
-              matchMode: "any",
-              replyText: "Hi {user}, VPN steps: install the client, sign in with your school account, then connect. (Matched: {keywords})",
-              mentionUser: false,
-              cooldownSeconds: 60
-            }
-          ]
-        },
         announceChannelId: "ch5",
         modLogChannelId: "ch3",
         enablePurgeCommand: true,
@@ -1461,11 +996,9 @@
           externalButtonLabel: "Link to Tool",
           siteSubmitRoleIds: [],
           discordPostRoleIds: [],
-          publicBotUrl: "",
-          submitRateLimitMax: 30,
-          submitRateLimitWindowMinutes: 5
+          publicBotUrl: ""
         },
-        ctfd: { enabled: true, baseUrl: "https://unit1819.ctfd.io", apiToken: "", mode: "users", syncIntervalMinutes: 5, syncNicknames: true, nicknameFormat: "{name} [{points} pts]", top10ChannelId: "ch4", top1RoleId: "r4", top10RoleId: "", requireUserTokenOnLink: false, alumniRoleId: "r5", alumniFieldName: "Academic Year", alumniFieldValue: "Alumni", removeAlumniRoleOnUnlink: true },
+        ctfd: { enabled: true, baseUrl: "https://unit1819.ctfd.io", apiToken: "", mode: "users", syncIntervalMinutes: 5, syncNicknames: true, nicknameFormat: "{name} [{points} pts]", top10ChannelId: "ch4", top1RoleId: "r4", top10RoleId: "", requireUserTokenOnLink: false },
         customize: {
           enabled: true,
           panelTitle: "Operator Profile & Nickname Customization",
@@ -1577,129 +1110,49 @@
       return [...document.querySelectorAll(`#${containerId} input[type="checkbox"]:checked`)].map(el => el.value);
     }
 
-    function saveApiBaseUrl() {
-      const val = String(document.getElementById("apiBaseUrl").value || "").trim().replace(/\/+$/, "");
-      if (val) localStorage.setItem("u1819_api_base", val);
-      else localStorage.removeItem("u1819_api_base");
-      location.reload();
-    }
-    function clearApiBaseUrl() {
-      localStorage.removeItem("u1819_api_base");
-      location.reload();
-    }
     async function login() {
       const username = document.getElementById("loginUser").value;
       const password = document.getElementById("loginPass").value;
-      const r = await fetch(API_BASE + "/api/login", {
+      const r = await fetch("/api/login", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password })
       });
       const d = await r.json();
       if (!r.ok) return toast(d.error || "Login failed");
-      document.getElementById("loginPass").value = "";
-      if (d.mustChangePassword) {
-        showPasswordChangeView(true);
-        return;
-      }
       loadState();
-    }
-
-    function showPasswordChangeView(forced = false) {
-      document.getElementById("loginView").classList.add("hidden");
-      document.getElementById("serverSelectView").classList.add("hidden");
-      document.getElementById("appView").classList.add("hidden");
-      document.getElementById("passwordView").classList.remove("hidden");
-      document.getElementById("logoutBtn").classList.remove("hidden");
-      document.getElementById("changePasswordBtn").classList.add("hidden");
-      document.getElementById("changeServerBtn").classList.add("hidden");
-      document.getElementById("selectedServerLabel").classList.add("hidden");
-      document.getElementById("pwForcedNote").classList.toggle("hidden", !forced);
-      document.getElementById("pwCancelBtn").classList.toggle("hidden", Boolean(forced));
-      document.getElementById("pwCurrent").value = "";
-      document.getElementById("pwNew").value = "";
-      document.getElementById("pwConfirm").value = "";
-      document.getElementById("pwCurrent").focus();
-    }
-
-    function hidePasswordChangeView() {
-      document.getElementById("passwordView").classList.add("hidden");
-      loadState();
-    }
-
-    async function submitPasswordChange() {
-      const currentPassword = document.getElementById("pwCurrent").value;
-      const newPassword = document.getElementById("pwNew").value;
-      const confirmPassword = document.getElementById("pwConfirm").value;
-
-      if (!currentPassword) return toast("Enter your current password.");
-      if (newPassword.length < 6) return toast("New password must be at least 6 characters.");
-      if (newPassword !== confirmPassword) return toast("New passwords do not match.");
-
-      const r = await fetch(API_BASE + "/api/me/password", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ currentPassword, newPassword })
-      });
-      const d = await r.json().catch(() => ({}));
-      if (r.status === 401 && d.error === "Authentication required.") {
-        document.getElementById("passwordView").classList.add("hidden");
-        document.getElementById("loginView").classList.remove("hidden");
-        document.getElementById("logoutBtn").classList.add("hidden");
-        document.getElementById("changePasswordBtn").classList.add("hidden");
-        return toast("Session expired. Sign in again.");
-      }
-      if (!r.ok) return toast(d.error || "Failed to update password");
-      toast("Password updated.");
-      hidePasswordChangeView();
     }
 
     async function logout() {
-      await fetch(API_BASE + "/api/logout", { method: "POST" });
+      await fetch("/api/logout", { method: "POST" });
       location.reload();
     }
 
     async function loadState() {
       try {
-        const r = await fetch(API_BASE + "/api/state");
+        const r = await fetch("/api/state");
         if (r.status === 401) {
           document.getElementById("loginView").classList.remove("hidden");
           document.getElementById("serverSelectView").classList.add("hidden");
           document.getElementById("appView").classList.add("hidden");
-          document.getElementById("passwordView").classList.add("hidden");
           document.getElementById("logoutBtn").classList.add("hidden");
-          document.getElementById("changePasswordBtn").classList.add("hidden");
           document.getElementById("changeServerBtn").classList.add("hidden");
           document.getElementById("selectedServerLabel").classList.add("hidden");
           return;
-        }
-        if (r.status === 403) {
-          const d = await r.json().catch(() => ({}));
-          if (d.code === "PASSWORD_CHANGE_REQUIRED") {
-            showPasswordChangeView(true);
-            return;
-          }
         }
         if (!r.ok) throw new Error("No backend");
         STATE = await r.json();
         IS_PREVIEW = false;
         document.getElementById("previewBanner").classList.add("hidden");
         document.getElementById("logoutBtn").classList.remove("hidden");
-        document.getElementById("changePasswordBtn").classList.remove("hidden");
       } catch {
         STATE = structuredClone(DEMO_STATE);
         IS_PREVIEW = true;
         document.getElementById("previewBanner").classList.remove("hidden");
-        document.getElementById("loginView").classList.remove("hidden");
         document.getElementById("logoutBtn").classList.add("hidden");
-        document.getElementById("changePasswordBtn").classList.add("hidden");
       }
 
       document.getElementById("loginView").classList.add("hidden");
-      document.getElementById("passwordView").classList.add("hidden");
-      const botOnline = STATE.botOnline !== false;
-      document.getElementById("botStatus").innerHTML =
-        `<span class="stat-pill${botOnline ? "" : " warn"}"><span class="stat-dot"></span>${escapeHtml(STATE.botTag || "Connecting...")}</span>` +
-        `<span class="stat-pill"><strong>${Number(STATE.linkedCount || 0)}</strong> linked</span>` +
-        `<span class="stat-pill"><strong>${Number(STATE.openTicketsCount || 0)}</strong> open tickets</span>`;
+      document.getElementById("botStatus").textContent = `${STATE.botTag} • ${STATE.linkedCount} linked • ${STATE.openTicketsCount} open tickets`;
 
       const guilds = STATE.guilds || [];
       const selectedExists = guilds.some(g => g.id === SELECTED_GUILD_ID);
@@ -1718,8 +1171,9 @@
       document.getElementById("serverSelectView").classList.add("hidden");
       document.getElementById("appView").classList.remove("hidden");
       document.getElementById("changeServerBtn").classList.remove("hidden");
-      setManagingLabel(selected);
-      document.getElementById("selectedServerLabel").classList.remove("hidden");
+      const label = document.getElementById("selectedServerLabel");
+      label.textContent = `Managing: ${selected.name}`;
+      label.classList.remove("hidden");
       renderDashboard();
     }
 
@@ -1765,10 +1219,6 @@
       fillSelect("cTop1Role", g.roles, c.ctfd?.top1RoleId);
       fillSelect("cTop10Role", g.roles, c.ctfd?.top10RoleId);
       document.getElementById("cReqToken").value = String(Boolean(c.ctfd?.requireUserTokenOnLink));
-      fillSelect("cAlumniRole", g.roles, c.ctfd?.alumniRoleId);
-      document.getElementById("cAlumniField").value = c.ctfd?.alumniFieldName || "Academic Year";
-      document.getElementById("cAlumniValue").value = c.ctfd?.alumniFieldValue || "Alumni";
-      document.getElementById("cRemoveAlumni").value = String(c.ctfd?.removeAlumniRoleOnUnlink !== false);
 
       // Member selects & links
       const memberOpts = (STATE.members || []).map(m => ({ id: m.id, name: `${m.tag} (${m.displayName})` }));
@@ -1780,8 +1230,6 @@
       const ts = c.toolSync || {};
       document.getElementById("tsEnabled").value = String(ts.enabled !== false);
       fillSelect("tsForumCh", g.forums || [], ts.forumChannelId || "1579165488846737408");
-      document.getElementById("tsSubmitMax").value = ts.submitRateLimitMax ?? 30;
-      document.getElementById("tsSubmitWindow").value = ts.submitRateLimitWindowMinutes ?? 5;
       document.getElementById("tsRoute").value = ts.ctfdPageRoute || "tools";
       document.getElementById("tsTitle").value = ts.ctfdPageTitle || "Tool Repository";
       document.getElementById("tsAddRoute").value = ts.addToolPageRoute || "add-tool";
@@ -1849,319 +1297,6 @@
       renderRules();
       renderReactionPanels();
       renderAuditLogs();
-      renderAutoReply();
-      applyPermissionUI();
-    }
-
-    let arOpenRuleIds = null;
-
-    function normalizeAutoReply(raw) {
-      const ar = raw || {};
-      let rules = Array.isArray(ar.rules) ? ar.rules.slice() : [];
-      // Upgrade a dashboard state saved by the single-reply version.
-      if (!rules.length && Array.isArray(ar.keywords) && ar.keywords.length) {
-        rules = [{
-          id: "legacy",
-          enabled: true,
-          label: "Auto-Help",
-          keywords: ar.keywords,
-          matchMode: ar.matchMode === "all" ? "all" : "any",
-          replyText: ar.replyText || "",
-          mentionUser: ar.mentionUser !== false,
-          cooldownSeconds: Number(ar.cooldownSeconds ?? 30) || 0
-        }];
-      }
-      return {
-        enabled: Boolean(ar.enabled),
-        ignoreStaff: Boolean(ar.ignoreStaff),
-        cooldownSeconds: Number(ar.cooldownSeconds ?? 30) || 0,
-        disabledChannelIds: Array.isArray(ar.disabledChannelIds) ? ar.disabledChannelIds : [],
-        rules: rules.map((r, i) => ({
-          id: r.id || "rule_" + (i + 1),
-          enabled: r.enabled !== false,
-          label: r.label || "Rule " + (i + 1),
-          keywords: Array.isArray(r.keywords) ? r.keywords : [],
-          matchMode: r.matchMode === "all" ? "all" : "any",
-          replyText: r.replyText || "",
-          mentionUser: r.mentionUser !== false,
-          cooldownSeconds: Number(r.cooldownSeconds ?? 30) || 0
-        }))
-      };
-    }
-
-    function renderAutoReply() {
-      const ar = normalizeAutoReply(STATE.config.autoReply);
-      STATE.config.autoReply = ar;
-
-      document.getElementById("arEnabled").value = String(ar.enabled);
-      document.getElementById("arCooldown").value = ar.cooldownSeconds;
-      document.getElementById("arIgnoreStaff").value = String(ar.ignoreStaff);
-
-      document.getElementById("arRules").innerHTML = ar.rules.map((r, i) => {
-        const open = arOpenRuleIds ? arOpenRuleIds.has(r.id) : i === 0;
-        const keys = (r.keywords || []).filter(Boolean);
-        const keyPreview = keys.length
-          ? escapeHtml(keys.slice(0, 3).join(", ")) + (keys.length > 3 ? ` +${keys.length - 3}` : "")
-          : "No keywords";
-        return `
-        <details class="sub-box ar-rule" ${open ? "open" : ""} data-rule-id="${escapeHtml(r.id)}"
-          ontoggle="trackAutoReplyOpen(this.dataset.ruleId, this.open)">
-          <summary>
-            <span class="ar-caret">&#9656;</span>
-            <span class="ar-rule-title" id="arRuleTitle_${i}">${escapeHtml(r.label || "Rule " + (i + 1))}</span>
-            <span class="ar-rule-badge ${r.enabled ? "on" : "off"}" id="arRuleBadge_${i}">${r.enabled ? "Enabled" : "Disabled"}</span>
-            <span class="ar-rule-keys" id="arRuleKeys_${i}">${keyPreview}</span>
-            <button type="button" class="btn btn-danger btn-sm ar-rule-remove"
-              onclick="event.preventDefault(); event.stopPropagation(); removeAutoReplyRule(${i})">Remove</button>
-          </summary>
-          <div class="ar-rule-body">
-            <div class="row" style="justify-content:space-between;margin-bottom:10px;">
-              <input value="${escapeHtml(r.label)}" placeholder="Rule name (e.g. MFA help)" style="flex:1;min-width:150px;"
-                oninput="updateAutoReplyRule(${i}, 'label', this.value)" />
-              <select style="width:auto;" onchange="updateAutoReplyRule(${i}, 'enabled', this.value === 'true')">
-                <option value="true" ${r.enabled ? "selected" : ""}>Enabled</option>
-                <option value="false" ${r.enabled ? "" : "selected"}>Disabled</option>
-              </select>
-            </div>
-            <div class="grid">
-              <div>
-                <label>Keywords (one per line)</label>
-                <textarea placeholder="mfa&#10;2fa&#10;reset password" oninput="updateAutoReplyRule(${i}, 'keywordsText', this.value)">${escapeHtml(r.keywords.join("\n"))}</textarea>
-              </div>
-              <div>
-                <label>Match</label>
-                <select onchange="updateAutoReplyRule(${i}, 'matchMode', this.value)">
-                  <option value="any" ${r.matchMode === "any" ? "selected" : ""}>ANY keyword</option>
-                  <option value="all" ${r.matchMode === "all" ? "selected" : ""}>ALL keywords</option>
-                </select>
-                <label style="margin-top:10px;">Mention Member</label>
-                <select onchange="updateAutoReplyRule(${i}, 'mentionUser', this.value === 'true')">
-                  <option value="true" ${r.mentionUser ? "selected" : ""}>Yes, reply ping</option>
-                  <option value="false" ${r.mentionUser ? "" : "selected"}>No ping</option>
-                </select>
-                <label style="margin-top:10px;">Cooldown (seconds)</label>
-                <input type="number" min="0" max="3600" value="${Number(r.cooldownSeconds)}"
-                  oninput="updateAutoReplyRule(${i}, 'cooldownSeconds', Number(this.value))" />
-              </div>
-            </div>
-            <div style="margin-top:10px;">
-              <label>Reply Message</label>
-              <textarea placeholder="Hi {user}, here's the help..." oninput="updateAutoReplyRule(${i}, 'replyText', this.value)">${escapeHtml(r.replyText)}</textarea>
-              <div class="var-hint">
-                <strong>Variables:</strong> <code>{user}</code> (mention) • <code>{username}</code> • <code>{server}</code> • <code>{memberCount}</code> • <code>{keywords}</code> (matched keywords)
-              </div>
-            </div>
-          </div>
-        </details>`;
-      }).join("") || `<p style="color:var(--muted);font-size:0.84rem;">No rules yet. Click <strong>+ Add Auto-Help Rule</strong> to create one.</p>`;
-
-      renderAutoReplyChannels(ar);
-      testAutoReply();
-    }
-
-    function renderAutoReplyChannels(ar) {
-      // The channel list is global (one config for every server), so show every
-      // server the account can manage as its own collapsible section. Only channels
-      // the bot can actually post in are listed (server already filters most).
-      const allGuilds = (STATE && STATE.guilds) || [];
-      const disabled = new Set(ar.disabledChannelIds || []);
-      const sections = [];
-
-      for (const g of allGuilds) {
-        const channels = (g.channels || []).filter((c) => c.canPost !== false);
-        if (!channels.length) continue;
-        const items = channels.map((c) => {
-          const on = !disabled.has(c.id);
-          return `<label class="check-item"><input type="checkbox" class="ar-channel" value="${escapeHtml(c.id)}" ${
-            on ? "checked" : ""
-          } onchange="setAutoReplyChannel(this.value, this.checked)" /> #${escapeHtml(c.name)}</label>`;
-        });
-        const activeCount = channels.filter((c) => !disabled.has(c.id)).length;
-        sections.push(`
-          <details class="sub-box ar-server" open>
-            <summary>
-              <span class="ar-caret">&#9656;</span>${escapeHtml(g.name)}
-              <span class="ar-count">${activeCount}/${channels.length}</span>
-              <span class="ar-actions">
-                <button type="button" class="btn btn-sec" onclick="event.preventDefault(); event.stopPropagation(); setAutoReplyServerChannels('${escapeHtml(g.id)}', true)">All</button>
-                <button type="button" class="btn btn-sec" onclick="event.preventDefault(); event.stopPropagation(); setAutoReplyServerChannels('${escapeHtml(g.id)}', false)">None</button>
-              </span>
-            </summary>
-            <div class="check-grid" style="margin-top:10px;">${items.join("")}</div>
-          </details>`);
-      }
-
-      document.getElementById("arChannels").innerHTML =
-        sections.join("") ||
-        `<p style="color:var(--muted);font-size:0.84rem;">No channels the bot can post in were found.</p>`;
-
-      updateAutoReplySummary();
-    }
-
-    function updateAutoReplySummary() {
-      let total = 0;
-      let active = 0;
-      const silent = [];
-      document.querySelectorAll("details.ar-server").forEach((details) => {
-        const boxes = [...details.querySelectorAll(".ar-channel")];
-        const on = boxes.filter((b) => b.checked);
-        total += boxes.length;
-        active += on.length;
-        const count = details.querySelector(".ar-count");
-        if (count) count.textContent = `${on.length}/${boxes.length}`;
-        boxes.forEach((b) => {
-          if (!b.checked) {
-            const label = b.closest("label");
-            silent.push(label ? label.textContent.trim() : b.value);
-          }
-        });
-      });
-
-      const summary = document.getElementById("arMutedSummary");
-      if (!summary) return;
-      if (!total) {
-        summary.textContent = "No usable text channels found.";
-      } else if (silent.length) {
-        summary.innerHTML = `${active} of ${total} channels active. <span style="color:var(--danger);">Ignored: ${silent.map(escapeHtml).join(", ")}</span>`;
-      } else {
-        summary.textContent = `All ${total} channels active.`;
-      }
-    }
-
-    function setAutoReplyChannel(channelId, on) {
-      const ar = STATE.config.autoReply;
-      if (!ar) return;
-      const disabled = new Set(ar.disabledChannelIds || []);
-      if (on) disabled.delete(channelId);
-      else disabled.add(channelId);
-      ar.disabledChannelIds = [...disabled];
-      updateAutoReplySummary();
-    }
-
-    function setAutoReplyServerChannels(guildId, on) {
-      const g = (STATE.guilds || []).find((x) => x.id === guildId);
-      if (!g) return;
-      const ids = new Set((g.channels || []).filter((c) => c.canPost !== false).map((c) => c.id));
-      const ar = STATE.config.autoReply;
-      const disabled = new Set(ar.disabledChannelIds || []);
-      document.querySelectorAll(".ar-channel").forEach((cb) => {
-        if (!ids.has(cb.value)) return;
-        cb.checked = on;
-        if (on) disabled.delete(cb.value);
-        else disabled.add(cb.value);
-      });
-      ar.disabledChannelIds = [...disabled];
-      updateAutoReplySummary();
-    }
-
-    function trackAutoReplyOpen(ruleId, open) {
-      if (!ruleId) return;
-      if (!arOpenRuleIds) arOpenRuleIds = new Set();
-      if (open) arOpenRuleIds.add(ruleId);
-      else arOpenRuleIds.delete(ruleId);
-    }
-
-    function refreshAutoReplyRuleSummary(index) {
-      const r = STATE.config.autoReply && STATE.config.autoReply.rules && STATE.config.autoReply.rules[index];
-      if (!r) return;
-      const title = document.getElementById(`arRuleTitle_${index}`);
-      if (title) title.textContent = r.label || `Rule ${index + 1}`;
-      const badge = document.getElementById(`arRuleBadge_${index}`);
-      if (badge) {
-        const on = r.enabled !== false;
-        badge.textContent = on ? "Enabled" : "Disabled";
-        badge.classList.toggle("on", on);
-        badge.classList.toggle("off", !on);
-      }
-      const keysEl = document.getElementById(`arRuleKeys_${index}`);
-      if (keysEl) {
-        const keys = (r.keywords || []).filter(Boolean);
-        keysEl.textContent = keys.length
-          ? keys.slice(0, 3).join(", ") + (keys.length > 3 ? ` +${keys.length - 3}` : "")
-          : "No keywords";
-      }
-    }
-
-    function updateAutoReplyRule(index, field, value) {
-      const rule = (STATE.config.autoReply && STATE.config.autoReply.rules || [])[index];
-      if (!rule) return;
-      if (field === "keywordsText") {
-        rule.keywords = String(value || "")
-          .split(/\r?\n/)
-          .map((s) => s.trim())
-          .filter(Boolean);
-      } else {
-        rule[field] = value;
-      }
-      refreshAutoReplyRuleSummary(index);
-      testAutoReply();
-    }
-
-    function addAutoReplyRule() {
-      const ar = normalizeAutoReply(STATE.config.autoReply);
-      STATE.config.autoReply = ar;
-      if (ar.rules.length >= 25) return toast("Max 25 auto-help rules.");
-      const rule = {
-        id: "rule_" + Date.now().toString(36),
-        enabled: true,
-        label: "New rule",
-        keywords: [],
-        matchMode: "any",
-        replyText: "",
-        mentionUser: true,
-        cooldownSeconds: ar.cooldownSeconds
-      };
-      ar.rules.push(rule);
-      if (!arOpenRuleIds) arOpenRuleIds = new Set();
-      arOpenRuleIds.add(rule.id);
-      renderAutoReply();
-    }
-
-    function removeAutoReplyRule(index) {
-      const ar = STATE.config.autoReply;
-      if (!ar || !Array.isArray(ar.rules) || !ar.rules[index]) return;
-      const name = ar.rules[index].label || "Rule " + (index + 1);
-      if (!confirm(`Remove auto-help rule "${name}"?`)) return;
-      const removedId = ar.rules[index].id;
-      ar.rules.splice(index, 1);
-      if (arOpenRuleIds && removedId) arOpenRuleIds.delete(removedId);
-      renderAutoReply();
-    }
-
-    function testAutoReply() {
-      const out = document.getElementById("arTestOut");
-      if (!out) return;
-      const ar = STATE.config.autoReply || {};
-      const text = String(document.getElementById("arTestInput")?.value || "").trim();
-      if (!text) {
-        out.innerHTML = "Type a message to see which rule would answer.";
-        return;
-      }
-      if (!ar.enabled) {
-        out.innerHTML = `<span style="color:var(--danger);">Master switch is OFF &mdash; the bot will not reply at all.</span>`;
-        return;
-      }
-      const g = getSelectedGuild() || {};
-      const lower = text.toLowerCase();
-      for (const r of ar.rules || []) {
-        if (r.enabled === false) continue;
-        const kws = (r.keywords || []).filter(Boolean);
-        if (!kws.length || !String(r.replyText || "").trim()) continue;
-        const hits = kws.filter((k) => lower.includes(String(k).toLowerCase()));
-        if (!hits.length) continue;
-        if (r.matchMode === "all" && hits.length < kws.length) continue;
-        const preview = String(r.replyText)
-          .replaceAll("{username}", "alex")
-          .replaceAll("{server}", g.name || "server")
-          .replaceAll("{memberCount}", String(g.memberCount || "N"))
-          .replaceAll("{keywords}", hits.join(", "))
-          .replaceAll("{user}", "@member");
-        out.innerHTML =
-          `Rule <strong>${escapeHtml(r.label)}</strong> matches on ${escapeHtml(hits.join(", "))}.<br>` +
-          `Reply preview: ${escapeHtml(preview.slice(0, 400))}`;
-        return;
-      }
-      out.innerHTML = `<span style="color:var(--danger);">No enabled rule matches that message.</span> Check the keywords (whole word not required), ANY vs ALL, and that the rule has a reply.`;
     }
 
     function renderCtfdLinks() {
@@ -2181,7 +1316,7 @@
       if (IS_PREVIEW) return toast("Preview mode.");
       const discordUserId = document.getElementById("linkMemberSel").value;
       const ctfdUsername = document.getElementById("linkCtfdName").value;
-      const r = await fetch(API_BASE + "/api/ctfd/links", {
+      const r = await fetch("/api/ctfd/links", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ guildId: SELECTED_GUILD_ID, discordUserId, ctfdUsername })
       });
@@ -2193,7 +1328,7 @@
 
     async function removeCtfdLink(uid) {
       if (IS_PREVIEW) return toast("Preview mode.");
-      await fetch(API_BASE + `/api/ctfd/links/${uid}?guildId=${encodeURIComponent(SELECTED_GUILD_ID)}`, { method: "DELETE" });
+      await fetch(`/api/ctfd/links/${uid}?guildId=${encodeURIComponent(SELECTED_GUILD_ID)}`, { method: "DELETE" });
       toast("Unlinked.");
       loadState();
     }
@@ -2202,14 +1337,13 @@
       if (IS_PREVIEW) return toast("Preview mode.");
       const discordUserId = document.getElementById("nickMemberSel").value;
       const nickname = document.getElementById("nickOverrideVal").value;
-      const r = await fetch(API_BASE + "/api/member-nickname", {
+      const r = await fetch("/api/member-nickname", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ guildId: SELECTED_GUILD_ID, discordUserId, nickname })
       });
       const d = await r.json();
       if (!r.ok) return toast(d.error || "Failed");
       toast("Nickname updated!");
-      loadState();
     }
 
     function renderCommands() {
@@ -2367,23 +1501,6 @@
       renderDeployTopicChecks();
     }
 
-    let roleRuleOpenIds = null;
-    function trackRoleRuleOpen(id, open) {
-      if (!id) return;
-      if (!roleRuleOpenIds) roleRuleOpenIds = new Set();
-      if (open) roleRuleOpenIds.add(id);
-      else roleRuleOpenIds.delete(id);
-    }
-
-    const ROLE_TRIGGER_LABELS = {
-      ctfd_linked: "CTFd Linked",
-      ctfd_unlinked: "CTFd Unlinked",
-      ctfd_max_points: "Max Points",
-      ctfd_points_gte: "Points Threshold",
-      verified: "Verified",
-      member_join: "Member Join"
-    };
-
     function renderRules() {
       const g = getSelectedGuild();
       const list = document.getElementById("rulesList");
@@ -2391,23 +1508,10 @@
       list.innerHTML = rules.map((r, i) => {
         const actions = Array.isArray(r.actions) ? r.actions : [{ action: r.action || "add", roleId: r.roleId || "" }];
         r.actions = actions;
-        const rid = r.id || `rule_${i}`;
-        const open = roleRuleOpenIds ? roleRuleOpenIds.has(rid) : i === 0;
-        const triggerLabel = ROLE_TRIGGER_LABELS[r.trigger] || r.trigger || "No trigger";
-        const threshold = Number(r.threshold || 0);
-        const meta = `${triggerLabel}${r.trigger === "ctfd_points_gte" ? ` >= ${threshold}` : ""} | ${actions.length} role${actions.length === 1 ? "" : "s"}`;
         return `
-        <details class="sub-box ar-rule" ${open ? "open" : ""} data-rule-id="${escapeHtml(rid)}"
-          ontoggle="trackRoleRuleOpen(this.dataset.ruleId, this.open)">
-          <summary>
-            <span class="ar-caret">&#9656;</span>
-            <span class="ar-rule-title">${escapeHtml(r.name || "Untitled Rule")}</span>
-            <span class="ar-rule-badge ${r.enabled ? "on" : "off"}">${r.enabled ? "Enabled" : "Disabled"}</span>
-            <span class="ar-rule-meta">${escapeHtml(meta)}</span>
-          </summary>
-          <div class="ar-rule-body">
+        <div class="sub-box">
           <div class="grid">
-            <div><label>Rule Name</label><input value="${escapeHtml(r.name || "")}" onchange="STATE.config.roleRules[${i}].name=this.value" /></div>
+            <div><label>Rule Name</label><input value="${r.name}" onchange="STATE.config.roleRules[${i}].name=this.value" /></div>
             <div>
               <label>Enabled</label>
               <select onchange="STATE.config.roleRules[${i}].enabled=this.value==='true'">
@@ -2456,17 +1560,8 @@
               <button class="btn btn-danger btn-sm" onclick="STATE.config.roleRules.splice(${i},1);renderRules()">Delete Rule</button>
             </div>
           </div>
-          </div>
-        </details>`;
-      }).join("") || `<p style="color:var(--muted);font-size:0.86rem;">No role rules configured yet. Click <strong>+ Add Rule</strong> to create one.</p>`;
-    }
-
-    let reactionPanelOpenIds = null;
-    function trackReactionPanelOpen(id, open) {
-      if (!id) return;
-      if (!reactionPanelOpenIds) reactionPanelOpenIds = new Set();
-      if (open) reactionPanelOpenIds.add(id);
-      else reactionPanelOpenIds.delete(id);
+        </div>`;
+      }).join("");
     }
 
     function renderReactionPanels() {
@@ -2474,22 +1569,10 @@
       const panels = STATE.config.reactionPanels || (STATE.config.reactionPanels = []);
       document.getElementById("reactionPanelsList").innerHTML = panels.map((p, i) => {
         p.mappings = Array.isArray(p.mappings) ? p.mappings : [];
-        const pid = p.id || `rp_${i}`;
-        const open = reactionPanelOpenIds ? reactionPanelOpenIds.has(pid) : i === 0;
-        const channelName = (g.channels.find((c) => c.id === p.channelId) || {}).name || "No channel";
-        const status = p.messageId ? "Deployed" : "Draft";
         return `
-        <details class="sub-box ar-rule" ${open ? "open" : ""} data-panel-id="${escapeHtml(pid)}"
-          ontoggle="trackReactionPanelOpen(this.dataset.panelId, this.open)">
-          <summary>
-            <span class="ar-caret">&#9656;</span>
-            <span class="ar-rule-title">${escapeHtml(p.title || "Untitled Panel")}</span>
-            <span class="ar-rule-badge ${p.messageId ? "on" : "off"}">${status}</span>
-            <span class="ar-rule-meta">#${escapeHtml(channelName)} | ${p.mappings.length} mapping${p.mappings.length === 1 ? "" : "s"}</span>
-          </summary>
-          <div class="ar-rule-body">
+        <div class="sub-box">
           <div class="grid">
-            <div><label>Panel Title</label><input value="${escapeHtml(p.title || "")}" onchange="STATE.config.reactionPanels[${i}].title=this.value" /></div>
+            <div><label>Panel Title</label><input value="${p.title}" onchange="STATE.config.reactionPanels[${i}].title=this.value" /></div>
             <div>
               <label>Target Channel</label>
               <select onchange="STATE.config.reactionPanels[${i}].channelId=this.value">
@@ -2507,14 +1590,14 @@
           </div>
           <div style="margin-top:8px;">
             <label>Description</label>
-            <textarea onchange="STATE.config.reactionPanels[${i}].description=this.value">${escapeHtml(p.description || "")}</textarea>
+            <textarea onchange="STATE.config.reactionPanels[${i}].description=this.value">${p.description||""}</textarea>
           </div>
           <div style="margin-top:10px;">
             <label>Emoji &rarr; Role Mappings (${p.mappings.length})</label>
             ${p.mappings.map((m, mi) => `
               <div class="grid" style="margin-bottom:6px;background:#0d1016;padding:8px;border-radius:6px;">
-                <input placeholder="Emoji (e.g. 🛡️)" value="${escapeHtml(m.emoji || "")}" onchange="STATE.config.reactionPanels[${i}].mappings[${mi}].emoji=this.value" />
-                <input placeholder="Label (optional)" value="${escapeHtml(m.label || "")}" onchange="STATE.config.reactionPanels[${i}].mappings[${mi}].label=this.value" />
+                <input placeholder="Emoji (e.g. 🛡️)" value="${m.emoji}" onchange="STATE.config.reactionPanels[${i}].mappings[${mi}].emoji=this.value" />
+                <input placeholder="Label (optional)" value="${m.label||""}" onchange="STATE.config.reactionPanels[${i}].mappings[${mi}].label=this.value" />
                 <select onchange="STATE.config.reactionPanels[${i}].mappings[${mi}].roleId=this.value">
                   <option value="">-- Select Role --</option>
                   ${g.roles.map(rl => `<option value="${rl.id}" ${rl.id===m.roleId?"selected":""}>${rl.name}</option>`).join("")}
@@ -2524,13 +1607,12 @@
             `).join("")}
             <div class="row" style="margin-top:8px;">
               <button class="btn btn-sec btn-sm" onclick="STATE.config.reactionPanels[${i}].mappings.push({emoji:'🛡️',roleId:'',label:''});renderReactionPanels()">+ Add Emoji Role</button>
-              <button class="btn btn-sm" onclick="deployReactionPanel('${pid}')">Deploy Panel</button>
+              <button class="btn btn-sm" onclick="deployReactionPanel('${p.id}')">Deploy Panel</button>
               <button class="btn btn-danger btn-sm" onclick="STATE.config.reactionPanels.splice(${i},1);renderReactionPanels()">Delete Panel</button>
             </div>
           </div>
-          </div>
-        </details>`;
-      }).join("") || `<p style="color:var(--muted);font-size:0.86rem;">No reaction role panels configured yet. Click <strong>+ Add Reaction Panel</strong> to create one.</p>`;
+        </div>`;
+      }).join("") || `<p style="color:var(--muted);font-size:0.86rem;">No reaction role panels configured yet.</p>`;
     }
 
     function addReactionPanel() {
@@ -2571,25 +1653,25 @@
       );
       document.getElementById("auditBody").innerHTML = logs.map(l => `
         <tr>
-          <td>${escapeHtml(new Date(l.timestamp).toLocaleString())}</td>
-          <td><span class="badge">${escapeHtml(l.category)}</span></td>
-          <td>${escapeHtml(l.actor)}</td>
-          <td>${escapeHtml(l.summary)}</td>
-          <td style="color:var(--muted)">${escapeHtml(l.details || "")}</td>
+          <td>${new Date(l.timestamp).toLocaleString()}</td>
+          <td><span class="badge">${l.category}</span></td>
+          <td>${l.actor}</td>
+          <td>${l.summary}</td>
+          <td style="color:var(--muted)">${l.details || ""}</td>
         </tr>
       `).join("") || `<tr><td colspan="5" style="color:var(--muted)">No audit logs recorded yet.</td></tr>`;
     }
 
     async function clearAuditLogs() {
       if (IS_PREVIEW) return toast("Preview mode.");
-      await fetch(API_BASE + `/api/audit-logs?guildId=${encodeURIComponent(SELECTED_GUILD_ID)}`, { method: "DELETE" });
+      await fetch(`/api/audit-logs?guildId=${encodeURIComponent(SELECTED_GUILD_ID)}`, { method: "DELETE" });
       toast("Audit logs cleared.");
       loadState();
     }
 
     async function sendAnnouncement() {
       if (IS_PREVIEW) return toast("Preview mode.");
-      const r = await fetch(API_BASE + "/api/announce", {
+      const r = await fetch("/api/announce", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           guildId: SELECTED_GUILD_ID,
@@ -2604,7 +1686,6 @@
       if (!r.ok) return toast(d.error || "Failed");
       toast("Announcement sent!");
       document.getElementById("annMessage").value = "";
-      loadState();
     }
 
     const ALL_ADMIN_PERMS = [
@@ -2719,261 +1800,89 @@
       toast("Permissions copied to all servers (remember to save).");
     }
 
-    function generateTempPassword() {
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
-      const bytes = new Uint32Array(14);
-      crypto.getRandomValues(bytes);
-      return [...bytes].map((n) => chars[n % chars.length]).join("");
-    }
-
-    let adminUserOpenNames = null;
-
-    function trackAdminUserOpen(username, open) {
-      if (!username) return;
-      if (!adminUserOpenNames) adminUserOpenNames = new Set();
-      if (open) adminUserOpenNames.add(username);
-      else adminUserOpenNames.delete(username);
-    }
-
     function renderAdminUsers() {
-      const me = (STATE && STATE.me) || null;
-      const viewerIsOwner = !me || Boolean(me.isOwner);
-      const selfName = (me && me.username) || "";
-      const ownerWrap = document.getElementById("newAdminOwnerWrap");
-      if (ownerWrap) ownerWrap.classList.toggle("hidden", !viewerIsOwner);
-
       document.getElementById("newAdminPerms").innerHTML = renderServerPermBlocks("newPerms", {}, {});
 
       const list = STATE.users || [];
-      document.getElementById("adminUsersList").innerHTML = list.map((u, idx) =>
-        renderUserCard(u, idx, viewerIsOwner, selfName)
-      ).join("") || `<p style="color:var(--muted)">No users visible (requires Manage Users permission).</p>`;
-    }
-
-    function renderUserCard(u, idx, viewerIsOwner, selfName) {
-      const isSelf = u.username === selfName;
-      const canEdit = viewerIsOwner || !u.isOwner;
-      const canIdentity = viewerIsOwner;
-      const canReset = canEdit && !isSelf;
-      const canDelete = !u.isOwner && !isSelf;
-
-      const roleBadge = u.isOwner
-        ? `<span class="badge" style="color:var(--gold-bright);border-color:var(--border-strong);">Owner (Full Access)</span>`
-        : `<span class="badge">Admin</span>`;
-      const disabledBadge = !u.enabled
-        ? `<span class="badge" style="background:rgba(224,79,95,.16);color:var(--danger);border-color:rgba(224,79,95,.45);">Disabled</span>`
-        : "";
-      const pendingBadge = u.mustChangePassword
-        ? `<span class="badge" style="background:rgba(201,162,75,.14);color:var(--gold-bright);border-color:var(--border-strong);">Password reset pending</span>`
-        : "";
-      const selfBadge = isSelf ? `<span class="badge">You</span>` : "";
-
-      const permCount = u.isOwner
-        ? ALL_ADMIN_PERMS.length
-        : ALL_ADMIN_PERMS.filter((p) => Boolean((u.permissions || {})[p.key])).length;
-      const permSummary = u.isOwner ? "Full access" : `${permCount} permission${permCount === 1 ? "" : "s"}`;
-
-      const open = adminUserOpenNames ? adminUserOpenNames.has(u.username) : false;
-      return `
-        <details class="sub-box user-card" data-user="${escapeHtml(u.username)}" ${open ? "open" : ""}
-          ontoggle="trackAdminUserOpen(this.dataset.user, this.open)">
-          <summary>
-            <span class="user-caret">&#9656;</span>
-            <span class="user-name">${escapeHtml(u.username)}</span>
-            <span class="row" style="gap:6px;flex-wrap:wrap;">${roleBadge}${disabledBadge}${pendingBadge}${selfBadge}</span>
-            <span class="ar-rule-meta">${escapeHtml(permSummary)}</span>
-            ${!canEdit ? `<span class="var-hint" style="margin:0;margin-left:auto;">Only an owner can modify this account.</span>` : ""}
-          </summary>
-          <div class="user-card-body">
-          <div class="grid">
+      document.getElementById("adminUsersList").innerHTML = list.map((u, idx) => `
+        <div class="sub-box">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px;">
             <div>
-              <label>Username</label>
-              ${canIdentity
-                ? `<input id="uName_${idx}" value="${escapeHtml(u.username)}" />`
-                : `<input value="${escapeHtml(u.username)}" disabled />`}
+              <strong>${escapeHtml(u.username)}</strong>
+              <span class="badge">${u.isOwner ? "Owner (Full Access)" : "Admin"}</span>
+              ${!u.enabled ? '<span class="badge" style="background:var(--danger);">Disabled</span>' : ""}
             </div>
-            <div>
-              <label>Account Status</label>
-              ${canEdit && !isSelf
-                ? `<select id="uEnabled_${idx}">
-                     <option value="true" ${u.enabled ? "selected" : ""}>Enabled</option>
-                     <option value="false" ${u.enabled ? "" : "selected"}>Disabled</option>
-                   </select>`
-                : `<input value="${u.enabled ? "Enabled" : "Disabled"}" disabled />`}
+            <div class="row">
+              ${!u.isOwner ? `
+                <label class="check-item" style="padding:4px 8px;">
+                  <input type="checkbox" id="uEnabled_${idx}" ${u.enabled ? "checked" : ""} /> Enabled
+                </label>
+              ` : ""}
             </div>
-            ${viewerIsOwner ? `
-            <div>
-              <label>Role</label>
-              <select id="uOwner_${idx}">
-                <option value="true" ${u.isOwner ? "selected" : ""}>Owner (full access)</option>
-                <option value="false" ${u.isOwner ? "" : "selected"}>Admin (permissions below)</option>
-              </select>
-            </div>` : ""}
           </div>
-
-          <div style="margin-top:10px;">
-            <label style="margin-bottom:8px;">Permissions by Server${u.isOwner ? " (used only if this account is demoted)" : ""}</label>
-            ${(canEdit || viewerIsOwner)
-              ? renderServerPermBlocks(`uPerms_${idx}`, u.permissions || {}, u.serverPermissions || {})
-              : `<p style="color:var(--muted);font-size:0.84rem;margin:0;">Owner has full access to all servers.</p>`}
-          </div>
-
-          <div style="margin-top:10px;">
-            <label>Set New Password${isSelf ? " (optional — or use Change Password in the header)" : ""}</label>
-            <div class="row" style="flex-wrap:wrap;">
-              <input id="uPass_${idx}" type="password" placeholder="Min 6 chars (optional)" style="flex:1;min-width:200px;" ${canEdit ? "" : "disabled"} />
-              ${canReset ? `<button type="button" class="btn btn-sec btn-sm" onclick="resetAdminPassword(${idx})">Set Temp Password &amp; Reset</button>` : ""}
-              ${canReset ? `<button type="button" class="btn btn-sec btn-sm" onclick="forcePasswordReset(${idx})">Force Reset at Next Login</button>` : ""}
+          ${!u.isOwner ? `
+            <div style="margin-top:6px;">
+              <label style="margin-bottom:8px;">Permissions by Server</label>
+              ${renderServerPermBlocks(`uPerms_${idx}`, u.permissions || {}, u.serverPermissions || {})}
             </div>
-            ${canReset ? `
-              <label class="check-item" style="margin-top:8px;">
-                <input type="checkbox" id="uMustChange_${idx}" ${u.mustChangePassword ? "checked" : ""} />
-                Require password change at next login
-              </label>` : ""}
-          </div>
-
+          ` : `<p style="color:var(--muted);font-size:0.84rem;margin:6px 0 0;">Owner has full access to all servers.</p>`}
           <div class="row" style="margin-top:10px;">
-            ${canEdit ? `<button class="btn btn-sm" onclick="updateAdminUser(${idx})">Save User</button>` : ""}
-            ${canDelete ? `<button class="btn btn-danger btn-sm" onclick="deleteAdminUser(${idx})">Delete</button>` : ""}
+            <input id="uPass_${idx}" type="password" placeholder="New password (optional)" style="width:220px;" />
+            <button class="btn btn-sm" onclick="updateAdminUser('${escapeHtml(u.username)}', ${idx}, ${Boolean(u.isOwner)})">Save User</button>
+            ${!u.isOwner ? `<button class="btn btn-danger btn-sm" onclick="deleteAdminUser('${escapeHtml(u.username)}')">Delete</button>` : ""}
           </div>
-          </div>
-        </details>`;
+        </div>
+      `).join("") || `<p style="color:var(--muted)">No users visible (requires Manage Users permission).</p>`;
     }
 
     async function createAdminUser() {
       if (IS_PREVIEW) return toast("Preview mode.");
       const username = document.getElementById("newAdminUser").value;
       const password = document.getElementById("newAdminPass").value;
-      const ownerWrap = document.getElementById("newAdminOwnerWrap");
-      const ownerBox = document.getElementById("newAdminOwner");
-      const isOwner = Boolean(ownerWrap && !ownerWrap.classList.contains("hidden") && ownerBox && ownerBox.checked);
-      const mustChangePassword = document.getElementById("newAdminMustChange")?.checked ?? true;
       const serverPermissions = readServerPerms("newPerms");
       const guilds = getGuildsForPerms();
       const permissions = guilds.length ? (serverPermissions[guilds[0].id] || {}) : (serverPermissions.__global__ || {});
       const payloadServerPerms = guilds.length ? serverPermissions : {};
 
-      const r = await fetch(API_BASE + "/api/admin/users", {
+      const r = await fetch("/api/admin/users", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          guildId: SELECTED_GUILD_ID, username, password, isOwner, mustChangePassword,
-          permissions, serverPermissions: payloadServerPerms
-        })
+        body: JSON.stringify({ guildId: SELECTED_GUILD_ID, username, password, permissions, serverPermissions: payloadServerPerms })
       });
       const d = await r.json();
       if (!r.ok) return toast(d.error || "Failed");
-      toast(isOwner ? "Owner user created!" : "Admin user created!");
+      toast("Admin user created!");
       document.getElementById("newAdminUser").value = "";
       document.getElementById("newAdminPass").value = "";
-      if (ownerBox) ownerBox.checked = false;
-      const mustBox = document.getElementById("newAdminMustChange");
-      if (mustBox) mustBox.checked = true;
       loadState();
     }
 
-    async function updateAdminUser(idx) {
+    async function updateAdminUser(username, idx, isOwner) {
       if (IS_PREVIEW) return toast("Preview mode.");
-      const u = (STATE.users || [])[idx];
-      if (!u) return;
-      const selfName = (STATE.me && STATE.me.username) || "";
-      const isSelf = u.username === selfName;
-      const body = { guildId: SELECTED_GUILD_ID };
-
-      const nameEl = document.getElementById(`uName_${idx}`);
-      if (nameEl && !nameEl.disabled) body.username = nameEl.value.trim();
-
-      const enabledEl = document.getElementById(`uEnabled_${idx}`);
-      if (enabledEl) body.enabled = enabledEl.value === "true";
-
-      const ownerEl = document.getElementById(`uOwner_${idx}`);
-      if (ownerEl) {
-        body.isOwner = ownerEl.value === "true";
-        if (u.isOwner && body.isOwner === false) {
-          const msg = isSelf
-            ? "Demote your own account? You will lose owner access immediately."
-            : `Demote "${u.username}" from Owner? The permissions checked below will apply.`;
-          if (!confirm(msg)) return;
-        }
+      const password = document.getElementById(`uPass_${idx}`).value;
+      const body = {};
+      if (password) body.password = password;
+      if (!isOwner) {
+        body.enabled = document.getElementById(`uEnabled_${idx}`).checked;
+        const serverPermissions = readServerPerms(`uPerms_${idx}`);
+        const guilds = getGuildsForPerms();
+        body.permissions = guilds.length ? (serverPermissions[guilds[0].id] || {}) : (serverPermissions.__global__ || {});
+        body.serverPermissions = guilds.length ? serverPermissions : {};
       }
-
-      const passEl = document.getElementById(`uPass_${idx}`);
-      if (passEl && passEl.value) body.password = passEl.value;
-
-      const mustEl = document.getElementById(`uMustChange_${idx}`);
-      if (mustEl) body.mustChangePassword = mustEl.checked;
-
-      // The permission grid is rendered for every editable account, including
-      // owners (used if they are demoted), so it is safe to read it here.
-      const serverPermissions = readServerPerms(`uPerms_${idx}`);
-      const guilds = getGuildsForPerms();
-      body.permissions = guilds.length ? (serverPermissions[guilds[0].id] || {}) : (serverPermissions.__global__ || {});
-      body.serverPermissions = guilds.length ? serverPermissions : {};
-
-      const r = await fetch(API_BASE + `/api/admin/users/${encodeURIComponent(u.username)}`, {
+      body.guildId = SELECTED_GUILD_ID;
+      const r = await fetch(`/api/admin/users/${encodeURIComponent(username)}`, {
         method: "PUT", headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body)
       });
-      const d = await r.json().catch(() => ({}));
+      const d = await r.json();
       if (!r.ok) return toast(d.error || "Failed");
-      toast(`Updated user ${d.username || u.username}!`);
+      toast(`Updated user ${username}!`);
       loadState();
     }
 
-    async function resetAdminPassword(idx) {
+    async function deleteAdminUser(username) {
       if (IS_PREVIEW) return toast("Preview mode.");
-      const u = (STATE.users || [])[idx];
-      if (!u) return;
-      const selfName = (STATE.me && STATE.me.username) || "";
-      if (u.username === selfName) return toast("Use Change Password in the header for your own account.");
-
-      const entered = prompt(
-        `Set a temporary password for "${u.username}". They must change it at next login:`,
-        generateTempPassword()
-      );
-      if (entered === null) return;
-      const password = String(entered).trim();
-      if (password.length < 6) return toast("Temporary password must be at least 6 characters.");
-      if (!confirm(`Reset "${u.username}" password and require a change at next login?`)) return;
-
-      const r = await fetch(API_BASE + `/api/admin/users/${encodeURIComponent(u.username)}`, {
-        method: "PUT", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ guildId: SELECTED_GUILD_ID, password, mustChangePassword: true })
-      });
-      const d = await r.json().catch(() => ({}));
-      if (!r.ok) return toast(d.error || "Failed");
-      prompt(`Password reset for "${d.username || u.username}". Copy the temporary password now:`, password);
-      toast("Password reset. They must change it at next login.");
-      loadState();
-    }
-
-    async function forcePasswordReset(idx) {
-      if (IS_PREVIEW) return toast("Preview mode.");
-      const u = (STATE.users || [])[idx];
-      if (!u) return;
-      const selfName = (STATE.me && STATE.me.username) || "";
-      if (u.username === selfName) return toast("Use Change Password in the header for your own account.");
-      if (!confirm(`Force "${u.username}" to set a new password at their next login? Their current sessions will be signed out.`)) return;
-
-      const r = await fetch(API_BASE + `/api/admin/users/${encodeURIComponent(u.username)}`, {
-        method: "PUT", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ guildId: SELECTED_GUILD_ID, mustChangePassword: true })
-      });
-      const d = await r.json().catch(() => ({}));
-      if (!r.ok) return toast(d.error || "Failed");
-      toast("Password reset required at next login.");
-      loadState();
-    }
-
-    async function deleteAdminUser(idx) {
-      if (IS_PREVIEW) return toast("Preview mode.");
-      const u = (STATE.users || [])[idx];
-      if (!u) return;
-      const selfName = (STATE.me && STATE.me.username) || "";
-      if (u.username === selfName) return toast("You cannot delete your own account.");
-      if (!confirm(`Delete user "${u.username}"?`)) return;
-      const r = await fetch(API_BASE + `/api/admin/users/${encodeURIComponent(u.username)}?guildId=${encodeURIComponent(SELECTED_GUILD_ID)}`, { method: "DELETE" });
-      const d = await r.json().catch(() => ({}));
-      if (!r.ok) return toast(d.error || "Failed");
+      if (!confirm(`Delete admin user "${username}"?`)) return;
+      await fetch(`/api/admin/users/${encodeURIComponent(username)}?guildId=${encodeURIComponent(SELECTED_GUILD_ID)}`, { method: "DELETE" });
       toast("User deleted.");
       loadState();
     }
@@ -3020,18 +1929,12 @@
           top10ChannelId: document.getElementById("cTop10Ch").value,
           top1RoleId: document.getElementById("cTop1Role").value,
           top10RoleId: document.getElementById("cTop10Role").value,
-          requireUserTokenOnLink: document.getElementById("cReqToken").value === "true",
-          alumniRoleId: document.getElementById("cAlumniRole").value,
-          alumniFieldName: document.getElementById("cAlumniField").value.trim() || "Academic Year",
-          alumniFieldValue: document.getElementById("cAlumniValue").value.trim() || "Alumni",
-          removeAlumniRoleOnUnlink: document.getElementById("cRemoveAlumni").value === "true"
+          requireUserTokenOnLink: document.getElementById("cReqToken").value === "true"
         },
         toolSync: {
           ...c.toolSync,
           enabled: document.getElementById("tsEnabled").value === "true",
           forumChannelId: document.getElementById("tsForumCh").value,
-          submitRateLimitMax: Math.max(1, Number(document.getElementById("tsSubmitMax").value || 30)),
-          submitRateLimitWindowMinutes: Math.max(1, Number(document.getElementById("tsSubmitWindow").value || 5)),
           ctfdPageRoute: document.getElementById("tsRoute").value,
           ctfdPageTitle: document.getElementById("tsTitle").value,
           addToolPageRoute: document.getElementById("tsAddRoute").value,
@@ -3041,34 +1944,9 @@
           requireCtfdLogin: document.getElementById("tsReqLogin").value === "true",
           discordButtonLabel: document.getElementById("tsDiscordBtn").value,
           externalButtonLabel: document.getElementById("tsExtBtn").value,
-          siteSubmitRoleIds: (() => {
-            const v = document.getElementById("tsSiteRole").value;
-            return v ? [v] : [];
-          })(),
-          discordPostRoleIds: (() => {
-            const v = document.getElementById("tsDiscordRole").value;
-            return v ? [v] : [];
-          })(),
+          siteSubmitRoleIds: document.getElementById("tsSiteRole").value ? [document.getElementById("tsSiteRole").value] : (c.toolSync?.siteSubmitRoleIds || []),
+          discordPostRoleIds: document.getElementById("tsDiscordRole").value ? [document.getElementById("tsDiscordRole").value] : (c.toolSync?.discordPostRoleIds || []),
           publicBotUrl: document.getElementById("tsBotUrl").value.trim()
-        },
-        autoReply: {
-          enabled: document.getElementById("arEnabled").value === "true",
-          ignoreStaff: document.getElementById("arIgnoreStaff").value === "true",
-          cooldownSeconds: Number(document.getElementById("arCooldown").value || 0),
-          disabledChannelIds: (Array.isArray(STATE.config.autoReply?.disabledChannelIds)
-            ? STATE.config.autoReply.disabledChannelIds
-            : []
-          ).slice(),
-          rules: (STATE.config.autoReply?.rules || []).map((r, i) => ({
-            id: r.id || "rule_" + (i + 1),
-            enabled: r.enabled !== false,
-            label: r.label || "Rule " + (i + 1),
-            keywords: (r.keywords || []).map((k) => String(k).trim()).filter(Boolean),
-            matchMode: r.matchMode === "all" ? "all" : "any",
-            replyText: r.replyText || "",
-            mentionUser: r.mentionUser !== false,
-            cooldownSeconds: Number(r.cooldownSeconds ?? 0) || 0
-          }))
         },
         customize: {
           enabled: document.getElementById("czEnabled").value === "true",
@@ -3117,7 +1995,7 @@
         }
       };
 
-      const r = await fetch(API_BASE + "/api/config", {
+      const r = await fetch("/api/config", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
@@ -3130,7 +2008,7 @@
 
     async function postAction(url, body) {
       if (IS_PREVIEW) return toast("Preview mode: deploy to public/index.html to run live actions.");
-      const r = await fetch(API_BASE + url, {
+      const r = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ guildId: SELECTED_GUILD_ID, ...(body || {}) })
@@ -3152,7 +2030,7 @@
       if (status) status.textContent = 'Loading tools...';
       if (list) list.innerHTML = '';
       try {
-        const r = await fetch(API_BASE + `/api/tools/list?guildId=${encodeURIComponent(SELECTED_GUILD_ID || '')}`);
+        const r = await fetch(`/api/tools/list?guildId=${encodeURIComponent(SELECTED_GUILD_ID || '')}`);
         const d = await r.json();
         if (!r.ok) throw new Error(d.error || 'Failed to load tools');
         TOOL_MANAGER_DATA = d;
@@ -3301,7 +2179,7 @@
       if (!sel.any) return toast('Select at least one place to remove from.');
       if (!confirm(`Remove "${title}" from the selected location(s)?`)) return;
       try {
-        const r = await fetch(API_BASE + '/api/tools/delete', {
+        const r = await fetch('/api/tools/delete', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -3330,7 +2208,7 @@
       const catCbs = [...document.querySelectorAll(`.${id}_catcb:checked`)];
       const categories = catCbs.map(cb => cb.value.trim()).filter(Boolean);
       try {
-        const r = await fetch(API_BASE + '/api/tools/update', {
+        const r = await fetch('/api/tools/update', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -3359,6 +2237,94 @@
         toast(err.message || 'Update failed');
       }
     }
+
+    // --- Triggers ---
+    let TRIGGERS = [];
+    async function loadTriggers() {
+      const status = document.getElementById('triggerStatus');
+      const list = document.getElementById('triggerList');
+      if (status) status.textContent = 'Loading...';
+      try {
+        const r = await fetch('/api/triggers');
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || 'Failed');
+        TRIGGERS = d.triggers || [];
+        if (status) status.textContent = `Loaded ${TRIGGERS.length} trigger(s).`;
+        renderTriggers();
+      } catch (err) {
+        if (status) status.textContent = 'Error: ' + err.message;
+      }
+    }
+    function renderTriggers() {
+      const list = document.getElementById('triggerList');
+      if (!list) return;
+      if (!TRIGGERS.length) { list.innerHTML = '<p style="color:var(--muted);">No triggers defined.</p>'; return; }
+      list.innerHTML = TRIGGERS.map((t, i) => `
+        <div class="sub-box" style="margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div>
+              <div style="font-weight:700;color:var(--text-main);">${escapeHtml(t.name)} ${t.enabled ? '' : '<span style="color:var(--muted);font-size:0.75rem;">(disabled)</span>'}</div>
+              <div style="color:var(--muted);font-size:0.78rem;margin-top:2px;">Trigger: ${escapeHtml(t.trigger)}${t.conditionRoleId ? ' (role: ' + escapeHtml(t.conditionRoleId) + ')' : ''}</div>
+              <div style="color:var(--text-dim);font-size:0.74rem;margin-top:4px;font-family:var(--font-mono);">${(t.actions||[]).map(a=>a.type + ': ' + (a.message||'').slice(0,40)).join(' | ')}</div>
+            </div>
+            <div class="row" style="gap:6px;">
+              <button class="btn btn-sec btn-sm" onclick="editTrigger(${i})">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteTrigger('${t.id}')">Delete</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+    function addTrigger() {
+      const name = prompt('Trigger name:');
+      if (!name) return;
+      const trigger = prompt('Trigger type (verified, member_join, role_added, ctfd_linked, ctfd_max_points):', 'verified');
+      const conditionRoleId = trigger === 'role_added' ? (prompt('Role ID that triggers this (optional):') || '') : '';
+      const actions = [];
+      while (confirm('Add an action?')) {
+        const type = prompt('Action type (dm or channel):', 'dm');
+        const message = prompt('Message (use {user} for mention):');
+        if (!message) continue;
+        const action = { type: type === 'channel' ? 'channel' : 'dm', message, mentionUser: true };
+        if (action.type === 'channel') action.channelId = prompt('Channel ID:') || '';
+        actions.push(action);
+      }
+      if (!actions.length) return toast('No actions added.');
+      const trig = { id: 'trig_' + Date.now(), name, enabled: true, trigger, conditionRoleId, actions };
+      TRIGGERS.push(trig);
+      saveTriggers();
+    }
+    function editTrigger(i) {
+      const t = TRIGGERS[i];
+      if (!t) return;
+      const name = prompt('Name:', t.name);
+      if (name === null) return;
+      t.name = name || t.name;
+      const enabled = confirm('Enabled? (OK=yes)');
+      t.enabled = enabled;
+      saveTriggers();
+    }
+    async function deleteTrigger(id) {
+      if (!confirm('Delete this trigger?')) return;
+      TRIGGERS = TRIGGERS.filter(t => t.id !== id);
+      await saveTriggers();
+    }
+    async function saveTriggers() {
+      try {
+        const r = await fetch('/api/triggers', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ triggers: TRIGGERS }) });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || 'Save failed');
+        TRIGGERS = d.triggers || TRIGGERS;
+        renderTriggers();
+        toast('Triggers saved.');
+      } catch (err) { toast(err.message || 'Save failed'); }
+    }
+    // auto-load when triggers tab opened
+    const _origShowTab = showTab;
+    showTab = function(name, btn) {
+      _origShowTab(name, btn);
+      if (name === 'triggers' && !TRIGGERS.length) loadTriggers();
+    };
 
     loadState();
   </script>
